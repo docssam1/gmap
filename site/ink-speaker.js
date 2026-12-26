@@ -1,5 +1,5 @@
 import {docssamFace} from './docssam-face.js';
-import {voices} from './ink-voice.js';
+import {voices} from './ink-voice.js?v=real72';
 
 // Default to speech on every visit. Remember mute only while navigating this page.
 let soundOn=true;

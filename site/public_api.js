@@ -4,7 +4,7 @@ import {dynamicItem,limit} from './continuous.js?v=more68';
 import {replacements} from './replacements.js?v=cont1';
 import {variants} from './public_variants.js?v=fi2';
 import {search, recognize} from './public_search.js?v=intro1';
-import {fieldsRows,fieldsById,fieldData} from './fields_lessons.js';
+import {fieldsRows,fieldsById,fieldData} from './fields_lessons.js?v=real72';
 import {fieldPool} from './fields_bank.js?v=intro1';
 import {introRows,introById,introData} from './fields_intro.js';
 let searchable;

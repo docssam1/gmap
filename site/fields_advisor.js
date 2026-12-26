@@ -1,9 +1,9 @@
 import {addIntro,routeArt} from './map-intro.js?v=books1';
-import {solutionAction} from './fields-cues.js?v=real71';
-import {lectureCollectionFor,unitLecturePanel,mountRealLecture} from './real-lecture.js?v=71';
+import {solutionAction} from './fields-cues.js?v=real72';
+import {lectureCollectionFor,unitLecturePanel,mountRealLecture} from './real-lecture.js?v=72';
 import {unitVideos,videoLinks} from './fields_videos.js';
 import {cover} from './covers.js';
-import {fieldsRows,fieldsById,volumes,concept} from './fields_lessons.js';
+import {fieldsRows,fieldsById,volumes,concept} from './fields_lessons.js?v=real72';
 export {volumes};
 export const basicVolume=id=>fieldsById.get(id)?.volume||'';
 export async function volumeRows(slug){

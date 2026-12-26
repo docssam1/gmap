@@ -1,13 +1,13 @@
 import {introRows,introById,introVolumes} from './fields_intro.js';
 import {introHome,connectIntro} from './intro_map.js';
 import {bookBank} from './book-bank.js?v=fi2';
-import {fieldsRows} from './fields_lessons.js';
+import {fieldsRows} from './fields_lessons.js?v=real72';
 import {fieldsReader} from './fields-reader.js?v=desk16';
 import {attachPen} from './fields_pen.js';
-import {rowVideos} from './fields-cues.js?v=real71';
-import {mountQuestionLecture} from './real-lecture.js?v=71';
+import {rowVideos} from './fields-cues.js?v=real72';
+import {mountQuestionLecture} from './real-lecture.js?v=72';
 import {basicBook} from './fields_basic.js?v=volumes';
-import {volumes,basicVolume,fieldsHome,fieldsBook,volumeRows} from './fields_advisor.js?v=real71';
+import {volumes,basicVolume,fieldsHome,fieldsBook,volumeRows} from './fields_advisor.js?v=real72';
 import { linkedBookLabel } from './worksheet.js';
 import {typeFor} from './types.js';
 import {strategyFor} from './strategy16.js';
@@ -45,7 +45,7 @@ function api(path,body){
   return navigation.get(path);
 }
 async function request(path,body){
-  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=fi2')).request(path,body);
+  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=fi72')).request(path,body);
   const headers={'X-Study':'1'};
   const args={headers};
   if(body!==undefined){
@@ -240,7 +240,7 @@ async function question(id,mode,token){
   if(volume&&!practice&&!similar&&!example){
     const rows=entry?introRows.filter(r=>r.volume===volume):await volumeRows(volume,api);
     if(token!==epoch)return;
-    const {inkSpeaker}=await import('./ink-speaker.js?v=ink1').catch(()=>({}));
+    const {inkSpeaker}=await import('./ink-speaker.js?v=ink72').catch(()=>({}));
     if(token!==epoch)return;
     const fromOlympiad=!!lastCourseId&&previous==='q';
     const group=rows.filter(x=>x.chapter===r.chapter);

@@ -1,5 +1,6 @@
 import {paperDiagram} from './fields_paper.js';
-import {entries} from './fields_full_data.js';
+import {correctionSVG} from './fields_corrected.js?v=real72';
+import {entries} from './fields_full_data.js?v=real72';
 import {frame,label,rect,dot,line,shape} from './fields_figures.js';
 
 export const fullTopics={},fullBoards={};
@@ -34,8 +35,9 @@ function added(code,n,answer){
   const y=code==='l21a'?164:111;
   return frame('문제에 주어진 조건',y+82,base,loop(n,i=>label(270,y+32*i,words[i],i===2?pink:blue)));
 }
-import {nativeFigure} from './fields_native.js';
+import {nativeFigure} from './fields_native.js?v=real72';
 export function drawFull(code,n){
+  const corrected=correctionSVG(code,n);if(corrected)return corrected;
   if(entries[code].unit==='m1')return paperDiagram(code,n);
   const {fig,title,answer}=entries[code];
   if(code==='u46b'){

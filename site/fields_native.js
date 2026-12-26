@@ -1,5 +1,5 @@
 import {pins,direct} from './fields_direct.js';
-import {entries} from './fields_full_data.js';
+import {entries} from './fields_full_data.js?v=real72';
 import {diagrams} from './fields_redraw_data.js';
 import {line, label, dot} from './fields_figures.js';
 

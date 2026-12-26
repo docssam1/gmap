@@ -1,4 +1,4 @@
-import {fieldsRows,fieldData} from './fields_lessons.js';
+import {fieldsRows,fieldData} from './fields_lessons.js?v=real72';
 import {drawVisual} from './visual.js?v=fb463';
 import {practiceKind} from './fields_bank.js?v=intro1';
 const topics=[
@@ -281,6 +281,12 @@ export const expandedLectures=[
     "chapter": 4
   },
   {
+    "code": "u49b",
+    "title": "49쪽 · 예제 2 · 꿀벌 길 찾기",
+    "volume": "upper",
+    "chapter": 4
+  },
+  {
     "code": "u50a",
     "title": "50쪽 · 확인문제 1 · 노노그램 수 쓰기",
     "volume": "upper",
@@ -319,6 +325,12 @@ export const expandedLectures=[
   {
     "code": "u53a",
     "title": "53쪽 · 확인문제 7 · 4×4 스도쿠 두 가지",
+    "volume": "upper",
+    "chapter": 4
+  },
+  {
+    "code": "u53b",
+    "title": "53쪽 · 확인문제 8 · 길 찾기 퍼즐",
     "volume": "upper",
     "chapter": 4
   },
@@ -517,6 +529,12 @@ export const expandedLectures=[
   {
     "code": "u75a",
     "title": "75쪽 · 확인문제 3 · 카드 규칙 반복",
+    "volume": "upper",
+    "chapter": 6
+  },
+  {
+    "code": "u75b",
+    "title": "75쪽 · 확인문제 4 · 모양·색·크기 규칙",
     "volume": "upper",
     "chapter": 6
   },
@@ -791,6 +809,12 @@ export const expandedLectures=[
     "chapter": 8
   },
   {
+    "code": "u103b",
+    "title": "103쪽 · 리뷰 5-2 · 반전 패턴 마지막 모양",
+    "volume": "upper",
+    "chapter": 8
+  },
+  {
     "code": "u104a",
     "title": "104쪽 · 리뷰 6-1 · 회전·개수 증가 규칙",
     "volume": "upper",
@@ -983,6 +1007,12 @@ export const expandedLectures=[
     "chapter": 2
   },
   {
+    "code": "m25a",
+    "title": "25쪽 · 예제 1 · 한붓그리기 끝점 찾기",
+    "volume": "middle",
+    "chapter": 2
+  },
+  {
     "code": "m25b",
     "title": "25쪽 · 예제 2 · 한붓그리기 불가능한 모양",
     "volume": "middle",
@@ -1039,6 +1069,12 @@ export const expandedLectures=[
   {
     "code": "m30a",
     "title": "30쪽 · 심화문제 1 · 집 구조에서 출발할 방",
+    "volume": "middle",
+    "chapter": 2
+  },
+  {
+    "code": "m31a",
+    "title": "31쪽 · 경시 기출 유형 1 · 점 4개 선 3개로 한붓그리기",
     "volume": "middle",
     "chapter": 2
   },
@@ -1111,6 +1147,12 @@ export const expandedLectures=[
   {
     "code": "m39b",
     "title": "39쪽 · 확인문제 4 · 단위길이와 횟수",
+    "volume": "middle",
+    "chapter": 3
+  },
+  {
+    "code": "m40a",
+    "title": "40쪽 · 확인문제 5 · 보이지 않는 부분",
     "volume": "middle",
     "chapter": 3
   },
@@ -1285,6 +1327,12 @@ export const expandedLectures=[
   {
     "code": "m60a",
     "title": "60쪽 · 대표문제 2 · 두 집합의 합 구하기",
+    "volume": "middle",
+    "chapter": 5
+  },
+  {
+    "code": "m61a",
+    "title": "61쪽 · 예제 1 · 벤다이어그램 빈칸 채우기",
     "volume": "middle",
     "chapter": 5
   },
@@ -1511,6 +1559,12 @@ export const expandedLectures=[
     "chapter": 7
   },
   {
+    "code": "m86b",
+    "title": "86쪽 · 확인문제 2 · 동전 최소로 옮겨 삼각형 뒤집기",
+    "volume": "middle",
+    "chapter": 7
+  },
+  {
     "code": "m87a",
     "title": "87쪽 · 확인문제 3 · 성냥개비 옮겨 물고기 방향 바꾸기",
     "volume": "middle",
@@ -1577,6 +1631,12 @@ export const expandedLectures=[
     "chapter": 8
   },
   {
+    "code": "m94b",
+    "title": "94쪽 · 리뷰 1-2 · 접어 자르고 펼치기",
+    "volume": "middle",
+    "chapter": 8
+  },
+  {
     "code": "m95a",
     "title": "95쪽 · 리뷰 1-1 · 접어 자른 조각 수",
     "volume": "middle",
@@ -1603,6 +1663,18 @@ export const expandedLectures=[
   {
     "code": "m97b",
     "title": "97쪽 · 리뷰 2-2 · 한붓그리기 불가능한 모양",
+    "volume": "middle",
+    "chapter": 8
+  },
+  {
+    "code": "m98a",
+    "title": "98쪽 · 리뷰 3-1 · 선 길이 순서",
+    "volume": "middle",
+    "chapter": 8
+  },
+  {
+    "code": "m98b",
+    "title": "98쪽 · 리뷰 3-2 · 가장 짧은 선",
     "volume": "middle",
     "chapter": 8
   },
@@ -1769,6 +1841,18 @@ export const expandedLectures=[
     "chapter": 1
   },
   {
+    "code": "l17a",
+    "title": "17쪽 · 확인문제 7 · 식 만들기(옮기기)",
+    "volume": "lower",
+    "chapter": 1
+  },
+  {
+    "code": "l18a",
+    "title": "18쪽 · 심화문제 1 · 식 만들기(옮기기)",
+    "volume": "lower",
+    "chapter": 1
+  },
+  {
     "code": "l18b",
     "title": "18쪽 · 심화문제 2 · 성냥개비 개수와 합",
     "volume": "lower",
@@ -1819,6 +1903,12 @@ export const expandedLectures=[
   {
     "code": "l25b",
     "title": "25쪽 · 예제 2 · 버튼 누르기 홀짝",
+    "volume": "lower",
+    "chapter": 2
+  },
+  {
+    "code": "l26a",
+    "title": "26쪽 · 확인문제 1 · 홀짝 말 맞히기",
     "volume": "lower",
     "chapter": 2
   },
@@ -1997,6 +2087,12 @@ export const expandedLectures=[
     "chapter": 3
   },
   {
+    "code": "l45a",
+    "title": "45쪽 · 개념 · 암호 편지 해독",
+    "volume": "lower",
+    "chapter": 4
+  },
+  {
     "code": "l46a",
     "title": "46쪽 · 대표문제 1 · 암호 열쇠 모양의 수",
     "volume": "lower",
@@ -2033,8 +2129,20 @@ export const expandedLectures=[
     "chapter": 4
   },
   {
+    "code": "l50a",
+    "title": "50쪽 · 확인문제 1 · 화살표 규칙 수 채우기",
+    "volume": "lower",
+    "chapter": 4
+  },
+  {
     "code": "l50b",
     "title": "50쪽 · 확인문제 2 · 비밀번호 규칙",
+    "volume": "lower",
+    "chapter": 4
+  },
+  {
+    "code": "l51a",
+    "title": "51쪽 · 확인문제 3 · 삼각형 안 세 수의 합",
     "volume": "lower",
     "chapter": 4
   },
@@ -2161,6 +2269,12 @@ export const expandedLectures=[
   {
     "code": "l64a",
     "title": "64쪽 · 확인문제 5 · 그래프 완성",
+    "volume": "lower",
+    "chapter": 5
+  },
+  {
+    "code": "l64b",
+    "title": "64쪽 · 확인문제 6 · 가려진 표 합계",
     "volume": "lower",
     "chapter": 5
   },
@@ -2515,6 +2629,12 @@ export const expandedLectures=[
   {
     "code": "l105a",
     "title": "105쪽 · 리뷰 6-1 · 공정한 쿠키 상자",
+    "volume": "lower",
+    "chapter": 8
+  },
+  {
+    "code": "l105b",
+    "title": "105쪽 · 리뷰 6-2 · 공정하지 않은 게임",
     "volume": "lower",
     "chapter": 8
   },

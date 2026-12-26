@@ -1,5 +1,5 @@
 import {introRows,introVolumes,introPath} from './fields_intro.js';
-import {fieldsRows} from './fields_lessons.js';
+import {fieldsRows} from './fields_lessons.js?v=real72';
 import {cover} from './covers.js';
 import {drawVisual} from './visual.js?v=fb463';
 export function introHome(host){
