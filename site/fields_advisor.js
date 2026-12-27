@@ -1,4 +1,4 @@
-import {addIntro,routeArt} from './map-intro.js?v=books1';
+import {routeArt} from './map-intro.js?v=books1';
 import {solutionAction} from './fields-cues.js?v=steps1';
 import {lectureCollectionFor,unitLecturePanel,mountRealLecture} from './real-lecture.js?v=steps1';
 import {unitVideos,videoLinks} from './fields_videos.js';
@@ -30,24 +30,18 @@ export function fieldsHome(host){
         <button data-at="6.5">계통맵</button><button data-at="23">손필기</button><button data-at="26">문제은행</button>
         <a href="./fields-basic.mp4?v=spot2" download="필즈 베이직 소개.mp4">↓ 영상 저장</a>
       </div>
-      <button class="fb-intro-jump" type="button">계통맵으로 진단해 보기  ↓</button>
+      <a class="fb-intro-jump" href="#learning-map">계통맵으로 진단해 보기 →</a>
     </div>
     <div class="fb-bookshelf">
       <a class="hub-back" href="#series/fields">← 필즈 전체 과정</a>
       <h1>필즈 베이직 <em>어드바이저</em></h1>
       <p>막힌 문제에서 어떤 개념을 놓쳤을까요?<br>사고력 계통맵으로 짚어 보고, 필요한 문제만 골라 연습하세요.</p>
-      <nav aria-label="필즈 베이직 교재 선택">${volumes.map(v=>`<a class="fb-${v.slug}" href="#fields/${v.slug}" aria-label="필즈 베이직 ${v.label}">
-        ${cover(v.art)}<strong>${v.label}</strong><span>${v.areas.join(' · ')}</span><small>${fieldsRows.filter(r=>r.volume===v.slug).length}문항</small><b aria-hidden="true">→</b>
+      <nav aria-label="필즈 베이직 교재 선택">${volumes.map(v=>`<a class="fb-${v.slug}" href="#fields/${v.slug}/1" aria-label="필즈 베이직 ${v.label}권">
+        ${cover(v.art)}<strong>${v.label}권</strong><span>${v.areas.join(' · ')}</span><small>${fieldsRows.filter(r=>r.volume===v.slug).length}문항</small><b aria-hidden="true">→</b>
       </a>`).join('')}</nav>
-      <a class="fb-bank" href="#learning-map">교과·사고력 연결지도 ↗</a>
       <a class="fb-bank" href="#bank/fields">필즈 베이직 문제은행 ↗</a>
     </div>
   </section>`;
-  addIntro(host);
-  host.querySelector('.fb-intro-jump').onclick=()=>{
-    film.pause();
-    host.querySelector('.gm-intro').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-  };
   const film=host.querySelector('video'),start=host.querySelector('.fb-intro-open');
   const chapters=[...host.querySelectorAll('[data-at]')];
   function play(at){
@@ -62,6 +56,11 @@ export function fieldsHome(host){
   film.ontimeupdate=()=>{
     const active=chapters.findLast(button=>film.currentTime>=Number(button.dataset.at));
     for(const button of chapters)button.classList.toggle('is-here',film.currentTime<34.5&&active===button);
+  };
+  return()=>{
+    film.pause();
+    film.onplay=film.onended=film.ontimeupdate=start.onclick=null;
+    for(const button of chapters)button.onclick=null;
   };
 }
 export function fieldsBook(host,vol,rows,chapter,esc,collection){

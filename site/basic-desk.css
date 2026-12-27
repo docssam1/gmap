@@ -25,7 +25,6 @@
  body.basic-desk #study.fields-study .fb-thinking-problem:not([hidden]){display:flex;flex-direction:column}
  body.basic-desk #study.fields-study .fb-thinking-visual{flex:1;min-height:0;container-type:size;width:100%;display:grid;align-items:center;--fb-height:98cqh}
  body.basic-desk #study.fields-study .fb-new-solution .lesson-writing-note{font-family:inherit;line-height:1.65;white-space:pre-line}
- body.basic-desk #study.fields-study .ink-speaker canvas{width:clamp(42px,8dvh,72px)}
  body.basic-desk #study.fields-study .lesson-tabs .ink-speaker{height:auto}
  body.basic-desk #study.fields-study .fb-rail select{display:none}
  .desk-unit{border:0;border-radius:16px;padding:14px;width:min(900px,94vw);max-height:95dvh;color:#152d46}
@@ -134,4 +133,34 @@ body.basic-desk .toolbar nav a#search-link:not([hidden]){padding-block:4px;min-h
  body.basic-desk #study .lm-inline-hints .lm-hint-list{margin:4px 0}
  body.basic-desk #study .lm-inline-hints .lm-hint-list li{padding:4px}
  body.basic-desk #study .lm-inline-hints .lm-hint-list li p{font-size:13px}
+}
+
+@media screen{
+ body.basic-desk[data-desk="fields"] #app:has(.fb-showcase){width:100%;height:auto}
+ body.basic-desk .fb-showcase{--toolbar-h:var(--desk-h);min-height:calc(100dvh - var(--desk-h) - var(--dock-h));padding-block:clamp(8px,2dvh,24px)}
+ body.basic-desk .fb-bookshelf nav strong{width:auto;padding-inline:.75em;border-radius:2em;white-space:nowrap}
+ body.basic-desk .fb-bookshelf nav span{word-break:keep-all}
+ body.basic-desk .fb-bookshelf nav small{white-space:nowrap}
+}
+@media screen and (orientation:landscape){
+ body.basic-desk .fb-showcase{width:100%;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3.5vw,64px)}
+ body.basic-desk .fb-preview{width:min(100%,calc((100dvh - var(--desk-h) - var(--dock-h) - 180px)*16/9))}
+}
+@media screen and (orientation:landscape) and (max-height:600px){
+ body.basic-desk .fb-preview{width:min(100%,calc((100dvh - var(--desk-h) - var(--dock-h) - 128px)*16/9))}
+ body.basic-desk .fb-bookshelf p{display:none}
+ body.basic-desk .fb-bookshelf nav strong{padding-inline:.48em}
+ body.basic-desk .fb-intro-jump{margin-top:5px}
+}
+@media screen and (orientation:portrait){
+ body.basic-desk .fb-showcase{align-content:center;gap:clamp(14px,3dvh,36px)}
+ body.basic-desk .fb-bookshelf nav strong{padding-inline:.5em}
+ body.basic-desk .fb-film-title{padding-bottom:12px}
+ body.basic-desk .fb-film-links{padding-top:11px}
+}
+@media screen and (orientation:portrait) and (max-height:740px){
+ body.basic-desk .fb-showcase{padding-block:8px;gap:12px}
+ body.basic-desk .fb-bookshelf h1{margin:5px 0 10px}
+ body.basic-desk .fb-intro-jump{margin-top:4px;padding:7px 15px}
+ body.basic-desk .fb-bookshelf .fb-bank{margin-top:12px;padding:10px}
 }

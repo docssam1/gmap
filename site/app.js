@@ -1,4 +1,4 @@
-import {deskNav,leaveDesk,bookshelf} from './basic-desk.js?v=steps1';
+import {deskNav,leaveDesk,bookshelf} from './basic-desk.js?v=books2';
 import {basicBank} from './basic-bank.js';
 import {introRows,introById,introVolumes} from './fields_intro.js';
 import {introHome,connectIntro} from './intro_map.js';
@@ -11,7 +11,7 @@ import {attachPen} from './fields_pen.js';
 import {rowVideos} from './fields-cues.js?v=steps1';
 import {mountQuestionLecture} from './real-lecture.js?v=steps1';
 import {basicBook} from './fields_basic.js?v=volumes';
-import {volumes,basicVolume,fieldsBook,volumeRows} from './fields_advisor.js?v=steps1';
+import {volumes,basicVolume,fieldsBook,fieldsHome,volumeRows} from './fields_advisor.js?v=books2';
 import { linkedBookLabel } from './worksheet.js';
 import {typeFor} from './types.js';
 import {strategyFor} from './strategy16.js';
@@ -244,7 +244,7 @@ async function question(id,mode,token){
   if(volume&&!practice&&!similar&&!example){
     const rows=entry?introRows.filter(r=>r.volume===volume):await volumeRows(volume,api);
     if(token!==epoch)return;
-    const {inkSpeaker}=await import('./ink-speaker.js?v=steps1').catch(()=>({}));
+    const {inkSpeaker}=await import('./ink-speaker.js?v=books2').catch(()=>({}));
     if(token!==epoch)return;
     const fromOlympiad=!!lastCourseId&&previous==='q';
     const group=rows.filter(x=>x.chapter===r.chapter);
@@ -421,7 +421,10 @@ export async function render(){
     document.querySelector('#lab-link').classList.toggle('active',path==='lab');
     document.querySelector('#lab-link').hidden=!olympiad||!shelf.review;
     if(path==='learning-map'){mountConceptMap(app,{selectedId:a,returnId:b,rows:fieldsRows});return}
-    if(path==='fields'){removePlayer=bookshelf(app,a,b,esc);return}
+    if(path==='fields'){
+      removePlayer=volumes.some(v=>v.slug===a)?bookshelf(app,a,b,esc):fieldsHome(app);
+      return;
+    }
     if(path==='fields-intro'){
       const volume=introVolumes.find(v=>v.slug===a);
       if(!volume){introHome(app);return}

@@ -314,17 +314,9 @@
 }
 @media screen {
  #study.fields-study .lesson-tabs:has(.ink-speaker){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr) auto;align-items:center;gap:0}
- #study.fields-study .lesson-tabs .ink-speaker:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 7px 0 0;background:#e1f9f2;color:#075c50;border:1px solid #acdace;border-radius:40px;font-weight:700;font-size:12px;white-space:nowrap}
+ #study.fields-study .lesson-tabs .ink-speaker:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;min-height:30px;background:#e1f9f2;color:#075c50;border:1px solid #acdace;border-radius:40px;font-weight:700;font-size:12px;white-space:nowrap}
  #study.fields-study .lesson-tabs .ink-speaker[aria-pressed=false]{background:#fff;color:#4a5766;border-color:#dfe4eb}
- #study.fields-study .ink-speaker canvas{display:block;width:clamp(40px,7dvh,64px);height:auto;border-radius:50%}
  #study.fields-study .lesson-tabs:has(.ink-speaker) .lesson-tab{padding-inline:1px;white-space:nowrap;min-width:0}
-}
-@media screen and (max-width:400px),screen and (orientation:landscape) and (max-width:760px){
- #study.fields-study .lesson-tabs .ink-speaker span{display:none}
- #study.fields-study .lesson-tabs .ink-speaker:not([hidden]){padding:0;position:relative}
- #study.fields-study .ink-speaker canvas{width:40px}
- #study.fields-study .ink-speaker:after{content:'♪';position:absolute;bottom:-2px;right:-4px;background:#00695c;border-radius:50%;color:white;width:17px;line-height:17px}
- #study.fields-study .ink-speaker[aria-pressed=false]:after{content:'×';background:#526677}
 }
 @media print{.ink-speaker{display:none!important}}
 
@@ -345,7 +337,6 @@
  #study.fields-study .lesson-solution:not([hidden]){gap:2px;padding:1px 0}
  #study.fields-study .lesson-writing-note{font-size:14px;line-height:1.17}
  #study.fields-study .lesson-writing-row{padding-block:1px}
- #study.fields-study .lesson-tabs .ink-speaker canvas{width:34px}
  #study.fields-study .lesson-controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
  #study.fields-study .lesson-controls button.lesson-full{grid-column:auto}
  #study.fields-study .lesson-controls:has(.lesson-answer-button:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -359,7 +350,6 @@
 }
 @media screen and (orientation:landscape) and (min-width:560px) and (max-height:345px){
  #study.fields-study .lesson-writing-note{font-size:13px}
- #study.fields-study .lesson-tabs .ink-speaker canvas{width:30px}
  #study.fields-study .lesson-controls button:not([hidden]){min-height:25px}
  #study.fields-study .lesson-help{padding-inline:4px}
  #study.fields-study .lesson-writing-row{grid-template-columns:12px 1fr}

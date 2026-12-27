@@ -20,7 +20,7 @@ export function deskNav(path,id){
     if(path==='q')sessionStorage.setItem('basicLastId',id);
     const last=fieldsRows.find(r=>r.id===sessionStorage.getItem('basicLastId'));
     if(!last)return;
-    school.href='#fields/'+last.volume+'/'+last.chapter;
+    // Keep 교재 학습 pointing at the three-volume chooser. 이어 보기 resumes the last item.
     if(path==='fields'||path==='bank'){
       const link=document.createElement('a');
       link.className='desk-extra desk-resume';

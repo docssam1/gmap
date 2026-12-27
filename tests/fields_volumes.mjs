@@ -28,7 +28,7 @@ assert.equal(lesson.inkSteps.at(-1).figure,parityData('/api/teacher-key').visual
 import {unitVideos,videoLinks} from '../site/fields_videos.js';
 import {solutionCue,solutionLink,rowVideos} from '../site/fields-cues.js';
 import {hasRealLecture,realChapterFor,realChapters,additionalLectures} from '../site/real-lecture.js';
-import {statSync} from 'node:fs';
+import {existsSync,statSync} from 'node:fs';
 const videoIDs=new Set(),offsets=new Set();
 const counts=[[2,1,1,1,1,1,1,0],[1,3,1,1,1,1,1,0],[1,1,1,1,1,1,1,0]];
 for(const [i,v] of volumes.entries()){
@@ -92,18 +92,6 @@ assert.deepEqual(unitVideos('lower',3),[['2fHDlrGLgGM','연산 퍼즐']]);
 // The board, teacher key and local voice must all refer to the same revision.
 import {fieldData,fieldsRows} from '../site/fields_lessons.js';
 import {voices} from '../site/ink-voice.js';
-import {inkCues} from '../site/ink-cues.js';
-assert.equal(Object.keys(inkCues).length,fieldsRows.length-realChapters.length);
-for(const row of fieldsRows){
-  const frames=inkCues[row.id];
-  if(realChapters.some(ch=>ch.code===row.code)){
-    assert.equal(frames,undefined,'Separate narration '+row.code);
-  }else{
-    assert.equal(frames?.length,voices[row.id].clips.length,row.code);
-    assert.equal(frames[0],0,row.code);
-    assert(frames.every((n,i)=>Number.isInteger(n)&&(!i||n>frames[i-1])),row.code);
-  }
-}
 assert.equal(Object.keys(voices).length,fieldsRows.length);
 for(const r of fieldsRows){
   const key=fieldData('/api/teacher-key',r),lesson=fieldData('/api/lesson',r);
@@ -117,6 +105,9 @@ for(const r of fieldsRows){
   for(let j=0;j<signatureText.length;j++)signature=Math.imul(signature^signatureText.charCodeAt(j),16777619);
   assert.equal(voices[r.id]?.signature,signature>>>0,r.code);
   assert.equal(voices[r.id].clips.length,lines.length,r.code);
+  for (const [clip] of voices[r.id].clips) {
+    assert(existsSync(new URL('../site/ink-voice/'+clip+'.mp3',import.meta.url)),r.code);
+  }
 }
 
 // A chapter lecture must never open in place of an exercise solution.
