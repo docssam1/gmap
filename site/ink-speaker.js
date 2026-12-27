@@ -1,4 +1,4 @@
-import {docssamFace} from './docssam-face.js';
+import {inkCues} from './ink-cues.js?v=steps1';
 import {voices} from './ink-voice.js?v=real72';
 
 // Default to speech on every visit. Remember mute only while navigating this page.
@@ -19,18 +19,44 @@ export function inkSpeaker(tabs,id,steps,onChange,answer) {
   canvas.width=canvas.height=192;canvas.setAttribute('aria-hidden','true');
   const label=document.createElement('span');
   button.append(canvas,label);tabs.append(button);
-  const ctx=canvas.getContext('2d'),im=new Image(),audio=new Audio();
+  const ctx=canvas.getContext('2d'),audio=new Audio();
+  // Keep the audio independent so a slow video never blocks a hint.
+  const src=tabs.closest('#study')?.querySelector('.fb-question-lecture video')?.src;
+  const face=document.createElement('video'),cues=inkCues[id];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  face.muted=true;face.playsInline=true;face.preload='auto';
+  function paint(){
+    if(face.readyState<2||face.seeking)return;
+    const scale=face.videoWidth/1600;
+    const [x,y,size]=src.includes('/upper/unit01/')?[1121,424,376]:[1168,520,282];
+    ctx.drawImage(face,x*scale,y*scale,size*scale,size*scale,0,0,192,192);
+  }
   function draw(){
     cancelAnimationFrame(frame);
-    if(!im.naturalWidth)return;
-    const active=current>=0&&!audio.paused&&!audio.ended&&!reduced.matches;
-    const t=active?audio.currentTime:0;
-    const open=active?Number(clips[current][1][Math.floor(24*t)]||0)/9:0;
-    docssamFace(ctx,im,96,96,96,t,open,enabled?'#87efd7':'#dae5ea');
-    if(active)frame=requestAnimationFrame(draw);
+    const active=cues?.[current]!=null&&!audio.paused&&!audio.ended&&!reduced.matches;
+    if(!active||face.error||!src){
+      face.pause();paint();
+      return;
+    }
+    if(face.readyState>=1&&!face.seeking){
+      const target=cues[current]/25+audio.currentTime;
+      if(Math.abs(target-face.currentTime)>.14)face.currentTime=target;
+      paint();
+    }
+    frame=requestAnimationFrame(draw);
   }
-  im.onload=draw;im.src=new URL('./docssam.webp',import.meta.url);
+  function sync(){
+    if(src&&cues?.[current]!=null&&!reduced.matches&&!face.error){
+      face.playbackRate=audio.playbackRate;
+      face.play().catch(()=>{});
+    }
+    draw();
+  }
+  if(src){
+    face.onloadeddata=face.onseeked=paint;
+    face.onerror=()=>{canvas.remove();label.style.display='inline'};
+    face.src=src;
+  }else{canvas.remove();label.style.display='inline'}
   function update(){
     const text=failed?'다시 듣기':enabled?'음성 켜짐':'음성 꺼짐';
     label.textContent=text;
@@ -63,8 +89,8 @@ export function inkSpeaker(tabs,id,steps,onChange,answer) {
     };
     audio.onended=()=>finish(false);
     audio.onerror=()=>finish(true);
-    audio.onplaying=()=>{clearTimeout(timeout);draw()};
-    audio.onwaiting=()=>{clearTimeout(timeout);timeout=setTimeout(()=>finish(true),10000)};
+    audio.onplaying=()=>{clearTimeout(timeout);sync()};
+    audio.onwaiting=()=>{face.pause();cancelAnimationFrame(frame);clearTimeout(timeout);timeout=setTimeout(()=>finish(true),10000)};
     audio.onwaiting();
     audio.playbackRate=speed;
     audio.play().catch(()=>finish(true));
@@ -75,7 +101,7 @@ export function inkSpeaker(tabs,id,steps,onChange,answer) {
     get enabled(){return enabled},
     read,stop,
     pause(){token++;clearTimeout(timeout);audio.onwaiting=audio.onplaying=null;audio.pause();draw()},
-    rate(value){audio.playbackRate=value},
-    dispose(){stop();im.onload=null;audio.removeAttribute('src');audio.load();button.remove()}
+    rate(value){audio.playbackRate=value;face.playbackRate=value},
+    dispose(){stop();face.onloadeddata=face.onseeked=face.onerror=null;face.removeAttribute('src');face.load();audio.removeAttribute('src');audio.load();button.remove()}
   };
 }

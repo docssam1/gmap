@@ -1,5 +1,5 @@
 import {unitVideos} from './fields_videos.js';
-import {realChapterFor} from './real-lecture.js?v=73';
+import {realChapterFor} from './real-lecture.js?v=steps1';
 
 // Transcript cues are keyed by exercise, not by the repeated labels on a spread.
 // Keep the video ID with each group so reordering unit videos cannot retarget it.
@@ -110,7 +110,7 @@ export function solutionLink(row,compact=false){
   const real=realChapterFor(row);
   if(real){
     const place=real.title;
-    return '<a class="'+(compact?'fb-video-short fb-real-short':'fb-cue fb-real-short')+'" data-media-kind="avatar" data-solution-video="'+row.code+'" target="_blank" rel="noopener noreferrer" aria-label="'+place+' 독쌤 실사 판서 영상 새 탭" href="'+real.src+'"><span>▶ '+(compact?'':place+' ')+'독쌤 영상</span><small> ↗</small></a>';
+    return '<a class="'+(compact?'fb-video-short fb-real-short':'fb-cue fb-real-short')+'" data-media-kind="avatar" data-solution-video="'+row.code+'" target="_blank" rel="noopener noreferrer" aria-label="'+place+' 풀이 영상 새 탭" href="'+real.src+'"><span>▶ '+(compact?'':place+' ')+'풀이 영상</span><small> ↗</small></a>';
   }
   const cue=solutionCue(row);
   if(!cue)return '';

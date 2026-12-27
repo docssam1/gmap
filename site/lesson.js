@@ -53,11 +53,12 @@ function mathLines(step){
   return ops(text)===ops(equations.join('')) ? [...new Set(equations)] : [];
 }
 
-export function mountLesson(host,item,{api,back,next,add,speakerFactory,playOnLoad=false,reviewInk=false}={}){
+export function mountLesson(host,item,{api,back,next,add,speakerFactory,basicSteps=false,playOnLoad=false,reviewInk=false}={}){
   let speaker,disposed=false,timer=0,stepIndex=-1,playing=false,speed=1,steps=[],lessonData=null,paused=false;
   host.replaceChildren();host.classList.add('lesson');
   const row=item?.row||{}, similar=item?.similar===true, practice=typeof item?.practice==='string'?item.practice:'', rawPrompt=item?.prompt||'문항을 불러오지 못했어요.', prompt=item?.visual?rawPrompt.replace(/오른쪽 그림/g,'아래 그림'):rawPrompt;
   const practiceMatch=practice.match(/^(easy|same|hard)-([0-2])$/), practiceTitle=practiceMatch?({easy:'더 쉽게',same:'같은 난이도',hard:'더 어렵게'}[practiceMatch[1]]+' · 연습 '+(Number(practiceMatch[2])+1)):'';
+  const fieldsOriginal=basicSteps&&!similar&&!practice;
   const top=el('div','lesson-topline');
   const backBtn=btn('← 목록','lesson-back');backBtn.onclick=()=>back?.();
   const locator=[row.book,row.chapter&&`${row.chapter}단원`,row.unit,practice&&'기준 문제 '+[row.page&&`${row.page}쪽`,row.number].filter(Boolean).join(' ')].filter(Boolean).join('  /  ');
@@ -81,7 +82,7 @@ export function mountLesson(host,item,{api,back,next,add,speakerFactory,playOnLo
   const addBtn=btn('＋ 시험지에 담기','lesson-add');add?.(addBtn,row,item.mode|| (similar?'similar':'main'));identity.append(addBtn);
 
   const help=el('section','lesson-help');
-  const tabs=el('div','lesson-tabs');const hintTab=btn(item?.unitHint?'단원 힌트':'힌트','lesson-tab is-active'),solveTab=btn('손글씨 풀이','lesson-tab');if(item?.review!==true)solveTab.hidden=true;hintTab.setAttribute('aria-pressed','true');solveTab.setAttribute('aria-pressed','false');tabs.append(hintTab,solveTab);
+  const tabs=el('div','lesson-tabs');const hintTab=btn(item?.unitHint&&!fieldsOriginal?'단원 힌트':'힌트','lesson-tab is-active'),solveTab=btn(fieldsOriginal?'한 단계씩':'손글씨 풀이','lesson-tab');if(item?.review!==true)solveTab.hidden=true;hintTab.setAttribute('aria-pressed','true');solveTab.setAttribute('aria-pressed','false');tabs.append(hintTab,solveTab);
   const hintPane=el('div','lesson-hints');
   const intro=el('div','lesson-hint-intro');
   const bulb=el('span','lesson-bulb');
@@ -100,10 +101,11 @@ export function mountLesson(host,item,{api,back,next,add,speakerFactory,playOnLo
   const lectureLink=el('a','lesson-lecture-link','선생님 강의 보기 ↗');lectureLink.hidden=true;lectureLink.target='_blank';lectureLink.rel='noopener noreferrer';solvePane.append(lectureLink);
   const board=el('div','lesson-board');board.setAttribute('aria-live','polite');board.setAttribute('aria-label','손글씨 수학 풀이');
   const caption=el('p','lesson-caption','풀이를 준비했어요. 재생을 누르면 시작합니다.');
-  const playLabel=host.classList.contains('fields-study')?'▶ 손필기 풀이':'▶ 재생';
+  const playLabel=fieldsOriginal?'▶ 자동 재생':host.classList.contains('fields-study')?'▶ 손필기 풀이':'▶ 재생';
+  const advanceLabels=fieldsOriginal?['다음 단계','첫 단계']:['한 단계씩','첫 단계'];
   const controls=el('div','lesson-controls');const play=btn(playLabel,'lesson-primary'),replay=btn('↻ 다시 보기'),speedBtn=btn('속도 1×'),full=btn('전체 풀이 보기'),answerButton=btn('정답 보기','lesson-answer-button');answerButton.hidden=true;controls.append(play,replay,speedBtn,full,answerButton);
   full.classList.add('lesson-full');
-  const advance=btn('한 단계씩','lesson-advance');
+  const advance=btn(advanceLabels[0],'lesson-advance');
   controls.insertBefore(advance,full);
   advance.onclick=()=>{
     if(!steps.length)return;
@@ -390,7 +392,7 @@ export function mountLesson(host,item,{api,back,next,add,speakerFactory,playOnLo
     board.replaceChildren();if(!steps.length){board.append(el('p','lesson-empty','풀이를 재생할 수 있도록 준비 중이에요.'));return;}stepIndex=idx;
     const visible=idx<0?[]:steps.slice(0,Math.min(idx+1,steps.length));visible.forEach((line,i)=>{const text=typeof line==='object'?String(line.text||''):String(line);const rowEl=el('div','lesson-solution-row'+(i===idx?' is-current':''));rowEl.append(el('span','lesson-solution-no',`${i+1}.`),el('p','lesson-solution-note',text));board.append(rowEl)});
     clearTextMarks();clearFigureMark();renderWriting(keep?steps.slice(0,keep):visible,animate,idx);if(mark&&idx>=0){const step=steps[idx],text=typeof step==='object'?String(step.text||''):String(step);drawTextMarks(text,lessonData?.fields?[...new Set(visible.flatMap(s=>s.anchors))]:step?.anchors);drawFigureMark(visible,idx,animate)}
-    advance.textContent=idx>=steps.length-1?'첫 단계':'한 단계씩';answerButton.hidden=idx<steps.length-1;caption.textContent=idx<0?'재생하거나 한 단계씩 넘겨 보세요.':idx>=steps.length-1?'풀이가 끝났어요. 답을 확인해 보세요.':`풀이 ${idx+1} / ${steps.length}단계`;board.scrollTop=board.scrollHeight;
+    advance.textContent=advanceLabels[idx>=steps.length-1?1:0];answerButton.hidden=idx<steps.length-1;caption.textContent=idx<0?'재생하거나 한 단계씩 넘겨 보세요.':idx>=steps.length-1?'풀이가 끝났어요. 답을 확인해 보세요.':`풀이 ${idx+1} / ${steps.length}단계`;board.scrollTop=board.scrollHeight;
   }
   function halt(){speaker?.stop();playing=false;paused=false;clearTimeout(timer);board.classList.remove('is-paused');host.classList.remove('is-paused');play.textContent=playLabel;}
   const duration=i=>Math.max(900,(String(typeof steps[i]==='object'?steps[i]?.text||'':steps[i]||'').length*52+420)/speed);

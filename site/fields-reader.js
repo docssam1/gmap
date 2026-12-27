@@ -2,7 +2,7 @@ import {previewOne} from './basic-exam.js';
 import {introLimit,introGenerated} from './intro_generate.js';
 import {fieldPool,practiceKind} from './fields_bank.js?v=intro1';
 import {drawVisual} from './visual.js?v=fb463';
-import {mountSupportBar} from './learning-map.js?v=1';
+import {mountSupportBar} from './learning-map.js?v=steps1';
 
 export function fieldsReader(root,group,row,{initialPractice=false,learningItem=null}={}){
   const q=s=>root.querySelector(s);
@@ -61,17 +61,45 @@ export function fieldsReader(root,group,row,{initialPractice=false,learningItem=
   // A rendered lecture already contains the original prompt and board. Give it the
   // whole learning stage; interactive handwriting remains a separate, intact mode.
   if(lecture)columns.append(lecture);
-  if(learningItem){const support=make('div','');help.insertBefore(support,help.firstChild);mountSupportBar(support,row,learningItem,{includeHint:false,beforeOpen:()=>root.dispatchEvent(new Event('stop-lesson'))})}
   let watching=Boolean(lecture),practising=false;
-  const mode=lecture?make('button','fb-mode-switch',''):null;
+  const mode=lecture?make('button','fb-mode-switch','문제로'):null;
   function updateMode(){
     const show=Boolean(lecture)&&watching&&!practising;
     root.classList.toggle('fb-video-mode',show);
     if(lecture)lecture.hidden=!show;
-    if(mode){mode.textContent=watching?'교재·손필기':'▶ 실사 강의';mode.setAttribute('aria-label',watching?'교재 문제와 손글씨 풀이 보기':'독쌤 실사 강의 보기')}
+    if(mode)mode.hidden=watching||practising;
   }
-  if(mode)mode.onclick=()=>{root.dispatchEvent(new Event('stop-lesson'));watching=!watching;updateMode();
-    if(!watching&&learningItem)q('.lesson-tab:nth-child(2)')?.click()};
+  if(learningItem){
+    const support=make('div','');
+    help.prepend(support);
+    const stop=()=>root.dispatchEvent(new Event('stop-lesson'));
+    const showQuestion=play=>{
+      stop();
+      q('.lesson-tab').click();
+      watching=true;updateMode();
+      if(play)lecture.querySelector('[data-lecture-play]').click();
+      else lecture.querySelector('.lm-hint-button').focus();
+    };
+    mountSupportBar(support,row,learningItem,{includeHint:false,beforeOpen:stop,
+      play:lecture?()=>showQuestion(true):null});
+    if(lecture){
+      mode.onclick=()=>showQuestion(false);
+      const hint=lecture.querySelector('.lm-hint-button');
+      const panel=lecture.querySelector('[data-lecture-hints]');
+      const steps=make('button','lm-button fb-open-steps','손필기 한 단계씩 보기');
+      steps.type='button';
+      steps.onclick=()=>{
+        stop();
+        hint.click();
+        watching=false;updateMode();
+        const tab=q('.lesson-tab:nth-child(2)');
+        tab.click();tab.focus();
+      };
+      hint.addEventListener('click',()=>{
+        if(!panel.hidden)panel.append(steps);
+      });
+    }
+  }
   updateMode();
   const locate=()=>{
     const active=strip.children[current];if(!active||closed)return;

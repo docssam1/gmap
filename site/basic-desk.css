@@ -117,3 +117,21 @@ body.basic-desk .toolbar nav a#search-link:not([hidden]){padding-block:4px;min-h
  .desk-unit .fb-thinking-prompt{font-size:13px}
  .desk-unit .fb-real-label{display:none}
 }
+@media screen{
+ body.basic-desk #study .fb-question-lecture .lm-inline-heading h3{display:block}
+ body.basic-desk #study .fb-open-steps{width:100%;margin-top:6px;background:#fff;color:#006558;border-color:#91c9bc}
+ body.basic-desk #study .fb-open-steps:hover{background:#e6f8f1}
+ body.basic-desk #study .lm-inline-hints{display:flex;flex-direction:column}
+ body.basic-desk #study .lm-inline-hints .lm-hint-list{overflow:auto;min-height:0;flex:1 1 auto}
+ body.basic-desk #study .lm-inline-hints :is(.lm-inline-heading,button){flex:none}
+}
+@media screen and (orientation:landscape) and (min-width:560px){
+ body.basic-desk #study.fb-video-mode .fb-question-lecture .fb-lesson-media:has(.lm-inline-hints:not([hidden])){grid-template-columns:minmax(0,1fr) clamp(206px,32%,330px)}
+}
+@media screen and (orientation:landscape) and (max-height:520px){
+ body.basic-desk #study .lm-inline-hints{padding:5px;margin:0}
+ body.basic-desk #study .lm-inline-hints button{padding:3px 6px;min-height:28px;font-size:12px}
+ body.basic-desk #study .lm-inline-hints .lm-hint-list{margin:4px 0}
+ body.basic-desk #study .lm-inline-hints .lm-hint-list li{padding:4px}
+ body.basic-desk #study .lm-inline-hints .lm-hint-list li p{font-size:13px}
+}

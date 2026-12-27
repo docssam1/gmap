@@ -1,6 +1,6 @@
 import {addIntro,routeArt} from './map-intro.js?v=books1';
-import {solutionAction} from './fields-cues.js?v=real73';
-import {lectureCollectionFor,unitLecturePanel,mountRealLecture} from './real-lecture.js?v=73';
+import {solutionAction} from './fields-cues.js?v=steps1';
+import {lectureCollectionFor,unitLecturePanel,mountRealLecture} from './real-lecture.js?v=steps1';
 import {unitVideos,videoLinks} from './fields_videos.js';
 import {cover} from './covers.js';
 import {fieldsRows,fieldsById,volumes,concept} from './fields_lessons.js?v=real72';
@@ -76,7 +76,7 @@ export function fieldsBook(host,vol,rows,chapter,esc,collection){
     const count=chapterRows(i+1).length;
     const text=`<span>${i+1}단원</span><strong>${u}</strong><small>${intro?(i===7?91:6+i*12):i===7?93:8+i*12}쪽</small>`;
     const videos=clips(i+1);
-    const status=[count&&count+'문항',videos&&`<span class="fb-video-count" aria-label="${localClips(i+1)?'실사 강의':'유튜브 강의'} ${videos}편"><i aria-hidden="true">▶</i> ${videos}편</span>`].filter(Boolean).join(' ');
+    const status=[count&&count+'문항',videos&&`<span class="fb-video-count" aria-label="${localClips(i+1)?'풀이 영상':'유튜브 강의'} ${videos}편"><i aria-hidden="true">▶</i> ${videos}편</span>`].filter(Boolean).join(' ');
     return status?`<a href="#${base}/${vol.slug}/${i+1}" ${selected===i+1?'aria-current="page"':''}>${text}<b>${status}</b></a>`:
       `<div>${text}<small>준비 중</small></div>`;
   });
@@ -87,7 +87,7 @@ export function fieldsBook(host,vol,rows,chapter,esc,collection){
     <div class="fb-layout${group.length>6?' fb-long':''}"><div class="fb-toc">${vol.areas.map((area,i)=>`<h2>${area}</h2>${units.slice(i*4,i*4+4).join('')}`).join('')}</div>
     <div class="fb-questions"><h2>${selected}단원　${vol.units[selected-1]}</h2>
     ${group.length?`<div class="fb-idea"><b>${selected===8?'복습 개념':'개념 익히기'}</b><p>${esc(intro?group[0].idea:concept(group[0]))}</p></div>`:''}
-    ${intro?'':(localClips(selected)?unitLecturePanel(vol.slug,selected,esc(vol.units[selected-1])):'<p class="fb-lecture-pending">독쌤 실사 판서 영상은 순차 제작 중입니다. 지금은 아래 단계별 판서를 이용하세요.</p>')+(videoLinks(vol.slug,selected)?'<details class="fb-legacy-lectures"><summary>기존 유튜브 강의 (참고)</summary>'+videoLinks(vol.slug,selected)+'</details>':'')}
+    ${intro?'':(localClips(selected)?unitLecturePanel(vol.slug,selected,esc(vol.units[selected-1])):'<p class="fb-lecture-pending">풀이 영상은 순차 제작 중입니다. 지금은 아래 단계별 판서를 이용하세요.</p>')+(videoLinks(vol.slug,selected)?'<details class="fb-legacy-lectures"><summary>기존 유튜브 강의 (참고)</summary>'+videoLinks(vol.slug,selected)+'</details>':'')}
     ${group.length?`<div class="rows">${group.map((r,i)=>`${group.length>6&&r.section!==group[i-1]?.section&&['확인문제','심화문제','경시'].includes(r.section)?'<h3>'+esc(r.section==='경시'?'경시 기출 유형':r.section)+'</h3>':''}<div class="fb-choice"><a href="#q/${r.id}" data-preview="${r.id}"><div><small>${esc(r.page)}쪽 · ${esc(r.number)}</small><strong>${esc(r.caption)}</strong></div><b aria-hidden="true">›</b></a>${solutionAction(r)}<button type="button" class="fb-pick" data-fb="${r.id}">유사문제 선택</button></div>`).join('')}</div>
     <aside class="glance"></aside>`:'<p class="fb-wait">이 단원은 문항을 준비하고 있어요.</p>'}</div></div></section>`;
   if(localClips(selected))mountRealLecture(host,lectureCollectionFor(vol.slug,selected));

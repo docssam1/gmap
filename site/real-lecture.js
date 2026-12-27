@@ -1,7 +1,7 @@
 import {fieldsRows,fieldData} from './fields_lessons.js?v=real72';
 import {drawVisual} from './visual.js?v=fb463';
 import {practiceKind} from './fields_bank.js?v=intro1';
-import {mountSupportBar,mountInlineHint} from './learning-map.js?v=1';
+import {mountSupportBar,mountInlineHint} from './learning-map.js?v=steps1';
 const topics=[
 ['u101','9쪽 · 개념 · 몸으로 세는 수'],
 ['u102','10쪽 · 대표문제 1 · 이집트 수 쓰기'],
@@ -2677,7 +2677,7 @@ function endActions(){
   return '<aside class="fb-post-lecture" data-lecture-end hidden aria-label="강의 완료 후 학습 선택"><strong>강의 완료!</strong><p>이제 직접 풀어 볼까요?</p><a data-lecture-practice>유사문제 풀기</a><a data-lecture-next>다음 문제 →</a></aside>';
 }
 function player(chapter){
-  return '<div data-lecture-support></div><div class="fb-lesson-media"><div class="fb-player"><section class="fb-thinking-problem" data-thinking-problem hidden aria-label="풀이 전 원문 문제"></section><video playsinline preload="metadata" controls aria-label="'+chapter.title+' 판서 영상" src="'+chapter.src+'"></video></div><aside class="lm-inline-hints" data-lecture-hints hidden aria-label="문제별 단계 힌트"></aside>'+endActions()+'</div>';
+  return '<div data-lecture-support></div><div class="fb-lesson-media"><div class="fb-player"><section class="fb-thinking-problem" data-thinking-problem hidden aria-label="풀이 전 원문 문제"></section><video playsinline preload="metadata" controls aria-label="'+chapter.title+' 풀이 영상" src="'+chapter.src+'"></video></div><aside class="lm-inline-hints" data-lecture-hints hidden aria-label="문제별 단계 힌트"></aside>'+endActions()+'</div>';
 }
 // The source problem is visible first, but playback starts immediately on request.
 function bindLearningSupport(video,section,current){
@@ -2699,7 +2699,7 @@ function bindLearningSupport(video,section,current){
     mountSupportBar(bar,row,item,{play,beforeOpen:()=>video.pause(),onHint:()=>{if(!hints)return;video.pause();section.querySelector('[data-lecture-end]').hidden=true;showPaper();if(!hints.hidden){hideHints();return}mountInlineHint(hints,row,item,{close:hideHints});hints.hidden=false;bar.querySelector('.lm-hint-button')?.setAttribute('aria-expanded','true')}});
     if(hints){hints.id='lecture-hints-'+row.code;const btn=bar.querySelector('.lm-hint-button');btn?.setAttribute('aria-controls',hints.id);btn?.setAttribute('aria-expanded','false')}
   }
-  video.addEventListener('play',()=>{hidePaper();const btn=bar.querySelector('[data-lecture-play]');if(btn)btn.textContent='▶ 풀이 재생'});
+  video.addEventListener('play',hidePaper);
   reset();return {reset,cancel(){video.pause()}};
 }
 function bindEndActions(video,section,current){
@@ -2724,7 +2724,7 @@ function bindEndActions(video,section,current){
 export function mountQuestionLecture(host,row){
   const real=realChapterFor(row);if(!real)return ()=>{};
   const section=document.createElement('section');section.className='fb-clips fb-question-lecture';
-  section.innerHTML='<h3>독쌤 실사 판서 강의</h3>'+player(real);
+  section.innerHTML='<h3>풀이 영상</h3>'+player(real);
   host.prepend(section);
   const video=section.querySelector('video');bindEndActions(video,section,()=>real);const support=bindLearningSupport(video,section,()=>real);
   let starting=false;
@@ -2738,7 +2738,7 @@ export function mountQuestionLecture(host,row){
 function lecturePanel(chapters,title,meta){
   if(!chapters.length)return "";
   return '<section class="fb-clips fb-real-lecture" aria-label="'+title+'">'+
-    '<h3>독쌤 실사 판서 강의 · '+title+'</h3>'+
+    '<h3>풀이 영상 · '+title+'</h3>'+
     '<p class="fb-real-meta">'+meta+'</p>'+
     player(chapters[0])+
     '<div class="fb-real-navigation"><button type="button" data-prev aria-label="이전 강의" disabled>‹ 이전</button>'+

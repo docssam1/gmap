@@ -65,7 +65,7 @@ export function mountSupportBar(host,row,item,{play,beforeOpen,includeHint=true,
  if(beforeOpen)map.onclick=beforeOpen;
  if(includeHint)host.append(hint);
  host.append(concept,map);
- if(play){const start=button('▶ 풀이 바로 보기','lm-button lm-primary');start.dataset.lecturePlay='';start.onclick=play;host.append(start)}
+ if(play){const start=button('▶ 풀이 영상','lm-button lm-primary');start.dataset.lecturePlay='';start.onclick=play;host.append(start)}
 }
 export function mountConceptMap(host,{selectedId,returnId,rows=[]}={}){
  let current=conceptById.get(selectedId)||concepts[0],filter='all',query='';

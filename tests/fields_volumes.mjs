@@ -92,6 +92,18 @@ assert.deepEqual(unitVideos('lower',3),[['2fHDlrGLgGM','연산 퍼즐']]);
 // The board, teacher key and local voice must all refer to the same revision.
 import {fieldData,fieldsRows} from '../site/fields_lessons.js';
 import {voices} from '../site/ink-voice.js';
+import {inkCues} from '../site/ink-cues.js';
+assert.equal(Object.keys(inkCues).length,fieldsRows.length-realChapters.length);
+for(const row of fieldsRows){
+  const frames=inkCues[row.id];
+  if(realChapters.some(ch=>ch.code===row.code)){
+    assert.equal(frames,undefined,'Separate narration '+row.code);
+  }else{
+    assert.equal(frames?.length,voices[row.id].clips.length,row.code);
+    assert.equal(frames[0],0,row.code);
+    assert(frames.every((n,i)=>Number.isInteger(n)&&(!i||n>frames[i-1])),row.code);
+  }
+}
 assert.equal(Object.keys(voices).length,fieldsRows.length);
 for(const r of fieldsRows){
   const key=fieldData('/api/teacher-key',r),lesson=fieldData('/api/lesson',r);
@@ -124,13 +136,13 @@ for(const code of ['u71a','u72a','u77a','u78b']){
 }
 assert.match(rowVideos(byCode('u201')), /unit02\/u201-handwritten\.mp4/);
 const secondUnit={}; fieldsBook(secondUnit,volumes[0],fieldsRows.filter(r=>r.volume==='upper'),'2',String);
-assert.match(secondUnit.innerHTML,/수 하나에 쓰인 숫자 판서 영상/);
+assert.match(secondUnit.innerHTML,/수 하나에 쓰인 숫자 풀이 영상/);
 assert.match(secondUnit.innerHTML,/unit02\/u201-handwritten\.mp4/);
 assert.equal((secondUnit.innerHTML.match(/<video /g)||[]).length,1);
 assert.equal((secondUnit.innerHTML.match(/<option /g)||[]).length,additionalLectures.length);
-assert.match(secondUnit.innerHTML,/독쌤 실사 판서 강의/);
+assert.match(secondUnit.innerHTML,/풀이 영상/);
 assert.match(secondUnit.innerHTML,/기존 유튜브 강의 \(참고\)/);
-assert.match(secondUnit.innerHTML,new RegExp("실사 강의 "+additionalLectures.length+"편"));
+assert.match(secondUnit.innerHTML,new RegExp("풀이 영상 "+additionalLectures.length+"편"));
 for(const c of additionalLectures){assert.equal(realChapterFor(byCode(c.code)).src,c.src);assert(secondUnit.innerHTML.includes(c.src));assert(rowVideos(byCode(c.code)).includes(c.src));}
 assert.equal(realChapters.length,18);
 const pattern=fieldData('/api/lesson',byCode('u89b'));

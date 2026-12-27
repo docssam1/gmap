@@ -1,17 +1,17 @@
-import {deskNav,leaveDesk,bookshelf} from './basic-desk.js';
+import {deskNav,leaveDesk,bookshelf} from './basic-desk.js?v=steps1';
 import {basicBank} from './basic-bank.js';
 import {introRows,introById,introVolumes} from './fields_intro.js';
 import {introHome,connectIntro} from './intro_map.js';
 import {bookBank} from './book-bank.js?v=fi2';
 import {fieldsRows} from './fields_lessons.js?v=real72';
-import {fieldsReader} from './fields-reader.js?v=desk1';
-import {mountConceptMap} from './learning-map.js?v=1';
+import {fieldsReader} from './fields-reader.js?v=steps1';
+import {mountConceptMap} from './learning-map.js?v=steps1';
 import {conceptFor,hintSteps} from './learning-map-data.js?v=1';
 import {attachPen} from './fields_pen.js';
-import {rowVideos} from './fields-cues.js?v=real73';
-import {mountQuestionLecture} from './real-lecture.js?v=73';
+import {rowVideos} from './fields-cues.js?v=steps1';
+import {mountQuestionLecture} from './real-lecture.js?v=steps1';
 import {basicBook} from './fields_basic.js?v=volumes';
-import {volumes,basicVolume,fieldsBook,volumeRows} from './fields_advisor.js?v=help1';
+import {volumes,basicVolume,fieldsBook,volumeRows} from './fields_advisor.js?v=steps1';
 import { linkedBookLabel } from './worksheet.js';
 import {typeFor} from './types.js';
 import {strategyFor} from './strategy16.js';
@@ -19,7 +19,7 @@ import {materials,videoTab,hasMaterials} from './materials.js';
 import {activeCourse,concepts,landing,chapters,familyPage} from './olympiad.js?v=books1';
 import {advisor} from './advisor.js';
 import {mountPlayer} from './player.js';
-import {mountLesson} from './lesson.js?v=ink1';
+import {mountLesson} from './lesson.js?v=steps1';
 import {mountConnections} from './connections.js?v=docssam3';
 import {mountSelection} from './selection.js?v=fi2';
 import {mountMap} from './map.js?v=docssam3';
@@ -244,14 +244,14 @@ async function question(id,mode,token){
   if(volume&&!practice&&!similar&&!example){
     const rows=entry?introRows.filter(r=>r.volume===volume):await volumeRows(volume,api);
     if(token!==epoch)return;
-    const {inkSpeaker}=await import('./ink-speaker.js?v=ink72').catch(()=>({}));
+    const {inkSpeaker}=await import('./ink-speaker.js?v=steps1').catch(()=>({}));
     if(token!==epoch)return;
     const fromOlympiad=!!lastCourseId&&previous==='q';
     const group=rows.filter(x=>x.chapter===r.chapter);
     const next=group[group.findIndex(x=>x.id===id)+1];
     app.innerHTML='<section id="study" class="fields-study"></section>';
     const learningItem=entry?null:{...item,hints:hintSteps(item,conceptFor(r))};
-    removePlayer=mountLesson(app.firstElementChild,learningItem||item,{api,speakerFactory:inkSpeaker,playOnLoad:mode==='play',reviewInk:true,add:selection.add,
+    removePlayer=mountLesson(app.firstElementChild,learningItem||item,{api,speakerFactory:inkSpeaker,basicSteps:!!learningItem,playOnLoad:entry&&mode==='play',reviewInk:true,add:selection.add,
       next:()=>{if(next)location.hash='q/'+next.id},
       back:()=>{
         if(previous==='bank')location.hash='bank/'+base;

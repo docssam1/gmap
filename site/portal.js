@@ -66,7 +66,7 @@ async function navigate(){
     const app=document.querySelector('#app'),[,selectedId,returnId]=hash.slice(1).split('/');
     app.innerHTML='<div class="route-progress" role="status" aria-label="연결지도 불러오는 중"></div>';
     try{
-      const {mountConceptMap}=await import('./learning-map.js?v=1');
+      const {mountConceptMap}=await import('./learning-map.js?v=steps1');
       // The curriculum graph is independent of source-book data. Optional lesson
       // links enrich the map only when the existing learning bundle is available.
       const rows=await import('./fields_lessons.js?v=real72').then(m=>m.fieldsRows).catch(()=>[]);
@@ -77,7 +77,7 @@ async function navigate(){
   document.body.classList.remove('portal');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=desk1')}
+    try{advisor=await import('./app.js?v=steps1')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;
