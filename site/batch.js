@@ -1,3 +1,4 @@
+import {examViewer,sizeExamFigure} from './basic-exam.js';
 import {practiceKind} from './fields_bank.js?v=intro1';
 import {drawVisual} from './visual.js?v=fb463';
 
@@ -80,7 +81,10 @@ export function batchPicker(api,course){
     else location.hash='variants/'+scope;
   };
   window.addEventListener('hashchange',()=>settings.close());
-  const open=btn('유사문제 만들기',configure,'batch-main');
+  const open=btn('유사문제 만들기',()=>{
+    if(scope==='fields'&&location.hash.startsWith('#bank/fields'))location.hash='variants/fields';
+    else configure();
+  },'batch-main');
   dock.append(count,status,btn('선택 해제',()=>{chosen.clear();refresh()}),open);
   document.body.append(dock);
   function refresh(){
@@ -138,7 +142,12 @@ export function batchPicker(api,course){
     });
     return results;
   }
+  let viewer;
+  function dispose(){viewer?.dispose();viewer=null}
   async function show(host){
+    const previous=viewer?.options;
+    dispose();
+    const basic=scope==='fields';
     refresh();
     const page=el('section','page batch-page'),actions=el('nav','batch-actions');
     const note=el('p','batch-note','문제를 만들고 있어요.');
@@ -150,6 +159,12 @@ export function batchPicker(api,course){
     const edit=btn('설정 변경',configure);
     actions.append(back,edit,toggle,print);
     page.append(actions,note,output);host.replaceChildren(page);
+    if(basic){
+      page.className='batch-page be-work';
+      output.className='be-output';
+      edit.textContent='난이도·개수';
+      viewer=examViewer(output,actions,previous);
+    }
     const sources=[...chosen.values()];
     const entries=sources.flatMap(({row})=>Array.from({length:copies},()=>({row})));
     let teacher=false;
@@ -195,6 +210,12 @@ export function batchPicker(api,course){
         if(page.isConnected&&!data&&entry.data.canSwap)data=await recycle(entry,[...skip]);
         if(!page.isConnected)return;
         if(!data){note.textContent=where(entry.row)+' · 더 바꿀 문제가 없어 지금 문제를 유지했어요.';entry.data.canSwap=false;button.hidden=true;return}
+        if(basic){
+          markVisible(entries.filter(e=>e.row.id===entry.row.id));
+          viewer.render(()=>entries.map(question),false,entry.data.ref);
+          note.textContent=(entries.indexOf(entry)+1)+'번만 바꿨어요.';
+          return;
+        }
         const next=question(entry,entries.indexOf(entry));
         button.closest('section').replaceWith(next);
         markVisible(entries.filter(e=>e.row.id===entry.row.id));
@@ -212,21 +233,26 @@ export function batchPicker(api,course){
         const b=btn('바꾸기 ↻',()=>swap(entry,b),'swap');b.setAttribute('aria-label',(i+1)+'번 문제 바꾸기');head.append(b);
       }
       const prompt=data.prompt.replace(/오른쪽 그림/g,'아래 그림').replace(/오른쪽 표/g,'아래 표').replace(/^같은 그림에서/,'그림에서');
-      box.append(head,el('p','worksheet-prompt',prompt));
+      const content=basic?el('div','be-content'):box;
+      if(basic)box.append(content);
+      else box.append(head);
+      if(basic&&head.querySelector('.swap'))box.append(head.querySelector('.swap'));
+      content.append(el('p',basic?'':'worksheet-prompt',prompt));
       function picture(s){
         if(!s)return;
-        const v=el('div','worksheet-visual');
+        const v=el('div',basic?'be-visual':'worksheet-visual');
         drawVisual(v,s);
         if(v.shadowRoot?.querySelector('svg.angle-target'))box.classList.add('angle-question');
         const style=el('style','','@media print{.visual-content:has(> svg:only-child) svg{max-height:59mm}.visual-content:has(> svg:only-child) svg.angle-target{width:100%;max-height:74mm}}');
-        v.shadowRoot?.append(style);box.append(v);
+        if(basic)sizeExamFigure(v);else v.shadowRoot?.append(style);
+        content.append(v);
       }
       picture(data.visual);
       if(teacher){
         const key=keys.get(entry.request)[entry.index];
         const block=el('div','worksheet-key');
-        block.append(el('p','worksheet-answer','정답　'+answer(key.answer)),el('p','worksheet-solution',key.solution));
-        box.append(block);picture(key.solpic);
+        block.append(el('p','worksheet-answer',(basic?'':'정답　')+answer(key.answer)),el('p','worksheet-solution',key.solution));
+        box.append(block);if(!basic)picture(key.solpic);
       }else box.append(el('div','worksheet-workspace worksheet-lines'));
       return box;
     }
@@ -247,6 +273,13 @@ export function batchPicker(api,course){
         }
         if(!page.isConnected)return;
         teacher=key;
+        if(basic){
+          viewer.render(()=>entries.map(question),teacher);
+          toggle.textContent=teacher?'학생용 문제지':'정답과 풀이';
+          print.textContent=teacher?'풀이 인쇄':'문제지 인쇄';
+          note.textContent='';
+          return;
+        }
         const paper=el('article','worksheet-paper '+(teacher?'is-teacher':'is-student'));
         const head=el('header','worksheet-head');
         const practice=entries.filter(e=>e.data.kind==='단원 연습').length;
@@ -261,5 +294,5 @@ export function batchPicker(api,course){
     }
     await render(false);
   }
-  return {bind,show,refresh,useBook};
+  return {bind,show,dispose,refresh,useBook,setOptions(l,n){level=l;copies=n}};
 }

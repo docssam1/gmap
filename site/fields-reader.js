@@ -1,3 +1,4 @@
+import {previewOne} from './basic-exam.js';
 import {introLimit,introGenerated} from './intro_generate.js';
 import {fieldPool,practiceKind} from './fields_bank.js?v=intro1';
 import {drawVisual} from './visual.js?v=fb463';
@@ -20,7 +21,10 @@ export function fieldsReader(root,group,row,{initialPractice=false,learningItem=
   const railToggle=make('button','fb-list-toggle','');railToggle.type='button';railToggle.setAttribute('aria-controls',rail.id);
   const preference='gmap:fields:problem-list';
   let closed=false;try{closed=sessionStorage.getItem(preference)==='closed'}catch{}
-  const setClosed=(value)=>{closed=value;root.classList.toggle('fb-list-closed',closed);rail.inert=closed;railToggle.setAttribute('aria-expanded',String(!closed));railToggle.textContent=closed?'☰ 문제 목록':'‹ 목록 접기';try{sessionStorage.setItem(preference,closed?'closed':'open')}catch{}};
+  const compact=matchMedia('(orientation:landscape) and (max-height:600px)');
+  const resetRail=()=>setClosed(closed);
+  compact.addEventListener('change',resetRail);
+  const setClosed=(value)=>{closed=value;root.classList.toggle('fb-list-closed',closed&&!(learningItem&&compact.matches));rail.inert=closed&&!(learningItem&&compact.matches);railToggle.setAttribute('aria-expanded',String(!closed));railToggle.textContent=closed?'☰ 문제 목록':'‹ 목록 접기';try{sessionStorage.setItem(preference,closed?'closed':'open')}catch{}};
   railToggle.onclick=()=>setClosed(!closed);top.insertBefore(railToggle,top.querySelector('.lesson-locator'));setClosed(closed);
   rail.setAttribute('aria-label',row.chapter+'단원 문항 번호');
   const prev=make('button','fb-direction','‹'),next=make('button','fb-direction','›');
@@ -44,6 +48,14 @@ export function fieldsReader(root,group,row,{initialPractice=false,learningItem=
   };
   const moves=make('div','fb-rail-moves');moves.append(prev,next);
   rail.append(heading,strip,moves);
+  if(learningItem){
+    const menu=make('select','');
+    menu.setAttribute('aria-label','문제 선택');
+    for(const link of strip.children)menu.add(new Option(link.title,link.hash));
+    menu.selectedIndex=current;
+    menu.onchange=()=>{location.hash=menu.value};
+    rail.append(menu);
+  }
   const columns=q('.lesson-columns'),lecture=q('.fb-question-lecture');
   q('.lesson-next')?.remove();columns.prepend(rail);
   // A rendered lecture already contains the original prompt and board. Give it the
@@ -58,7 +70,8 @@ export function fieldsReader(root,group,row,{initialPractice=false,learningItem=
     if(lecture)lecture.hidden=!show;
     if(mode){mode.textContent=watching?'교재·손필기':'▶ 실사 강의';mode.setAttribute('aria-label',watching?'교재 문제와 손글씨 풀이 보기':'독쌤 실사 강의 보기')}
   }
-  if(mode)mode.onclick=()=>{root.dispatchEvent(new Event('stop-lesson'));watching=!watching;updateMode()};
+  if(mode)mode.onclick=()=>{root.dispatchEvent(new Event('stop-lesson'));watching=!watching;updateMode();
+    if(!watching&&learningItem)q('.lesson-tab:nth-child(2)')?.click()};
   updateMode();
   const locate=()=>{
     const active=strip.children[current];if(!active||closed)return;
@@ -104,11 +117,11 @@ export function fieldsReader(root,group,row,{initialPractice=false,learningItem=
     if(data.visual)drawVisual(visual,data.visual);
     other.replaceChildren(tools,make('p','lesson-prompt',data.prompt),visual);
     const reveal=make('button','fb-reveal','정답과 풀이 보기');
-    const print=make('button','fb-print-new','문제 인쇄');print.onclick=()=>window.print();
+    const print=make('button','fb-print-new','문제 인쇄');print.onclick=()=>learningItem?previewOne(data,!solution.contains(reveal),drawVisual):window.print();
     const legend=make('h2','',data.kind+' 풀이');
     solution.replaceChildren(legend,reveal,print);
     reveal.onclick=()=>{
-      const explanation=make('p','lesson-writing-note',data.solution);
+      const explanation=make('p',learningItem?'basic-solution':'lesson-writing-note',data.solution);
       const answer=make('strong','fb-new-answer','정답　'+data.answer);
       solution.replaceChildren(legend,explanation,answer,print);
       if(data.solpic)drawVisual(visual,data.solpic);
@@ -140,5 +153,5 @@ export function fieldsReader(root,group,row,{initialPractice=false,learningItem=
     swipe=null;
     if(Math.abs(dx)>55&&Math.abs(dx)>2*Math.abs(dy))go(dx<0?1:-1);
   };
-  return ()=>{resize.disconnect();paper.ontouchstart=paper.ontouchend=null};
+  return ()=>{compact.removeEventListener('change',resetRail);resize.disconnect();paper.ontouchstart=paper.ontouchend=null};
 }

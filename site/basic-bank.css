@@ -1,0 +1,104 @@
+/* 필즈 베이직 문제은행 — 모든 규칙은 .bbx 아래로 한정 */
+.bbx{--m:#04695d;--mi:#e6f1ef;--ln:#e3e8ea;--tx:#1f2933;--sub:#66727a;--row:40px;
+  box-sizing:border-box;height:100%;min-height:0;display:grid;grid-template-columns:208px minmax(0,1fr);gap:24px;
+  padding:14px 20px 0;background:#fff;color:var(--tx);font:inherit;font-size:15px;overflow:hidden}
+.bbx *,.bbx *::before,.bbx *::after{box-sizing:border-box}
+.bbx button,.bbx select,.bbx input{font:inherit;color:inherit}
+.bbx button{cursor:pointer}
+.bbx button:focus-visible,.bbx select:focus-visible,.bbx input:focus-visible{outline:2px solid var(--m);outline-offset:2px}
+
+/* 좌측 단원 */
+.bbx-side{min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.bbx-vols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--ln);border-radius:8px;overflow:hidden;flex:none}
+.bbx-vols button{height:38px;border:0;border-left:1px solid var(--ln);background:#fff;font-weight:700}
+.bbx-vols button:first-child{border-left:0}
+.bbx-vols button[aria-pressed=true]{background:var(--m);color:#fff}
+.bbx-units{display:flex;flex-direction:column}
+.bbx-units button{display:flex;align-items:center;gap:14px;min-height:40px;padding:0 12px;border:0;border-left:3px solid transparent;background:none;text-align:left;font-weight:600}
+.bbx-units b{width:12px;text-align:right}
+.bbx-units button[aria-current]{border-left-color:var(--m);background:#f1f4f5;font-weight:800}
+.bbx-units button:hover{background:#f6f8f8}
+
+/* 우측 본문 */
+.bbx-main{min-width:0;min-height:0;display:flex;flex-direction:column}
+.bbx-selects{display:none}
+.bbx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:none;margin-bottom:6px}
+.bbx-bar h2{flex:1 1 auto;margin:0;font-size:21px;line-height:1.3}
+.bbx-break{flex:0 0 100%;height:0}
+.bbx-opt.bbx-wide{display:flex;align-items:center;gap:8px;color:var(--sub);margin-right:8px}
+.bbx-narrow{display:none}
+.bbx-seg{display:inline-flex;gap:6px}
+.bbx-seg button{height:38px;padding:0 14px;border:1px solid var(--ln);border-radius:6px;background:#fff;white-space:nowrap}
+.bbx-seg button[aria-pressed=true]{background:var(--m);border-color:var(--m);color:#fff;font-weight:700}
+.bbx-copies button,.bbx-opt .bbx-seg[aria-label="문제당 개수"] button{min-width:38px;padding:0}
+.bbx-modes{gap:0}
+.bbx-modes button{border-radius:0}
+.bbx-modes button:first-child{border-radius:6px 0 0 6px}
+.bbx-modes button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+.bbx-q,.bbx select{height:38px;border:1px solid #cdd5d9;border-radius:6px;background:#fff;padding:0 10px}
+.bbx-q{margin-left:auto;width:220px;max-width:100%}
+.bbx[data-mode=original] .bbx-opt{display:none}
+
+/* 표 */
+.bbx-table{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.bbx-th,.bbx-pick{display:grid;grid-template-columns:48px 52px 120px minmax(0,1fr);align-items:center;column-gap:8px}
+.bbx-th{flex:none;height:32px;padding:0 10px;border-bottom:1px solid var(--ln);color:var(--sub);font-size:13px;padding-right:86px}
+.bbx-rows{flex:1 1 0;min-height:0;overflow:hidden}
+.bbx-row{display:flex;height:var(--row);border-bottom:1px solid var(--ln)}
+.bbx-row:hover,.bbx-row.bbx-active{background:#f6f9f9}
+.bbx-row:has(.bbx-pick[aria-pressed=true],.bbx-pick.on,.bbx-pick.selected,.bbx-pick.picked,.bbx-pick.is-selected,.bbx-pick[data-selected=true]){background:var(--mi)}
+.bbx-pick{flex:1 1 auto;min-width:0;height:100%;padding:0 10px;border:0;background:none;text-align:left}
+.bbx-pick span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bbx-cap small{margin-left:8px;color:var(--sub);font-size:12px}
+.bbx-view{flex:none;width:78px;margin:6px 4px 6px 0;border:1px solid var(--ln);border-radius:6px;background:#fff;font-size:13px;color:var(--sub)}
+.bbx-box{width:20px;height:20px;margin-left:2px;border:2px solid #7d8a91;border-radius:4px;background:#fff;position:relative}
+.bbx-pick:is([aria-pressed=true],.on,.selected,.picked,.is-selected,[data-selected=true]) .bbx-box{background:var(--m);border-color:var(--m)}
+.bbx-pick:is([aria-pressed=true],.on,.selected,.picked,.is-selected,[data-selected=true]) .bbx-box::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.bbx-empty{margin:24px 0;color:var(--sub);text-align:center}
+
+/* 페이지 */
+.bbx-pager{flex:none;display:flex;justify-content:center;align-items:center;gap:20px;height:52px}
+.bbx-pager button{height:38px;min-width:56px;padding:0 12px;border:1px solid var(--m);border-radius:6px;background:#fff;color:var(--m)}
+.bbx-pager button:disabled{border-color:#cdd5d9;color:#a3adb2;cursor:default}
+
+/* 미리보기 */
+.bbx-peek{position:fixed;margin:0;padding:0;width:min(420px,92vw);max-height:min(70vh,520px);border:1px solid var(--ln);border-radius:10px;background:#fff;color:var(--tx);box-shadow:0 10px 30px #0003;z-index:60}
+.bbx-peek[open]{display:flex;flex-direction:column}
+.bbx-peek:modal{margin:auto}
+.bbx-phead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln)}
+.bbx-phead button{width:32px;height:32px;border:0;background:none;font-size:22px}
+.bbx-pbody{padding:12px;overflow:auto;min-height:0}
+.bbx-pbody p{margin:0 0 8px;white-space:pre-wrap}
+.bbx-plink{padding:8px 12px 12px;color:var(--m);font-weight:700}
+
+/* 좁은 화면: 단원은 선택 상자로 */
+@media (max-width:900px){
+  .bbx{display:flex;flex-direction:column;gap:6px;padding:8px 8px 0;--row:38px}
+  .bbx-side,.bbx-bar h2,.bbx-break,.bbx-opt.bbx-wide{display:none}
+  .bbx-selects{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;flex:none;margin-bottom:6px}
+  .bbx-selects select{width:100%}
+  .bbx-narrow.bbx-opt{display:block}
+  .bbx[data-mode=original] .bbx-narrow{display:none}
+  .bbx-q{margin-left:0;flex:1 1 140px;width:auto;min-width:0}
+  .bbx-th,.bbx-pick{grid-template-columns:40px 36px 84px minmax(0,1fr)}
+  .bbx-cap small{display:block;margin:0}
+  .bbx-view{width:64px}
+  .bbx-th{padding-right:72px}
+}
+@media (max-width:520px){
+  .bbx-bar{gap:6px}
+  .bbx-th,.bbx-pick{grid-template-columns:36px 30px 64px minmax(0,1fr);column-gap:6px}
+  .bbx-view{width:48px;font-size:0}
+  .bbx-view::before{content:"보기";font-size:13px}
+  .bbx-th{padding-right:56px}
+  .bbx-modes{flex:1 1 100%}
+  .bbx-modes button{flex:1}
+}
+@media (max-height:520px){
+  .bbx{--row:32px;padding-top:6px}
+  .bbx-q,.bbx select,.bbx-seg button,.bbx-vols button{height:32px}
+  .bbx-pager{height:44px}
+  .bbx-pager button{height:32px}
+  .bbx-th{height:26px}
+  .bbx-view{margin:3px 4px 3px 0}
+}

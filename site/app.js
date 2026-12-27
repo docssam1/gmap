@@ -1,15 +1,17 @@
+import {deskNav,leaveDesk,bookshelf} from './basic-desk.js';
+import {basicBank} from './basic-bank.js';
 import {introRows,introById,introVolumes} from './fields_intro.js';
 import {introHome,connectIntro} from './intro_map.js';
 import {bookBank} from './book-bank.js?v=fi2';
 import {fieldsRows} from './fields_lessons.js?v=real72';
-import {fieldsReader} from './fields-reader.js?v=help1';
+import {fieldsReader} from './fields-reader.js?v=desk1';
 import {mountConceptMap} from './learning-map.js?v=1';
 import {conceptFor,hintSteps} from './learning-map-data.js?v=1';
 import {attachPen} from './fields_pen.js';
 import {rowVideos} from './fields-cues.js?v=real73';
 import {mountQuestionLecture} from './real-lecture.js?v=73';
 import {basicBook} from './fields_basic.js?v=volumes';
-import {volumes,basicVolume,fieldsHome,fieldsBook,volumeRows} from './fields_advisor.js?v=help1';
+import {volumes,basicVolume,fieldsBook,volumeRows} from './fields_advisor.js?v=help1';
 import { linkedBookLabel } from './worksheet.js';
 import {typeFor} from './types.js';
 import {strategyFor} from './strategy16.js';
@@ -21,7 +23,7 @@ import {mountLesson} from './lesson.js?v=ink1';
 import {mountConnections} from './connections.js?v=docssam3';
 import {mountSelection} from './selection.js?v=fi2';
 import {mountMap} from './map.js?v=docssam3';
-import {batchPicker} from './batch.js?v=fi2';
+import {batchPicker} from './batch.js?v=desk1';
 let batch;
 const app=document.querySelector('#app'), modal=document.querySelector('#map');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -351,6 +353,7 @@ function showLinkedTypes(r){
 let shelfRequest,illustrations;
 let lastPage='';
 export function leave(){
+  leaveDesk();
   ++epoch;
   dismiss();
   if(typeof removePlayer==='function')removePlayer();
@@ -380,6 +383,7 @@ export async function render(){
   if(path==='olympiad'&&a!=='1'){location.replace('#series/olympiad');return}
   document.querySelector('#fields-link').classList.toggle('active',fields);
   document.querySelector('.brand span').textContent=title;
+  if(fields&&!intro)deskNav(path,a);
   document.title='GMAP · '+title;
   if(path==='book'&&a===basicBook){location.replace('#fields/upper');return}
   if(path==='family'&&a==='b0ee87459803445fa6'){location.replace('#fields');return}
@@ -412,20 +416,17 @@ export async function render(){
       window.providerCSS=await (illustrations??=api('/api/illustrations').finally(()=>{illustrations=null}));
     }
     if(rev!==epoch)return;
-    if(path==='variants'){await batch.show(app);return}
+    if(path==='variants'){removePlayer=batch.dispose;await batch.show(app);return}
     document.querySelector('#course-link').classList.toggle('active',['chapters','solutions','unit'].includes(path));
     document.querySelector('#lab-link').classList.toggle('active',path==='lab');
     document.querySelector('#lab-link').hidden=!olympiad||!shelf.review;
     if(path==='learning-map'){mountConceptMap(app,{selectedId:a,returnId:b,rows:fieldsRows});return}
-    if(path==='fields'||path==='fields-intro'){
-      const volume=(intro?introVolumes:volumes).find(v=>v.slug===a);
-      if(!volume){if(intro)introHome(app);else fieldsHome(app);return}
-      const rows=intro?introRows.filter(r=>r.volume===volume.slug):await volumeRows(volume.slug,api);
-      if(rev!==epoch)return;
-      // Chapter links open the same focused learning workspace as the HS advisor.
-      // /list preserves the full unit overview and legacy reference links.
-      if(!intro&&b&&view!=='list'){const first=rows.find(r=>Number(r.chapter)===Number(b));if(first){location.replace('#q/'+first.id+'/solve');return}}
-      fieldsBook(app,volume,rows,b,esc,intro?introVolumes:null);
+    if(path==='fields'){removePlayer=bookshelf(app,a,b,esc);return}
+    if(path==='fields-intro'){
+      const volume=introVolumes.find(v=>v.slug===a);
+      if(!volume){introHome(app);return}
+      const rows=introRows.filter(r=>r.volume===volume.slug);
+      fieldsBook(app,volume,rows,b,esc,introVolumes);
       for(const btn of app.querySelectorAll('[data-fb]'))batch.bind(btn,rows.find(r=>r.id===btn.dataset.fb));
       batch.refresh();
       watchPreview();
@@ -458,7 +459,7 @@ export async function render(){
     else if(path==='bank'){
       const rows=intro?introRows:fields?fieldsRows:await api('/api/bank?id='+course.id);
       if(rev!==epoch)return;
-      removePlayer=bookBank(app,{scope,title:bankTitle,rows,volumes:intro?introVolumes:volumes,batch,selection,api,esc});
+      removePlayer=(scope==="fields"?basicBank:bookBank)(app,{scope,title:bankTitle,rows,volumes:intro?introVolumes:volumes,batch,selection,api,esc});
     }
     else if(path==='search')search(app._search||'');
     else if(path==='q'){
