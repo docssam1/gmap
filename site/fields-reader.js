@@ -1,8 +1,9 @@
 import {introLimit,introGenerated} from './intro_generate.js';
 import {fieldPool,practiceKind} from './fields_bank.js?v=intro1';
 import {drawVisual} from './visual.js?v=fb463';
+import {mountSupportBar} from './learning-map.js?v=1';
 
-export function fieldsReader(root,group,row,{initialPractice=false}={}){
+export function fieldsReader(root,group,row,{initialPractice=false,learningItem=null}={}){
   const q=s=>root.querySelector(s);
   const make=(tag,cls,text)=>{
     const node=document.createElement(tag);node.className=cls;
@@ -48,6 +49,7 @@ export function fieldsReader(root,group,row,{initialPractice=false}={}){
   // A rendered lecture already contains the original prompt and board. Give it the
   // whole learning stage; interactive handwriting remains a separate, intact mode.
   if(lecture)columns.append(lecture);
+  if(learningItem){const support=make('div','');help.insertBefore(support,help.firstChild);mountSupportBar(support,row,learningItem,{includeHint:false,beforeOpen:()=>root.dispatchEvent(new Event('stop-lesson'))})}
   let watching=Boolean(lecture),practising=false;
   const mode=lecture?make('button','fb-mode-switch',''):null;
   function updateMode(){

@@ -2,12 +2,14 @@ import {introRows,introById,introVolumes} from './fields_intro.js';
 import {introHome,connectIntro} from './intro_map.js';
 import {bookBank} from './book-bank.js?v=fi2';
 import {fieldsRows} from './fields_lessons.js?v=real72';
-import {fieldsReader} from './fields-reader.js?v=desk16';
+import {fieldsReader} from './fields-reader.js?v=help1';
+import {mountConceptMap} from './learning-map.js?v=1';
+import {conceptFor,hintSteps} from './learning-map-data.js?v=1';
 import {attachPen} from './fields_pen.js';
-import {rowVideos} from './fields-cues.js?v=real72';
-import {mountQuestionLecture} from './real-lecture.js?v=72';
+import {rowVideos} from './fields-cues.js?v=real73';
+import {mountQuestionLecture} from './real-lecture.js?v=73';
 import {basicBook} from './fields_basic.js?v=volumes';
-import {volumes,basicVolume,fieldsHome,fieldsBook,volumeRows} from './fields_advisor.js?v=real72';
+import {volumes,basicVolume,fieldsHome,fieldsBook,volumeRows} from './fields_advisor.js?v=help1';
 import { linkedBookLabel } from './worksheet.js';
 import {typeFor} from './types.js';
 import {strategyFor} from './strategy16.js';
@@ -246,7 +248,8 @@ async function question(id,mode,token){
     const group=rows.filter(x=>x.chapter===r.chapter);
     const next=group[group.findIndex(x=>x.id===id)+1];
     app.innerHTML='<section id="study" class="fields-study"></section>';
-    removePlayer=mountLesson(app.firstElementChild,item,{api,speakerFactory:inkSpeaker,playOnLoad:mode==='play',reviewInk:true,add:selection.add,
+    const learningItem=entry?null:{...item,hints:hintSteps(item,conceptFor(r))};
+    removePlayer=mountLesson(app.firstElementChild,learningItem||item,{api,speakerFactory:inkSpeaker,playOnLoad:mode==='play',reviewInk:true,add:selection.add,
       next:()=>{if(next)location.hash='q/'+next.id},
       back:()=>{
         if(previous==='bank')location.hash='bank/'+base;
@@ -265,10 +268,11 @@ async function question(id,mode,token){
       app.firstElementChild.addEventListener('stop-lesson',disposeVideo);
     }
     if(!next)app.querySelector('.lesson-next').remove();
-    const releaseReader=fieldsReader(app.firstElementChild,group,r,{initialPractice:mode==='practice'});
+    const releaseReader=fieldsReader(app.firstElementChild,group,r,{initialPractice:mode==='practice',learningItem});
     const releasePlayer=removePlayer;
     removePlayer=()=>{disposeVideo();releaseReader();releasePlayer()};
-    if(mode!=='practice')app.querySelector('.lesson-tab:nth-child(2)').click();
+    if(entry&&mode!=='practice')app.querySelector('.lesson-tab:nth-child(2)').click();
+    else if(!entry&&mode==='play')app.querySelector('.fb-question-lecture [data-lecture-play]')?.click();
     if(r.connectedTo?.length)showLinkedTypes(r);
     lastCourseId=null;
     return;
@@ -367,7 +371,7 @@ export async function render(){
   const olympiad=!fields&&(grouped?a==='olympiad':['olympiad','chapters','solutions','unit','advisor','q','lab'].includes(path));
   const scope=intro?'fields-intro':fields?'fields':olympiad?'olympiad':'search';
   const bankTitle=intro?'필즈 입문 문제은행':fields?'필즈 베이직 문제은행':olympiad?activeCourse+' 문제은행':'문제 찾기';
-  const title=grouped?bankTitle:intro?'필즈 입문 어드바이저':fields?'필즈 베이직 어드바이저':olympiad?activeCourse:'문제 찾기';
+  const title=path==='learning-map'?'교과·사고력 연결지도':grouped?bankTitle:intro?'필즈 입문 어드바이저':fields?'필즈 베이직 어드바이저':olympiad?activeCourse:'문제 찾기';
   document.querySelector('#advisor-link').hidden=!olympiad||path==='olympiad';
   document.querySelector('#course-link').hidden=!olympiad;
   document.querySelector('#fields-link').hidden=!fields;
@@ -385,6 +389,8 @@ export async function render(){
   if(path==='shelf'){location.replace('#home');return}
   document.body.classList.toggle('studying',path==='q');
   document.querySelector('#search-link').classList.toggle('active',path==='search');
+  document.querySelector('#learning-map-link').hidden=path==='q';
+  document.querySelector('#learning-map-link').classList.toggle('active',path==='learning-map');
   app.innerHTML='<div class="route-progress" role="status" aria-label="불러오는 중"></div>';
   window.scrollTo(0,0);
   try{
@@ -410,6 +416,7 @@ export async function render(){
     document.querySelector('#course-link').classList.toggle('active',['chapters','solutions','unit'].includes(path));
     document.querySelector('#lab-link').classList.toggle('active',path==='lab');
     document.querySelector('#lab-link').hidden=!olympiad||!shelf.review;
+    if(path==='learning-map'){mountConceptMap(app,{selectedId:a,returnId:b,rows:fieldsRows});return}
     if(path==='fields'||path==='fields-intro'){
       const volume=(intro?introVolumes:volumes).find(v=>v.slug===a);
       if(!volume){if(intro)introHome(app);else fieldsHome(app);return}

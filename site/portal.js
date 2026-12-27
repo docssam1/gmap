@@ -17,7 +17,7 @@ function hub(s){
   document.body.classList.remove('studying','library-route','home');
   document.body.classList.add('portal');
   for(const link of document.querySelectorAll('.toolbar nav a')){
-    link.hidden=link.id!=='search-link';
+    link.hidden=!['search-link','learning-map-link'].includes(link.id);
     link.classList.remove('active');
   }
   const app=document.querySelector('#app');
@@ -38,7 +38,7 @@ function hub(s){
     `<section class="hub"><header><div><p>독쌤과 함께하는 사고력 지도</p><h1>${heading}</h1></div>
     <img src="./docssam.webp" alt=""></header>
     <nav class="series-row" aria-label="교재 시리즈">${shelf}</nav>
-    <div class="gm-hub-actions"><button type="button" class="fb-intro-jump">계통맵으로 진단해 보기 ↓</button><nav class="bank-shortcuts" aria-label="교재별 문제은행"><a href="#bank/olympiad">3% 올림피아드 1과정 문제은행 ${arrow}</a><a href="#bank/fields">필즈 베이직 문제은행 ${arrow}</a><a href="#bank/fields-intro">필즈 입문 문제은행 ${arrow}</a></nav></div></section>`;
+    <div class="gm-hub-actions"><a class="lm-button lm-primary" href="#learning-map">교과·사고력 연결지도</a><button type="button" class="fb-intro-jump">계통맵으로 진단해 보기 ↓</button><nav class="bank-shortcuts" aria-label="교재별 문제은행"><a href="#bank/olympiad">3% 올림피아드 1과정 문제은행 ${arrow}</a><a href="#bank/fields">필즈 베이직 문제은행 ${arrow}</a><a href="#bank/fields-intro">필즈 입문 문제은행 ${arrow}</a></nav></div></section>`;
   if(!s){
     addIntro(app,true);
     app.querySelector('.fb-intro-jump').onclick=()=>app.querySelector('.gm-intro').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -57,10 +57,27 @@ async function navigate(){
     hub(s);
     return;
   }
+  if(/^#learning-map(?:\/|$)/.test(hash)){
+    advisor?.leave();
+    document.body.classList.remove('portal','studying','library-route','home');
+    document.title='GMAP · 교과·사고력 연결지도';
+    document.querySelector('.brand span').textContent='교과·사고력 연결지도';
+    for(const link of document.querySelectorAll('.toolbar nav a')){link.hidden=!['search-link','learning-map-link'].includes(link.id);link.classList.toggle('active',link.id==='learning-map-link')}
+    const app=document.querySelector('#app'),[,selectedId,returnId]=hash.slice(1).split('/');
+    app.innerHTML='<div class="route-progress" role="status" aria-label="연결지도 불러오는 중"></div>';
+    try{
+      const {mountConceptMap}=await import('./learning-map.js?v=1');
+      // The curriculum graph is independent of source-book data. Optional lesson
+      // links enrich the map only when the existing learning bundle is available.
+      const rows=await import('./fields_lessons.js?v=real72').then(m=>m.fieldsRows).catch(()=>[]);
+      if(current===revision&&hash===location.hash){mountConceptMap(app,{selectedId,returnId,rows});window.scrollTo(0,0)}
+    }catch{if(current===revision&&hash===location.hash)app.innerHTML='<p class="notice">연결지도를 불러오지 못했어요. <a href="#home">홈으로 돌아가기</a></p>'}
+    return;
+  }
   document.body.classList.remove('portal');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=real72')}
+    try{advisor=await import('./app.js?v=real73')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;
