@@ -62,3 +62,9 @@ body.course-preview #gm-account{display:inline-block}
  .gm-pitch h1{margin:6px 0;font-size:22px}.gm-free{padding:8px;margin-top:8px;font-size:15px}
  .gm-film{max-width:calc((100dvh - 116px)*16/9)}.gm-pitch .book-links{margin:0}
 }
+.gm-member .gm-password {margin-top:14px}
+.gm-member .gm-auth-links {display:flex;flex-wrap:wrap;gap:6px}
+.gm-member .gm-auth-links button {flex:1 1 auto;margin:0;padding:10px 8px}
+.gm-member .gm-note {font-size:13px;line-height:1.55;margin:6px 0 14px}
+.gm-member [data-admin] {border:0;background:none;color:#546779;font-size:13px;padding:5px 0}
+.gm-member [hidden] {display:none!important}

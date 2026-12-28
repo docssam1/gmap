@@ -17,6 +17,10 @@ export function courseLinks(root,base){
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${new URL(folder+'/',address)}">
 <meta property="og:image" content="${new URL(poster+'.jpg',address)}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="${title} 소개 영상">
 </head><body><a href="../#${hash}">${title} 소개 영상 보기</a>
 <script>location.replace('../#${hash}')</script></body></html>`);
   }

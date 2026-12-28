@@ -1,4 +1,4 @@
-import {call} from './member-api.js';
+import {call} from './member-api.js?v=pw1';
 const sealed=false;
 let access;
 const modules=new Map();

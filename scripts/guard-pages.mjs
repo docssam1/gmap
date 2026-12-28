@@ -9,7 +9,7 @@ import {createCipheriv,randomBytes} from 'node:crypto';
 const root=resolve(process.argv[2]);
 if(!existsSync(root+'/.disposable-build')||existsSync(root+'/../.git')||!/^[0-9a-f]{64}$/.test(process.env.GMAP_LESSON_KEY)) throw Error('Build folder or material key missing');
 unlinkSync(root+'/.disposable-build');
-courseLinks(root,process.env.SITE_BASE||'https://docssam1.github.io/gmap/');
+courseLinks(root,process.env.SITE_BASE||'https://gmap.gfieldacademy.net/');
 const get=n=>readFileSync(root+'/'+n,'utf8'), put=(n,s)=>writeFileSync(root+'/'+n,s), del=n=>unlinkSync(root+'/'+n);
 function protect(path,src){
  const nonce=randomBytes(12);

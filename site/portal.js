@@ -1,5 +1,5 @@
 import {lessonData} from './private-data.js?v=units1';
-import {startMembership,mayVisit,promoCourse,needsSignup,welcome,ended} from './member-entry.js?v=units2';
+import {startMembership,mayVisit,promoCourse,needsSignup,welcome,ended} from './member-entry.js?v=pw1';
 import {isClosedRoute,unavailable} from './products.js?v=stage1';
 import {consultation} from './consultation.js?v=chat2';
 import {addIntro} from './map-intro.js?v=books1';
@@ -77,7 +77,7 @@ async function navigate(){
     document.body.classList.remove('portal','studying','library-route','home','batch-active');
     for(const dock of document.querySelectorAll('.selection-dock'))dock.hidden=true;
     const {coursePreview}=await import('./course-preview.js');
-    if(current===revision)disposeHome=coursePreview(document.querySelector('#app'),course,welcome,ended());
+    if(current===revision)disposeHome=coursePreview(document.querySelector('#app'),course,()=>welcome('join'),ended());
     return;
   }
   const basicRoute=hash.match(/^#(bank|variants)\/fields(?:\/|$)/);
