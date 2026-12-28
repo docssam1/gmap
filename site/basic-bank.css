@@ -43,7 +43,7 @@
 .bbx-table{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
 .bbx-th,.bbx-pick{display:grid;grid-template-columns:48px 52px 120px minmax(0,1fr);align-items:center;column-gap:8px}
 .bbx-th{flex:none;height:32px;padding:0 10px;border-bottom:1px solid var(--ln);color:var(--sub);font-size:13px;padding-right:86px}
-.bbx-rows{flex:1 1 0;min-height:0;overflow:hidden}
+.bbx-rows{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .bbx-row{display:flex;height:var(--row);border-bottom:1px solid var(--ln)}
 .bbx-row:hover,.bbx-row.bbx-active{background:#f6f9f9}
 .bbx-row:has(.bbx-pick[aria-pressed=true],.bbx-pick.on,.bbx-pick.selected,.bbx-pick.picked,.bbx-pick.is-selected,.bbx-pick[data-selected=true]){background:var(--mi)}
@@ -55,11 +55,6 @@
 .bbx-pick:is([aria-pressed=true],.on,.selected,.picked,.is-selected,[data-selected=true]) .bbx-box{background:var(--m);border-color:var(--m)}
 .bbx-pick:is([aria-pressed=true],.on,.selected,.picked,.is-selected,[data-selected=true]) .bbx-box::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .bbx-empty{margin:24px 0;color:var(--sub);text-align:center}
-
-/* 페이지 */
-.bbx-pager{flex:none;display:flex;justify-content:center;align-items:center;gap:20px;height:52px}
-.bbx-pager button{height:38px;min-width:56px;padding:0 12px;border:1px solid var(--m);border-radius:6px;background:#fff;color:var(--m)}
-.bbx-pager button:disabled{border-color:#cdd5d9;color:#a3adb2;cursor:default}
 
 /* 미리보기 */
 .bbx-peek{position:fixed;margin:0;padding:0;width:min(420px,92vw);max-height:min(70vh,520px);border:1px solid var(--ln);border-radius:10px;background:#fff;color:var(--tx);box-shadow:0 10px 30px #0003;z-index:60}
@@ -97,8 +92,28 @@
 @media (max-height:520px){
   .bbx{--row:32px;padding-top:6px}
   .bbx-q,.bbx select,.bbx-seg button,.bbx-vols button{height:32px}
-  .bbx-pager{height:44px}
-  .bbx-pager button{height:32px}
   .bbx-th{height:26px}
   .bbx-view{margin:3px 4px 3px 0}
+}
+
+
+.bbx-th label{display:flex;align-items:center;cursor:pointer;height:100%;gap:4px;color:var(--m);font-weight:650;white-space:nowrap}
+.bbx-th label span{font-size:11px}
+.bbx-th label input{flex:none}
+@media(max-width:900px){.bbx-th label span{display:none}}
+.bbx .bbx-all{appearance:none;position:relative;width:21px;height:21px;margin:0 0 0 2px;border:2px solid var(--m);border-radius:50%;cursor:pointer;background:white}
+.bbx-all:is(:checked,:indeterminate)::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--m)}
+.bbx-all:indeterminate::after{inset:7px 3px;border-radius:2px}
+.bbx-th small{color:var(--m);margin-left:8px;font-size:12px;font-weight:650;white-space:nowrap}
+.bbx .bbx-box{border-radius:50%}
+.bbx .bbx-saved{border:1px solid #b2ceca;border-radius:6px;background:#fff;color:var(--m);font-size:14px;padding:6px 12px;min-height:36px;font-weight:650}
+.bbx .bbx-saved:hover{background:var(--mi)}
+@media(max-width:520px){
+ .bbx .bbx-modes{flex:1 1 auto}
+ .bbx .bbx-saved{font-size:13px;padding:5px 8px}
+ .bbx .bbx-modes button{padding:0 6px;font-size:13px}
+ .bbx-th small{margin-left:2px;font-size:11px}
+ .bbx .bbx-th,.bbx .bbx-pick{grid-template-columns:26px 23px 64px minmax(0,1fr);column-gap:4px;font-size:12px}
+ .bbx .bbx-q{flex-basis:82px}
+ .bbx .bbx-opt{padding:0 4px;font-size:13px}
 }

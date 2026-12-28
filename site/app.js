@@ -1,5 +1,6 @@
 import {deskNav,leaveDesk,bookshelf} from './basic-desk.js?v=books2';
-import {basicBank} from './basic-bank.js';
+import {mountAssessment} from './basic-assessments.js';
+import {basicBank} from './basic-bank.js?v=bank3';
 import {introRows,introById,introVolumes} from './fields_intro.js';
 import {introHome,connectIntro} from './intro_map.js';
 import {bookBank} from './book-bank.js?v=fi2';
@@ -11,7 +12,7 @@ import {attachPen} from './fields_pen.js';
 import {rowVideos} from './fields-cues.js?v=steps1';
 import {mountQuestionLecture} from './real-lecture.js?v=steps1';
 import {basicBook} from './fields_basic.js?v=volumes';
-import {volumes,basicVolume,fieldsBook,fieldsHome,volumeRows} from './fields_advisor.js?v=books2';
+import {volumes,basicVolume,fieldsBook,fieldsHome,volumeRows} from './fields_advisor.js?v=assess4';
 import { linkedBookLabel } from './worksheet.js';
 import {typeFor} from './types.js';
 import {strategyFor} from './strategy16.js';
@@ -23,7 +24,7 @@ import {mountLesson} from './lesson.js?v=steps1';
 import {mountConnections} from './connections.js?v=docssam3';
 import {mountSelection} from './selection.js?v=fi2';
 import {mountMap} from './map.js?v=docssam3';
-import {batchPicker} from './batch.js?v=desk1';
+import {batchPicker} from './batch.js?v=bank3';
 let batch;
 const app=document.querySelector('#app'), modal=document.querySelector('#map');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -422,6 +423,14 @@ export async function render(){
     document.querySelector('#lab-link').hidden=!olympiad||!shelf.review;
     if(path==='learning-map'){mountConceptMap(app,{selectedId:a,returnId:b,rows:fieldsRows});return}
     if(path==='fields'){
+      if(a==='test'){
+        location.replace('./pre1031/?book='+(['pre','upper','middle','lower'].includes(b)?b:'pre'));
+        return;
+      }
+      if(a==='practice-test'){
+        removePlayer=mountAssessment(app,b);
+        return;
+      }
       removePlayer=volumes.some(v=>v.slug===a)?bookshelf(app,a,b,esc):fieldsHome(app);
       return;
     }

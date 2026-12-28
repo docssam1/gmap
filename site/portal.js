@@ -26,6 +26,7 @@ function hub(s){
     <em>과정 선택 ${arrow}</em></a>`).join('');
   const levels=s?.levels.map((level,i)=>{
     const name=levelName(s,level);
+    if(s.id==='1031'&&level==='Pre')return `<a href="./pre1031/"><strong>Pre 1031</strong><b>사전 테스트 ${arrow}</b></a>`;
     if(s.id==='fields'&&level==='입문')return `<a href="#fields-intro"><strong>${name}</strong><b>어드바이저 열기 ${arrow}</b></a>`;
     return i===s.advisor
       ? `<a href="#${s.route}"><strong>${name}</strong><b>어드바이저 열기 ${arrow}</b></a>`
@@ -51,6 +52,11 @@ let advisor,revision=0;
 async function navigate(){
   const current=++revision;
   const hash=location.hash;
+  const assessment=hash.match(/^#fields\/test(?:\/(pre|upper|middle|lower))?\/?$/);
+  if(assessment){
+    location.replace('./pre1031/?book='+(assessment[1]||'pre'));
+    return;
+  }
   const s=series.find(book=>hash==='#series/'+book.id);
   if(!hash||hash==='#home'||s){
     advisor?.leave();
@@ -77,7 +83,7 @@ async function navigate(){
   document.body.classList.remove('portal');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=books2')}
+    try{advisor=await import('./app.js?v=assess4')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;

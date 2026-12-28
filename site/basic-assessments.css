@@ -1,0 +1,34 @@
+.ba-entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fb-bookshelf .ba-entries .fb-bank{display:inline-flex;align-items:center;justify-content:center;gap:.45em;white-space:nowrap;box-sizing:border-box;border:0;border-radius:10px;padding:1em .35em;background:#102d48;color:white;font:inherit;font-weight:700;font-size:clamp(13px,1.17vw,17px);line-height:1.25;cursor:pointer}
+.fb-bookshelf .ba-entries .ba-pre{background:#006b60}
+.fb-bookshelf .ba-entries .ba-volume{background:#514294}
+.fb-bookshelf .ba-entries .fb-bank:hover,.ba-books a:hover{filter:brightness(1.09);text-decoration:underline;text-underline-offset:4px}
+.ba-books{width:min(430px,92vw);box-sizing:border-box;max-height:92dvh;overflow:auto;border:0;padding:20px;border-radius:18px;color:#142d4d;background:white;box-shadow:0 14px 64px #112b4438}
+.ba-books::backdrop{background:#102d4866}
+.ba-books header,.ba-books a{display:flex;align-items:center;gap:12px}
+.ba-books header{justify-content:space-between;margin-bottom:12px}
+.ba-books h2{font-size:21px;margin:0}
+.ba-books button{border:0;background:#edf3f7;color:inherit;border-radius:50%;width:34px;height:34px;font-size:22px;cursor:pointer;padding:0}
+.ba-books a{padding:12px;border-radius:10px;background:var(--fb-bg);color:inherit;margin-top:8px;font-size:15px;word-break:keep-all;font-weight:650}
+.ba-books strong{white-space:nowrap;background:var(--fb-accent);color:white;border-radius:20px;padding:4px 10px}
+.ba-books b{margin-left:auto;color:var(--fb-accent)}
+.ba-test .ba-select{max-width:100%;min-height:36px;font:inherit;font-weight:700;border-radius:9px;padding:5px 8px;background:#103950;color:white}
+.ba-test .ba-review{margin-top:3mm;padding-top:2mm;border-top:1px dashed #96b1b5}
+.ba-test .ba-review p{margin:1mm 0}
+.ba-test .ba-review p:first-child{font-weight:750;color:var(--be-dark)}
+.ba-test .ba-review a{margin-right:10px;text-decoration:underline;color:var(--be-dark);font-size:3.25mm}
+.ba-test .be-content{font-size:4.25mm}
+.ba-test .be-answer-text{line-height:1.45}
+@media screen and (max-width:950px){
+ .ba-entries{gap:5px}
+ body.basic-desk .fb-bookshelf .ba-entries .fb-bank{padding:9px 2px;gap:.25em;font-size:clamp(11px,3.4vw,14px)}
+ .ba-test .ba-select{font-size:13px;min-height:30px}
+}
+@media print{
+ .ba-test .ba-review a{color:inherit;text-decoration:none}
+ .ba-test .ba-review a:last-child{display:none}
+}
+@media screen and (max-width:365px),screen and (max-width:730px) and (orientation:landscape){
+ .fb-bookshelf .ba-entries .fb-bank span{display:none}
+ .fb-bookshelf .ba-entries .fb-bank{font-size:12px}
+}

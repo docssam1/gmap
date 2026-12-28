@@ -39,9 +39,20 @@ export function fieldsHome(host){
       <nav aria-label="필즈 베이직 교재 선택">${volumes.map(v=>`<a class="fb-${v.slug}" href="#fields/${v.slug}/1" aria-label="필즈 베이직 ${v.label}권">
         ${cover(v.art)}<strong>${v.label}권</strong><span>${v.areas.join(' · ')}</span><small>${fieldsRows.filter(r=>r.volume===v.slug).length}문항</small><b aria-hidden="true">→</b>
       </a>`).join('')}</nav>
-      <a class="fb-bank" href="#bank/fields">필즈 베이직 문제은행 ↗</a>
+      <div class="ba-entries" role="group" aria-label="필즈 베이직 문제은행과 평가">
+        <a class="fb-bank" href="#bank/fields">문제은행 <span aria-hidden="true">↗</span></a>
+        <a class="fb-bank ba-pre" href="./pre1031/?book=pre">진단평가 <span aria-hidden="true">↗</span></a>
+        <button type="button" class="fb-bank ba-volume" aria-haspopup="dialog" aria-controls="ba-books">권별 테스트 <span aria-hidden="true">▾</span></button>
+      </div>
+      <dialog class="ba-books" id="ba-books" aria-labelledby="ba-books-title">
+        <header><h2 id="ba-books-title">권별 테스트</h2><form method="dialog"><button aria-label="닫기">×</button></form></header>
+        ${volumes.map(v=>`<a class="fb-${v.slug}" href="./pre1031/?book=${v.slug}"><strong>${v.label}권</strong><span>${v.areas.join(' · ')}</span><b aria-hidden="true">→</b></a>`).join('')}
+      </dialog>
     </div>
   </section>`;
+  const tests=host.querySelector('.ba-books');
+  host.querySelector('.ba-volume').onclick=()=>tests.showModal();
+  tests.onclick=e=>{if(e.target.closest('a'))tests.close()};
   const film=host.querySelector('video'),start=host.querySelector('.fb-intro-open');
   const chapters=[...host.querySelectorAll('[data-at]')];
   function play(at){

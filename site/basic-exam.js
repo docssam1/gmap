@@ -115,7 +115,7 @@ function coverPage(count,options){
   const round=el('div','be-round');
   round.append(pin(roundOf(options)),el('span','be-round-unit','회'));
   const table=el('table','be-info');
-  const rows=[['학교','','학년',''],['이름',options.name,'점수','　　/ 100']];
+  const rows=[['학교','','학년',''],['이름',options.name,options.assessment?'맞힌 수':'점수',options.assessment?'　 / '+count:'　　/ 100']];
   for(const row of rows){
     const tr=el('tr');
     row.forEach((v,i)=>tr.append(el(i%2?'td':'th','',v)));
@@ -130,6 +130,7 @@ function coverPage(count,options){
 
 function item(block,number,teacher){
   const box=el('article','be-item');
+  if(teacher==='answers')box.classList.add('bm-short');
   box.append(el('span','be-number',two(number)));
   const body=el('div','be-body');
   const content=block.querySelector('.be-content');
@@ -153,6 +154,7 @@ function item(block,number,teacher){
     s.append(...[...solution.cloneNode(true).childNodes]);
     box.append(s);
   }
+  if(teacher==='solutions'||teacher==='answers')box.prepend(line);
   return box;
 }
 
@@ -165,10 +167,11 @@ function listPage(chunk,start,total,pageNo,teacher,options){
   head.append(el('strong','be-head-title',titleOf(options)),el('span','be-head-round',roundOf(options)+'회'),
     el('span','be-range',start+1+'~'+last+'번'));
   const meta=el('div','be-student');
-  if(teacher)meta.textContent='정답과 풀이';
-  else if(!options.cover)meta.textContent='이름　'+(options.name||'_________________')+'　'+(options.minutes?'제한 시간 '+options.minutes+'분':'');
+  if(teacher)meta.textContent=teacher==='answers'?'교사용 정답':'정답과 풀이';
+  if(teacher==='answers'||teacher==='solutions')page.classList.add('bm-'+teacher);
+  if(!teacher&&!options.cover)meta.textContent='이름　'+(options.name||'_________________')+'　'+(options.minutes?'제한 시간 '+options.minutes+'분':'');
   const body=el('div','be-columns');
-  const split=chunk.length<=2?1:2;
+  const split=teacher==='answers'?Math.ceil(chunk.length/2):chunk.length<=2?1:2;
   [chunk.slice(0,split),chunk.slice(split)].forEach((part,c)=>{
     const col=el('div','be-column');
     part.forEach((b,i)=>col.append(item(b,start+c*split+i+1,teacher)));
@@ -186,9 +189,25 @@ export function examPages(blocks,teacher,options){
   const root=el('div','be-pages');
   const list=[...blocks];
   if(!teacher&&options.cover)root.append(coverPage(list.length,options));
-  const step=teacher?2:4;
-  for(let i=0,p=1;i<list.length;i+=step,p++){
-    root.append(listPage(list.slice(i,i+step),i,list.length,p,teacher,options));
+  const step=teacher==='answers'?20:teacher==='solutions'?4:teacher?2:4;
+  for(let i=0,p=1;i<list.length;p++){
+    let chunk=list.slice(i,i+step);
+    if(teacher==='answers'){
+      // Answer pictures need more room than a short numeric key.
+      const weight=block=>Math.max(16,9+Math.ceil(block.querySelector('.worksheet-answer').textContent.length/17)*6)
+        +(block.querySelector('.be-visual')?60:0);
+      const sum=part=>part.reduce((mm,b)=>mm+weight(b),0);
+      while(chunk.length>2){
+        const mid=Math.ceil(chunk.length/2);
+        if(Math.max(sum(chunk.slice(0,mid)),sum(chunk.slice(mid)))<=235)break;
+        chunk.pop();
+      }
+    }
+    if(!teacher&&chunk.some(b=>b.dataset.long))chunk=chunk.slice(0,2);
+    if(teacher==='solutions'&&chunk.some(b=>b.querySelector('.worksheet-answer').textContent.length+
+        b.querySelector('.worksheet-solution').textContent.length>140))chunk=chunk.slice(0,2);
+    root.append(listPage(chunk,i,list.length,p,teacher,options));
+    i+=chunk.length;
   }
   return root;
 }

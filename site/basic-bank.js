@@ -1,6 +1,6 @@
 import {search} from './public_search.js?v=intro1';
 
-// 필즈 베이직 문제은행: 좌측 단원, 우측 페이지형 목록. 모든 스타일은 .bbx 아래로 한정된다.
+// 필즈 베이직 문제은행: 좌측 단원, 우측 단원 전체 목록. 모든 스타일은 .bbx 아래로 한정된다.
 const memo=new Map();
 const LEVELS=[['easy','더 쉽게'],['same','같은 난이도'],['hard','더 어렵게']];
 const COPIES=[1,2,3];
@@ -14,15 +14,17 @@ function startState(rows,volumes){
   const inVolume=rows.filter(r=>r.volume===volume);
   const has=c=>inVolume.some(r=>String(r.chapter)===String(c));
   let chapter=head==='bank'&&hc&&has(hc)?String(hc):(last&&last.volume===volume&&has(last.chapter)?String(last.chapter):(has(1)?'1':String(inVolume[0]?.chapter??'')));
-  return {volume,chapter,term:'',mode:'similar',level:'same',copies:1,start:0};
+  return {volume,chapter,term:'',mode:'similar',level:'same',copies:1};
 }
 
-export function basicBank(host,{scope,title,rows,volumes,batch,selection,api,esc}){
+export function basicBank(host,{scope,title,rows,volumes,batch,api,esc}){
   const state=memo.get(scope)||startState(rows,volumes);
   if(location.hash.split('/').length>2){
     const {volume,chapter}=startState(rows,volumes);
-    if(volume!==state.volume||chapter!==state.chapter)Object.assign(state,{volume,chapter,term:'',start:0});
+    if(volume!==state.volume||chapter!==state.chapter)Object.assign(state,{volume,chapter,term:''});
   }
+  const {level,copies}=batch.maker.options;
+  Object.assign(state,{level,copies});
   memo.set(scope,state);
   const vlabel=slug=>(volumes.find(v=>v.slug===slug)?.label||slug);
   const unitsOf=volume=>{
@@ -42,7 +44,8 @@ export function basicBank(host,{scope,title,rows,volumes,batch,selection,api,esc
       </div>
       <div class="bbx-bar">
         <h2></h2>
-        <div class="bbx-seg bbx-modes" role="group" aria-label="시험지에 넣을 문제"><button type="button" data-mode="similar">유사문제</button><button type="button" data-mode="original">교재 문제</button></div>
+        <button type="button" class="bbx-saved">저장한 시험지</button>
+        <div class="bbx-seg bbx-modes" role="group" aria-label="시험지에 넣을 문제"><button type="button" data-mode="similar">유사문제</button><button type="button" data-mode="original">원본만</button></div>
         <span class="bbx-break"></span>
         <div class="bbx-opt bbx-wide"><span>난이도</span><div class="bbx-seg" role="group" aria-label="난이도">${LEVELS.map(([k,t])=>`<button type="button" data-level="${k}">${t}</button>`).join('')}</div></div>
         <div class="bbx-opt bbx-wide"><span>문제당 개수</span><div class="bbx-seg" role="group" aria-label="문제당 개수">${COPIES.map(n=>`<button type="button" data-copies="${n}">${n}</button>`).join('')}</div></div>
@@ -51,10 +54,9 @@ export function basicBank(host,{scope,title,rows,volumes,batch,selection,api,esc
         <input type="search" class="bbx-q" placeholder="쪽, 번호, 제목 검색" aria-label="전체 교재에서 문제 찾기" maxlength="150">
       </div>
       <div class="bbx-table">
-        <div class="bbx-th"><span>선택</span><span>쪽</span><span>번호</span><span>제목</span></div>
+        <div class="bbx-th"><label title="목록 전체 선택 / 해제"><input class="bbx-all" type="checkbox" aria-label="목록 전체 선택"><span>전체</span></label><span>쪽</span><span>번호</span><span>제목 <small role="status"></small></span></div>
         <div class="bbx-rows" role="list"></div>
       </div>
-      <div class="bbx-pager"><button type="button" data-step="-1">이전</button><span role="status"></span><button type="button" data-step="1">다음</button></div>
     </div>
     <dialog class="bbx-peek" aria-labelledby="bbx-source">
       <div class="bbx-phead"><strong id="bbx-source"></strong><button type="button" aria-label="미리보기 닫기">×</button></div>
@@ -63,12 +65,22 @@ export function basicBank(host,{scope,title,rows,volumes,batch,selection,api,esc
     </dialog>
   </section>`;
   const $=s=>host.querySelector(s),$$=s=>[...host.querySelectorAll(s)];
-  const root=$('.bbx'),rowsBox=$('.bbx-rows'),query=$('.bbx-q'),heading=$('h2'),status=$('.bbx-pager [role=status]');
+  const root=$('.bbx'),rowsBox=$('.bbx-rows'),query=$('.bbx-q'),heading=$('h2'),status=$('.bbx-th [role=status]');
   const [volSel,unitSel]=$$('.bbx-selects select');
   const [levelSel,copiesSel]=$$('select.bbx-narrow');
   const peek=$('.bbx-peek'),body=$('.bbx-pbody'),plink=$('.bbx-plink');
-  const prev=$('[data-step="-1"]'),next=$('[data-step="1"]');
-  let active,showTimer,hideTimer,revision=0,size=0,rowH=0,total=0,frame=0;
+  let active,showTimer,hideTimer,revision=0;
+  const all=$('.bbx-all');
+  $('.bbx-saved').onclick=batch.maker.library;
+  all.onchange=()=>batch.pickAll(visible(),all.checked);
+  root.addEventListener('pickchange',()=>{
+    const count=rowsBox.querySelectorAll('[aria-pressed=true]').length;
+    const total=rowsBox.querySelectorAll('.bbx-pick').length;
+    all.disabled=!total;all.checked=!!total&&count===total;
+    all.indeterminate=count>0&&count<total;
+    status.textContent=count?'선택 '+count+' / '+total:'전체 '+total+'문항';
+  });
+  rowsBox.onscroll=()=>{if(!peek.matches(':modal'))close()};
 
   /* ----- 미리보기 (book-bank.js와 동일한 hover/click 동작) ----- */
   function close(){
@@ -136,7 +148,8 @@ export function basicBank(host,{scope,title,rows,volumes,batch,selection,api,esc
     for(const b of $$('[data-level]'))b.setAttribute('aria-pressed',b.dataset.level===state.level);
     for(const b of $$('[data-copies]'))b.setAttribute('aria-pressed',+b.dataset.copies===state.copies);
     levelSel.value=state.level;copiesSel.value=state.copies;
-    batch.setOptions(state.level,state.copies);
+    batch.maker.setOptions(state.level,state.copies,state.mode);
+    batch.refresh();
   }
   function nav(){
     const units=unitsOf(state.volume);
@@ -165,37 +178,23 @@ export function basicBank(host,{scope,title,rows,volumes,batch,selection,api,esc
   function draw(){
     close();
     const found=visible(),searching=!!state.term.trim();
-    total=found.length;
-    const per=Math.max(1,size||1);
-    state.start=Math.min(Math.max(0,state.start),Math.max(0,(Math.ceil(total/per)-1)*per));
-    state.start-=state.start%per;
-    const page=found.slice(state.start,state.start+per);
+    rowsBox.scrollTop=0;
     rowsBox.replaceChildren();
     if(!found.length)rowsBox.innerHTML='<p class="bbx-empty">찾은 문제가 없어요. 단원이나 검색어를 바꿔 보세요.</p>';
-    for(const r of page){
+    for(const r of found){
       const card=document.createElement('div');
       card.className='bbx-row';card.setAttribute('role','listitem');
       const where=searching?`<small>${esc(vlabel(r.volume))}권 ${esc(r.chapter)}단원 ${esc(r.unit)}</small>`:'';
       card.innerHTML=`<button type="button" class="bbx-pick" data-preview="${esc(r.id)}"><i class="bbx-box" aria-hidden="true"></i><span>${esc(r.page)}</span><span>${esc(r.number)}</span><span class="bbx-cap">${esc(r.caption||r.unit)}${where}</span></button><button type="button" class="bbx-view" aria-haspopup="dialog" aria-label="${esc((r.caption||r.unit)+' 미리보기')}">미리보기</button>`;
       const pick=card.firstElementChild;
-      if(state.mode==='similar')batch.bind(pick,r);
-      else selection.add(pick,r,'main');
+      batch.bind(pick,r);
       bindPreview(card,r);
       rowsBox.append(card);
     }
-    const pages=Math.max(1,Math.ceil(total/per));
-    status.textContent=`${Math.floor(state.start/per)+1} / ${pages}`;
-    prev.disabled=state.start<=0;next.disabled=state.start+per>=total;
-    batch.refresh();selection.refresh();
-    if(page.length){const h=rowsBox.firstElementChild.offsetHeight;if(h&&h!==rowH){rowH=h;fit()}}
-  }
-  function fit(){
-    const h=rowsBox.clientHeight;
-    const n=Math.max(1,Math.floor(h/(rowH||40)));
-    if(n!==size&&h>0){size=n;draw()}
+    batch.refresh();
   }
   function go(patch){
-    Object.assign(state,{start:0},patch);
+    Object.assign(state,patch);
     if(patch.volume||patch.chapter)history.replaceState(history.state,'','#bank/fields/'+state.volume+'/'+state.chapter);
     nav();draw();
   }
@@ -206,18 +205,15 @@ export function basicBank(host,{scope,title,rows,volumes,batch,selection,api,esc
     if(!t)return;
     if(t.dataset.vol){const c=unitsOf(t.dataset.vol)[0]?.[0]||'';go({volume:t.dataset.vol,chapter:c,term:''})}
     else if(t.dataset.unit)go({chapter:t.dataset.unit,term:''});
-    else if(t.dataset.mode)go({mode:t.dataset.mode,start:state.start});
+    else if(t.dataset.mode){go({mode:t.dataset.mode});options()}
     else if(t.dataset.level){state.level=t.dataset.level;options()}
     else if(t.dataset.copies){state.copies=+t.dataset.copies;options()}
-    else if(t.dataset.step){state.start+=t.dataset.step*Math.max(1,size);draw()}
   });
   volSel.onchange=()=>go({volume:volSel.value,chapter:unitsOf(volSel.value)[0]?.[0]||'',term:''});
   unitSel.onchange=()=>go({chapter:unitSel.value,term:''});
   levelSel.oninput=()=>{state.level=levelSel.value;options()};
   copiesSel.oninput=()=>{state.copies=+copiesSel.value;options()};
   query.oninput=()=>go({term:query.value});
-  const ro=new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(fit)});
-  ro.observe(rowsBox);
 
   nav();options();draw();
   try{
@@ -225,9 +221,8 @@ export function basicBank(host,{scope,title,rows,volumes,batch,selection,api,esc
       sessionStorage.removeItem('basicFind');query.focus();query.select();
     }
   }catch{}
-  frame=requestAnimationFrame(fit);
   return ()=>{
-    close();ro.disconnect();cancelAnimationFrame(frame);
+    close();
     removeEventListener('keydown',escClose);
     removeEventListener('resize',onMove);
   };
