@@ -256,7 +256,12 @@ export function examViewer(host,actions,previous){
   let makeBlocks;
   function rebuild(){
     if(!makeBlocks)return;
-    const sheet=examPages(makeBlocks(),isKey,settings.options);
+    const first=isKey==='combined'?false:isKey;
+    const sheet=examPages(makeBlocks(first),first,settings.options);
+    if(isKey==='combined'){
+      const answers=examPages(makeBlocks('answers'),'answers',settings.options);
+      sheet.append(...Array.from(answers.children));
+    }
     pages=Array.from(sheet.children);
     stage.replaceChildren(sheet);
     layout();

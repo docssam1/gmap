@@ -93,3 +93,11 @@ button.course-question-link[data-pick]{display:grid;grid-template-columns:28px 1
  .batch-actions button:first-child{margin:0}
 }
 @media print{.batch-settings{display:none!important}}
+
+.batch-view{min-width:0;padding:10px 8px;font:inherit;font-size:14px;font-weight:700;color:#00665a;border:1px solid #b7d7cf;border-radius:10px;background:#fff;cursor:pointer}
+.batch-key-row{display:grid;grid-template-columns:3em 1fr;gap:8px;padding:10px 0;border-bottom:1px solid #d8e3df;break-inside:avoid;overflow-wrap:anywhere}
+.batch-key-row .worksheet-answer{white-space:pre-line;min-width:0}
+@media print{
+ .batch-page .batch-key-only{break-before:page;page-break-before:always}
+ .batch-key-row{padding:2mm 0}
+}

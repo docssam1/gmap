@@ -1,4 +1,5 @@
-import {examViewer,sizeExamFigure} from './basic-exam.js?v=bank3';
+import {needsAnswerFigure} from './answer-figure.js';
+import {examViewer,sizeExamFigure} from './basic-exam.js?v=pair1';
 import {drawVisual} from './visual.js?v=fb463';
 import {arrange,makeSheet,candidates,issued,record,archive,snapshot,restore,typeOf} from './basic-sheet-core.js';
 import {sheetData,savedRows} from './basic-packs.js';
@@ -143,7 +144,7 @@ export function basicMaker(){
     const order=select('문제 순서',orders,config.order);
     const again=button('다시 섞기',()=>reorder('shuffle'));
     again.hidden=config.order!=='shuffle';
-    const view=select('인쇄 내용',{student:'학생용 문제지',answers:'교사용 정답만',solutions:'정답과 풀이만'},'student');
+    const view=select('인쇄 내용',{student:'학생용 문제지',combined:'문제 + 답안',answers:'교사용 정답만',solutions:'정답과 풀이만'},'student');
     const print=button('문제지 인쇄',()=>window.print(),'batch-main');
     const save=button('저장',()=>{
       const d=dialog('시험지 저장');
@@ -182,7 +183,7 @@ export function basicMaker(){
         note.textContent=(entries.indexOf(entry)+1)+'번 문제를 바꿨습니다.';mark([entry]);
       }catch{note.textContent='문제를 바꾸지 못했습니다. 브라우저 저장 권한을 확인하세요.'}
     }
-    function block(entry,i){
+    function block(entry,i,mode){
       const {row,data}=entry;
       const box=el('section');
       box.dataset.ref=data.ref;
@@ -191,8 +192,8 @@ export function basicMaker(){
         if(!s)return;
         const v=el('div','be-visual');drawVisual(v,s);sizeExamFigure(v);content.append(v);
       };
-      if(config.order==='type'&&view.value!=='answers')content.append(el('div','bm-type',typeOf(row)));
-      if(view.value==='student'){
+      if(config.order==='type'&&mode!=='answers')content.append(el('div','bm-type',typeOf(row)));
+      if(mode==='student'){
         if(data.prompt.length>135)box.dataset.long='1';
         content.append(el('p','',data.prompt.replace(/오른쪽 (그림|표)/g,'아래 $1').replace(/^같은 그림에서/,'그림에서')));
         picture(data.visual);
@@ -202,10 +203,10 @@ export function basicMaker(){
         }
       }else{
         const answer=Array.isArray(data.answer)?data.answer.join(', '):String(data.answer);
-        const needsFigure=data.solpic&&/그림|참고|풀이|표시|그려|도형|색칠|굵은 선/.test(answer);
+        const needsFigure=data.solpic&&needsAnswerFigure(answer,data.prompt);
         box.append(el('div','worksheet-answer',needsFigure?answer.replace(/풀이 그림 참고/g,'아래 그림').replace(/풀이 그림의/g,'아래 그림의'):answer));
-        if(view.value==='answers'&&needsFigure)picture(data.solpic);
-        if(view.value==='solutions'){
+        if(mode==='answers'&&needsFigure)picture(data.solpic);
+        if(mode==='solutions'){
           box.append(el('div','worksheet-solution',data.solution));
           picture(data.solpic);
         }
@@ -215,8 +216,8 @@ export function basicMaker(){
     }
     function render(ref){
       const mode=view.value;
-      viewer.render(()=>entries.map(block),mode==='student'?false:mode,ref);
-      print.textContent=mode==='student'?'문제지 인쇄':mode==='answers'?'정답 인쇄':'정답·풀이 인쇄';
+      viewer.render(kind=>entries.map((entry,i)=>block(entry,i,kind||'student')),mode==='student'?false:mode,ref);
+      print.textContent=mode==='student'?'문제지 인쇄':mode==='combined'?'문제 + 답안 인쇄':mode==='answers'?'정답 인쇄':'정답·풀이 인쇄';
       note.textContent=entries.length+'문항 · '+view.selectedOptions[0].textContent;
     }
     function reorder(value){

@@ -1,5 +1,5 @@
 import {basicBank} from './basic-bank.js?v=units1';
-import {batchPicker} from './batch.js?v=units1';
+import {batchPicker} from './batch.js?v=pair1';
 import {deskNav,leaveDesk,volumes} from './basic-landing.js?v=chat2';
 import {pack,preview} from './basic-packs.js';
 
@@ -8,7 +8,7 @@ function lazyMaker(){
   let instance,pending;
   const options={mode:'similar',level:'same',copies:1};
   function load(){
-    return pending??=import('./basic-maker.js?v=units1').then(({basicMaker})=>{
+    return pending??=import('./basic-maker.js?v=pair1').then(({basicMaker})=>{
       instance=basicMaker();
       instance.setOptions(options.level,options.copies,options.mode);
       return instance;

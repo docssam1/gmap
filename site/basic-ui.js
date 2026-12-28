@@ -7,5 +7,5 @@ export {attachPen} from './fields_pen.js';
 export {rowVideos} from './fields-cues.js?v=steps1';
 export {mountQuestionLecture} from './real-lecture.js?v=steps1';
 export {volumes,basicVolume,fieldsBook,volumeRows} from './fields_advisor.js?v=fast1';
-export {basicMaker} from './basic-maker.js?v=units1';
+export {basicMaker} from './basic-maker.js?v=pair1';
 export {practiceKind} from './fields_bank.js?v=intro1';

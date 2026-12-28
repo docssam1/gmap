@@ -99,7 +99,7 @@ async function navigate(){
     host.innerHTML='<p class="notice" role="status">필즈 베이직 문제은행을 열고 있어요.</p>';
     try{
       const [{openBank},index]=await Promise.all([
-        import('./basic-bank-route.js'),
+        import('./basic-bank-route.js?v=pair1'),
         basicRoute[1]==='bank'?import('./basic-packs.js').then(({pack})=>{
           const explicit=hash.match(/^#bank\/fields\/(upper|middle|lower)\/([1-8])$/);
           if(explicit)pack(explicit[1]+'-'+explicit[2]).catch(()=>{});
@@ -202,7 +202,7 @@ async function navigate(){
   styles('study');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=units1')}
+    try{advisor=await import('./app.js?v=pair1')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;

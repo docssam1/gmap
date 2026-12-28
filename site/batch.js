@@ -1,3 +1,4 @@
+import {needsAnswerFigure} from './answer-figure.js';
 import {drawVisual} from './visual.js?v=fb463';
 
 const el=(tag,cls='',value='')=>{
@@ -166,14 +167,19 @@ function createPicker(){
     note.setAttribute('role','status');
     const output=el('div','worksheet-output');output.id='worksheet-output';
     const back=btn('← 다시 고르기',()=>chosen.size?history.back():location.replace('#bank/'+scope));
-    const toggle=btn('교사용 풀이',()=>render(!teacher));
+    const toggle=el('select','batch-view');
+    toggle.setAttribute('aria-label','인쇄 내용');
+    for(const [v,n] of Object.entries({student:'학생용 문제지',combined:'문제 + 답안',solutions:'교사용 풀이'})){
+      toggle.add(new Option(n,v));
+    }
+    toggle.onchange=()=>render(toggle.value);
     const print=btn('문제지 인쇄',()=>window.print(),'batch-main');
     const edit=btn('설정 변경',configure);
     actions.append(back,edit,toggle,print);
     page.append(actions,note,output);host.replaceChildren(page);
     const sources=[...chosen.values()];
     const entries=sources.flatMap(({row})=>Array.from({length:copies},()=>({row})));
-    let teacher=false;
+    let mode='student';
     function busy(flag){
       toggle.disabled=print.disabled=flag;
       for(const b of output.querySelectorAll('.swap'))b.disabled=flag;
@@ -209,6 +215,7 @@ function createPicker(){
     }
     const keys=new WeakMap();
     async function swap(entry,button){
+      const previous={...entry};
       busy(true);note.textContent='이 문제만 바꾸고 있어요.';
       try{
         const skip=new Set(entries.map(e=>e.data.ref));
@@ -216,14 +223,17 @@ function createPicker(){
         if(page.isConnected&&!data&&entry.data.canSwap)data=await recycle(entry,[...skip]);
         if(!page.isConnected)return;
         if(!data){note.textContent=where(entry.row)+' · 더 바꿀 문제가 없어 지금 문제를 유지했어요.';entry.data.canSwap=false;button.hidden=true;return}
+        if(mode==='combined')await ensureKeys();
+        if(!page.isConnected)return;
         const next=question(entry,entries.indexOf(entry));
+        if(mode==='combined')output.querySelector('.batch-key-only').replaceWith(answerPage());
         button.closest('section').replaceWith(next);
         markVisible(entries.filter(e=>e.row.id===entry.row.id));
         next.querySelector('button')?.focus({preventScroll:true});
         note.textContent=(entries.indexOf(entry)+1)+'번만 바꿨어요.';
-      }catch(e){note.textContent=e.message}finally{busy(false)}
+      }catch(e){Object.assign(entry,previous);note.textContent=e.message}finally{busy(false)}
     }
-    function question(entry,i){
+    function question(entry,i,teacher=false){
       const {data,row}=entry;
       const box=el('section','worksheet-question');
       box.dataset.ref=data.ref;
@@ -253,36 +263,63 @@ function createPicker(){
       }else box.append(el('div','worksheet-workspace worksheet-lines'));
       return box;
     }
-    async function render(key){
+    async function ensureKeys(){
+      for(const request of new Set(entries.map(e=>e.request))){
+        if(!keys.has(request))keys.set(request,await api('/api/variants',{...request,key:true}));
+      }
+      for(const e of entries){
+        const match=keys.get(e.request)[e.index];
+        if(match?.prompt!==e.data.prompt||match?.ref!==e.data.ref||match.source!==e.row.id||match.version!==e.data.version)
+          throw Error('문제와 답지 버전이 달라요. 다시 만들어 주세요.');
+      }
+    }
+    function answerPage(){
+      const paper=el('article','worksheet-paper is-teacher batch-key-only');
+      const head=el('header','worksheet-head');
+      head.append(el('div','worksheet-title','정답'),el('p','worksheet-subtitle',course.name+' · '+levels[level]+' · '+entries.length+'문제'));
+      paper.append(head);
+      entries.forEach((entry,i)=>{
+        const key=keys.get(entry.request)[entry.index];
+        const row=el('section','batch-key-row');
+        row.dataset.ref=entry.data.ref;
+        const text=answer(key.answer);
+        const diagram=key.solpic&&needsAnswerFigure(text,entry.data.prompt);
+        const value=el('div','worksheet-answer',diagram?text.replace(/풀이 그림/g,'아래 그림'):text);
+        if(diagram){
+          const v=el('div','worksheet-visual');
+          drawVisual(v,key.solpic);
+          value.append(v);
+        }
+        row.append(el('strong','worksheet-qnumber',(i+1)+'.'),value);
+        paper.append(row);
+      });
+      return paper;
+    }
+    async function render(nextMode){
       if(!page.isConnected)return;
       busy(true);
       try{
-        if(key){
-          note.textContent='답과 풀이를 확인하고 있어요.';
-          for(const request of new Set(entries.map(e=>e.request))){
-            if(!keys.has(request))keys.set(request,await api('/api/variants',{...request,key:true}));
-          }
-          for(const e of entries){
-            const match=keys.get(e.request)[e.index];
-            if(match?.prompt!==e.data.prompt||match?.ref!==e.data.ref||match.source!==e.row.id||match.version!==e.data.version)
-              throw Error('문제와 답지 버전이 달라요. 다시 만들어 주세요.');
-          }
+        if(nextMode!=='student'){
+          note.textContent='정답을 확인하고 있어요.';
+          await ensureKeys();
         }
         if(!page.isConnected)return;
-        teacher=key;
+        const teacher=nextMode==='solutions';
         const paper=el('article','worksheet-paper '+(teacher?'is-teacher':'is-student'));
         const head=el('header','worksheet-head');
         const practice=entries.filter(e=>e.data.kind==='단원 연습').length;
         const title=practice?(practice===entries.length?'단원 연습':'연습문제'):'유사문제';
         head.append(el('div','worksheet-title',teacher?'정답과 풀이':'사고력 수학 · '+title),el('p','worksheet-subtitle',[...new Set(sources.map(e=>e.row.code?e.row.book:course.name))].join(' / ')+' · '+levels[level]+' · '+entries.length+'문제'));
         if(!teacher)head.append(el('div','worksheet-student-line','이름 ____________________　 날짜 ____________'));
-        paper.append(head,...entries.map(question));output.replaceChildren(paper);
-        toggle.textContent=teacher?'학생용 문제지':'교사용 풀이';
-        print.textContent=teacher?'답지 인쇄':'문제지 인쇄';
+        paper.append(head,...entries.map((entry,i)=>question(entry,i,teacher)));
+        if(nextMode==='combined')output.replaceChildren(paper,answerPage());
+        else output.replaceChildren(paper);
+        mode=nextMode;
+        print.textContent=mode==='combined'?'문제 + 답안 인쇄':teacher?'답지 인쇄':'문제지 인쇄';
         note.textContent='';
-      }catch(e){note.textContent=e.message}finally{busy(false)}
+      }catch(e){toggle.value=mode;note.textContent=e.message}finally{busy(false)}
     }
-    await render(false);
+    await render('student');
   }
   return {configure(request,book){api=request;course=book},bind,show,dispose,refresh,useBook,get maker(){return maker},
     pickAll(rows,selected){
