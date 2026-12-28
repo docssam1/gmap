@@ -36,3 +36,29 @@ body:not(.portal) #gm-account{display:none}
 @media(max-width:370px){.portal .toolbar .brand svg{display:none}.gm-member .gm-grid{grid-template-columns:1fr}}
 @media print{#gm-account,.gm-member{display:none!important}body:has(.gm-member[open])>*{display:none!important}}
 .gm-member .gm-grid select{width:100%;min-height:42px;font-weight:500}
+.course-preview{background:linear-gradient(130deg,#e5f9f3,#fffaee 62%,#f9eff9);color:#132e49}
+.course-preview .toolbar{height:clamp(48px,9dvh,76px);background:#fff9}
+body.course-preview #gm-account{display:inline-block}
+.gm-course{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:5vw;width:min(1140px,91vw);margin:auto;min-height:calc(100dvh - clamp(48px,9dvh,76px));padding:24px 0}
+.gm-film,.gm-pitch{min-width:0}
+.gm-film header,.gm-pitch .book-links{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.gm-film header span{font-size:13px;font-weight:750;background:#ffdf72;border-radius:12px;padding:3px 9px}
+.gm-film video{display:block;width:100%;aspect-ratio:16/9;border:4px solid white;border-radius:18px;background:#142b50;box-shadow:0 6px 0 #16625b,0 12px 32px #15365d1a}
+.gm-pitch h1{font-size:clamp(28px,3vw,46px);letter-spacing:-.055em;line-height:1.17;margin:18px 0}
+.gm-pitch em{font-style:normal;color:#00685e;background:linear-gradient(transparent 74%,#ffe482 74%)}
+.gm-pitch p{line-height:1.7;margin:0;color:#364f62}
+.gm-pitch ul{padding:0;list-style:none;line-height:1.9;font-weight:650;font-size:15px}
+.gm-pitch li:before{content:'✓';color:#007965;margin-right:10px}
+.gm-free{background:#00695c;border:0;border-radius:12px;color:white;font:inherit;font-weight:800;font-size:18px;padding:15px;width:100%;cursor:pointer}
+.gm-free:hover{background:#06483f}
+.gm-pitch small{display:block;text-align:center;color:#4b6267;margin-top:9px}
+@media(max-width:750px) and (orientation:portrait){
+ .gm-course{grid-template-columns:1fr;align-content:start;gap:24px;padding:18px 0}
+ .gm-pitch h1{font-size:28px;margin:12px 0}.gm-pitch h1 br{display:none}.gm-pitch em{margin-left:.25em}
+ .gm-pitch p,.gm-pitch ul{font-size:14px}.gm-film header{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .gm-course{gap:3vw;padding:6px 0}.gm-pitch ul{display:none}.gm-pitch p,.gm-pitch small,.gm-film header{font-size:12px}
+ .gm-pitch h1{margin:6px 0;font-size:22px}.gm-free{padding:8px;margin-top:8px;font-size:15px}
+ .gm-film{max-width:calc((100dvh - 116px)*16/9)}.gm-pitch .book-links{margin:0}
+}

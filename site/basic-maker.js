@@ -1,6 +1,7 @@
 import {examViewer,sizeExamFigure} from './basic-exam.js?v=bank3';
 import {drawVisual} from './visual.js?v=fb463';
-import {arrange,makeSheet,candidates,issued,record,archive,snapshot,restore,typeOf} from './basic-sheet.js?v=bank3';
+import {arrange,makeSheet,candidates,issued,record,archive,snapshot,restore,typeOf} from './basic-sheet-core.js';
+import {sheetData,savedRows} from './basic-packs.js';
 
 function el(tag,cls='',text=''){
   const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;
@@ -77,18 +78,23 @@ export function basicMaker(){
       error.textContent='';
     }
     form.onchange=update;update();
-    form.onsubmit=e=>{
+    form.onsubmit=async e=>{
       e.preventDefault();
       const config={mode:initial.mode,level:level.value,copies:+copies.value,order:order.value,
         include:include.n.checked,exclude:exclude.n.checked};
       try{
         let history=new Set();
         if(!original)try{history=issued(rows)}catch{if(config.exclude)throw Error('이 브라우저에서 출제 이력을 읽을 수 없습니다. 저장 권한을 확인하세요.')}
-        const entries=makeSheet(rows,config,history);
+        form.inert=true;
+        summary.textContent='선택한 단원의 문제를 준비하고 있어요.';
+        const data=await sheetData(rows,config);
+        if(!d.open)return;
+        const entries=makeSheet(rows,config,history,data);
         const options={...previous,title:input.value.trim()||input.placeholder};
         draft={...config};
         d.close();open({entries,options,config,fresh:true});
-      }catch(err){error.textContent=err.message}
+      }catch(err){update();error.textContent=err.message}
+      finally{form.inert=false}
     };
     d.append(form);d.showModal();
   }
@@ -96,14 +102,14 @@ export function basicMaker(){
     const d=dialog('저장한 시험지');
     const list=el('div','bm-list'),file=el('input'),message=el('p','bm-error');
     file.type='file';file.hidden=true;file.accept='.json';
-    function load(value){
-      const sheet=restore(value);
+    async function load(value){
+      const sheet=restore(value,await savedRows(value));
       if(!d.open)return;
       d.close();open({...sheet,fresh:true});
     }
     file.onchange=async()=>{
       if(!file.files[0])return;
-      try{load(JSON.parse(await file.files[0].text()))}catch{message.textContent='저장한 필즈 베이직 시험지 파일(.gmap.json)을 선택하세요.'}
+      try{await load(JSON.parse(await file.files[0].text()))}catch{message.textContent='저장한 필즈 베이직 시험지 파일(.gmap.json)을 선택하세요.'}
       file.value='';
     };
     d.append(el('p','','이 브라우저에 저장한 시험지입니다.'),list,message,file,button('기기에서 파일 열기',()=>file.click(),'bm-primary'));
@@ -113,7 +119,7 @@ export function basicMaker(){
       if(!items.length)list.textContent='아직 저장한 시험지가 없습니다.';
       for(const item of items.reverse()){
         const b=button(item.title,async()=>{
-          try{load(await archive('get',item.id))}catch{message.textContent='시험지를 열 수 없습니다.'}
+          try{await load(await archive('get',item.id))}catch{message.textContent='시험지를 열 수 없습니다.'}
         });
         b.append(el('small','',item.count+'문항 · '+new Date(item.saved).toLocaleString('ko-KR')));
         list.append(b);
@@ -159,13 +165,15 @@ export function basicMaker(){
     function mark(items){
       try{record(items)}catch{note.textContent='출제 이력을 남기지 못했습니다. 브라우저 저장 권한을 확인하세요.'}
     }
-    function swap(entry){
+    async function swap(entry){
       const {row,data}=entry;
       try{
         let used=new Set();
         try{used=issued([row])}catch{if(config.exclude)throw Error('출제 이력 확인 실패')}
         const blocked=new Set(entries.map(e=>e.data.ref));
-        const pool=candidates(row,config.level,used,blocked,config.exclude);
+        const source=await sheetData([row],{...config,include:false});
+        if(!page.isConnected||entry.data!==data)return;
+        const pool=candidates(row,config.level,used,blocked,config.exclude,source);
         if(!pool.length){note.textContent=row.page+'쪽 '+row.number+'에 남은 새 문제가 없습니다. 기존 문제를 유지합니다.';return}
         const fresh=pool.filter(x=>!used.has(x.ref));
         const choices=fresh.length?fresh:pool;

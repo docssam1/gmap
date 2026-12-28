@@ -13,7 +13,14 @@ const seed=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toStrin
 const answer=a=>Array.isArray(a)?a.join(', '):a && typeof a==='object'?Object.entries(a).map(([k,v])=>k+' '+answer(v)).join(', '):String(a);
 const where=r=>[r.code&&r.book,r.chapter && r.chapter+'단원',r.page+'쪽',r.number].filter(Boolean).join(' · ');
 
+let shared;
 export function batchPicker(api,course){
+  shared??=createPicker();
+  if(api)shared.configure(api,course);
+  return shared;
+}
+function createPicker(){
+  let api,course;
   let maker, practiceKind=()=>'유사문제';
   const lists=new Map(),seen=new Map();
   const remember=id=>{
@@ -277,7 +284,7 @@ export function batchPicker(api,course){
     }
     await render(false);
   }
-  return {bind,show,dispose,refresh,useBook,get maker(){return maker},
+  return {configure(request,book){api=request;course=book},bind,show,dispose,refresh,useBook,get maker(){return maker},
     pickAll(rows,selected){
       if(scope!=='fields')return;
       for(const row of rows){

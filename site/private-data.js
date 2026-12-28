@@ -36,3 +36,4 @@ async function loadModule(path){
  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
  try{return await import(url)}finally{URL.revokeObjectURL(url)}
 }
+export {sealed as protectedSite};

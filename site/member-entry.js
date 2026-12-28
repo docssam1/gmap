@@ -10,10 +10,14 @@ const home=new URL('./',import.meta.url);
 const one=s=>dialog.querySelector(s);
 const date=x=>new Date(x).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
 let me, clear, timeout;
+let openingCourse;
 const ended=()=>Date.now()>=Date.parse('2027-03-01T00:00:00+09:00');
 const adminRoute=()=>location.hash==='#admin';
 const testPage=()=>!!document.getElementById('out');
-const isLanding=()=>!testPage()&&(!location.hash||/^#(home|series\/(1031|fields|olympiad)|admin)$/.test(location.hash));
+export const promoCourse=()=>testPage()?null:/^#fields\/?$/.test(location.hash)?'fields':/^#olympiad\/1\/?$/.test(location.hash)?'olympiad':null;
+export const needsSignup=()=>!me?.admin&&(ended()||!me?.profile);
+export {welcome,ended};
+const isLanding=()=>!testPage()&&(promoCourse()||!location.hash||/^#(home|series\/(1031|fields|olympiad)|admin)$/.test(location.hash));
 const landing=course=>course==='fields'?'#fields':'#olympiad/1';
 const courses=Object.entries(products).map(([value,title])=>'<option value="'+value+'">'+title+'</option>').join('');
 const setError=e=>{const area=one('[role=alert]');if(area)area.textContent=e.name==='Error'?e.message:'연결을 확인하고 다시 시도해 주세요.'};
@@ -54,6 +58,7 @@ async function leave(close=false){
  location.reload();
 }
 function welcome(){
+ openingCourse=promoCourse();
  if(me?.admin)return roster();
  if(me?.profile)return settings();
  if(me&&ended())return endNotice();
@@ -105,6 +110,7 @@ function signup(){
   setMember(data);
   enter();
  });
+ if(openingCourse)one('form').elements.course.value=openingCourse;
  one('form').oninput=()=>{
   const f=one('form').elements,required=!!(f.school.value.trim()||f.phone.value.trim());
   one('[data-extra]').hidden=!required;
@@ -156,7 +162,11 @@ async function roster(){
 }
 function enter(){
  dialog.close();
- if(isLanding())location.assign(home.href+landing(me.profile.course));
+ if(promoCourse()){
+   const next=landing(me.profile.course);
+   if(location.hash===next)location.reload();
+   else location.assign(home.href+next);
+ }else if(isLanding())location.assign(home.href+landing(me.profile.course));
  else location.reload();
 }
 async function resume(){

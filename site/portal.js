@@ -1,6 +1,6 @@
-import {lessonData} from './private-data.js?v=stage1';
-import {startMembership,mayVisit} from './member-entry.js?v=grade10';
-import {isClosedRoute,unavailable} from './products.js';
+import {lessonData} from './private-data.js?v=units1';
+import {startMembership,mayVisit,promoCourse,needsSignup,welcome,ended} from './member-entry.js?v=units1';
+import {isClosedRoute,unavailable} from './products.js?v=stage1';
 import {consultation} from './consultation.js?v=chat2';
 import {addIntro} from './map-intro.js?v=books1';
 import {cover} from './covers.js';
@@ -71,6 +71,50 @@ async function navigate(){
     return;
   }
   if(!mayVisit()){advisor?.leave();hub();return;}
+  const course=promoCourse();
+  if(course&&needsSignup()){
+    advisor?.leave();
+    document.body.classList.remove('portal','studying','library-route','home','batch-active');
+    for(const dock of document.querySelectorAll('.selection-dock'))dock.hidden=true;
+    const {coursePreview}=await import('./course-preview.js');
+    if(current===revision)disposeHome=coursePreview(document.querySelector('#app'),course,welcome,ended());
+    return;
+  }
+  const basicRoute=hash.match(/^#(bank|variants)\/fields(?:\/|$)/);
+  if(basicRoute){
+    advisor?.leave();
+    document.body.classList.remove('portal','studying','library-route','home','batch-active');
+    for(const dock of document.querySelectorAll('.selection-dock'))dock.hidden=true;
+    for(const link of document.querySelectorAll('.toolbar nav a')){
+      link.hidden=!['fields-link','search-link','learning-map-link'].includes(link.id);
+      link.classList.remove('active');
+    }
+    document.querySelector('#fields-link').href='#fields';
+    for(const link of document.querySelectorAll('link[data-styles="study"]')){
+      if(!/\/(?:basic-bank|basic-exam|batch|selection)\.css/.test(link.dataset.href))continue;
+      link.href=link.dataset.href;
+      delete link.dataset.styles;
+    }
+    const host=document.querySelector('#app');
+    host.innerHTML='<p class="notice" role="status">필즈 베이직 문제은행을 열고 있어요.</p>';
+    try{
+      const [{openBank},index]=await Promise.all([
+        import('./basic-bank-route.js'),
+        basicRoute[1]==='bank'?import('./basic-packs.js').then(({pack})=>{
+          const explicit=hash.match(/^#bank\/fields\/(upper|middle|lower)\/([1-8])$/);
+          if(explicit)pack(explicit[1]+'-'+explicit[2]).catch(()=>{});
+          return pack('index');
+        }):null
+      ]);
+      if(current===revision&&hash===location.hash)disposeHome=openBank(host,basicRoute[1],index);
+    }catch{
+      if(current===revision){
+        host.innerHTML='<p class="notice">문제은행을 열지 못했습니다. <button type="button">다시 시도</button></p>';
+        host.querySelector('button').onclick=navigate;
+      }
+    }
+    return;
+  }
   if(hash==='#olympiad/1'||hash==='#olympiad/1/'){
     advisor?.leave();
     styles('olympiad');
@@ -158,7 +202,7 @@ async function navigate(){
   styles('study');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=member1')}
+    try{advisor=await import('./app.js?v=units1')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;

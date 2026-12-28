@@ -1,3 +1,4 @@
+import {drawVisual} from './visual.js?v=fb463';
 import {search} from './public_search.js?v=intro1';
 
 // 필즈 베이직 문제은행: 좌측 단원, 우측 단원 전체 목록. 모든 스타일은 .bbx 아래로 한정된다.
@@ -5,11 +6,11 @@ const memo=new Map();
 const LEVELS=[['easy','더 쉽게'],['same','같은 난이도'],['hard','더 어렵게']];
 const COPIES=[1,2,3];
 
-function startState(rows,volumes){
+function startState(rows,volumes,locations){
   const slugs=volumes.map(v=>v.slug);
   const [head,,hv,hc]=location.hash.replace(/^#/,'').split('/');
   let last;
-  try{const id=sessionStorage.getItem('basicLastId');last=id&&rows.find(r=>String(r.id)===id)}catch{}
+  try{const id=sessionStorage.getItem('basicLastId');const loc=locations?.[id];last=loc?{volume:loc[0],chapter:loc[1]}:id&&rows.find(r=>String(r.id)===id)}catch{}
   let volume=head==='bank'&&slugs.includes(hv)?hv:(last&&slugs.includes(last.volume)?last.volume:(slugs.includes('upper')?'upper':slugs[0]));
   const inVolume=rows.filter(r=>r.volume===volume);
   const has=c=>inVolume.some(r=>String(r.chapter)===String(c));
@@ -17,10 +18,10 @@ function startState(rows,volumes){
   return {volume,chapter,term:'',mode:'similar',level:'same',copies:1};
 }
 
-export function basicBank(host,{scope,title,rows,volumes,batch,api,esc}){
-  const state=memo.get(scope)||startState(rows,volumes);
+export function basicBank(host,{scope,title,rows,volumes,batch,api,esc,locations,loadRows,preview}){
+  const state=memo.get(scope)||startState(rows,volumes,locations);
   if(location.hash.split('/').length>2){
-    const {volume,chapter}=startState(rows,volumes);
+    const {volume,chapter}=startState(rows,volumes,locations);
     if(volume!==state.volume||chapter!==state.chapter)Object.assign(state,{volume,chapter,term:''});
   }
   const {level,copies}=batch.maker.options;
@@ -72,7 +73,8 @@ export function basicBank(host,{scope,title,rows,volumes,batch,api,esc}){
   let active,showTimer,hideTimer,revision=0;
   const all=$('.bbx-all');
   $('.bbx-saved').onclick=batch.maker.library;
-  all.onchange=()=>batch.pickAll(visible(),all.checked);
+  let found=[],request=0;
+  all.onchange=()=>batch.pickAll(found,all.checked);
   root.addEventListener('pickchange',()=>{
     const count=rowsBox.querySelectorAll('[aria-pressed=true]').length;
     const total=rowsBox.querySelectorAll('.bbx-pick').length;
@@ -108,12 +110,12 @@ export function basicBank(host,{scope,title,rows,volumes,batch,api,esc}){
     }
     position();
     try{
-      const item=await api('/api/item?id='+r.id);
+      const item=preview?await preview(r):await api('/api/item?id='+r.id);
       if(ticket!==revision||!peek.isConnected)return;
       const p=document.createElement('p');
       p.textContent=item.prompt||'이 문제는 미리보기를 준비하고 있어요.';
       body.replaceChildren(p);
-      if(item.visual){const fig=document.createElement('div');body.append(fig);window.drawVisual(fig,item.visual)}
+      if(item.visual){const fig=document.createElement('div');body.append(fig);drawVisual(fig,item.visual)}
     }catch{if(ticket!==revision)return;body.textContent='미리보기를 불러오지 못했어요. 문제·풀이에서 다시 열어 보세요.'}
     body.scrollTop=0;position();
   }
@@ -171,15 +173,26 @@ export function basicBank(host,{scope,title,rows,volumes,batch,api,esc}){
     const unit=units.find(([c])=>c===state.chapter);
     heading.textContent=state.term.trim()?'필즈 베이직 검색 결과':`${vlabel(state.volume)}권 ${state.chapter}단원 ${unit?unit[1]:''}`;
   }
-  const visible=()=>{
-    if(state.term.trim())return search(state.term,rows,rows.length);
-    return rows.filter(r=>r.volume===state.volume&&String(r.chapter)===state.chapter);
-  };
-  function draw(){
+  async function draw(){
     close();
-    const found=visible(),searching=!!state.term.trim();
+    const ticket=++request, term=state.term.trim();
+    const searching=!!term;
     rowsBox.scrollTop=0;
+    found=[];all.disabled=true;all.checked=all.indeterminate=false;
+    status.textContent='불러오는 중';
     rowsBox.replaceChildren();
+    try{
+      const list=loadRows?await loadRows(state):rows;
+      if(ticket!==request||!root.isConnected)return;
+      found=searching?search(term,list,list.length):
+        list.filter(r=>r.volume===state.volume&&String(r.chapter)===state.chapter);
+    }catch{
+      if(ticket!==request)return;
+      status.textContent='';
+      const retry=document.createElement('button');
+      retry.textContent='문제 목록 다시 불러오기';retry.onclick=draw;rowsBox.replaceChildren(retry);
+      return;
+    }
     if(!found.length)rowsBox.innerHTML='<p class="bbx-empty">찾은 문제가 없어요. 단원이나 검색어를 바꿔 보세요.</p>';
     for(const r of found){
       const card=document.createElement('div');
@@ -222,7 +235,7 @@ export function basicBank(host,{scope,title,rows,volumes,batch,api,esc}){
     }
   }catch{}
   return ()=>{
-    close();
+    ++request;close();
     removeEventListener('keydown',escClose);
     removeEventListener('resize',onMove);
   };

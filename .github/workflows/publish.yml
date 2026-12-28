@@ -35,6 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$TAG" =~ ^stage-[0-9a-f]+$ && "$SHA" =~ ^[a-f0-9]{64}$ && -n "$BUNDLE_KEY" ]]
+          gh api repos/docssam1/gmap/pages --jq '"SITE_BASE="+.html_url' >> "$GITHUB_ENV"
           gh release download "$TAG" --pattern lessons.enc
           echo "$SHA  lessons.enc" | sha256sum --check
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass env:BUNDLE_KEY -in lessons.enc | tar -xzf - -C site

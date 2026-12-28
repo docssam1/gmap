@@ -1,11 +1,15 @@
 // Run only on the disposable Pages artifact. Never mutate the author's tree.
 import {readFileSync,writeFileSync,readdirSync,unlinkSync,existsSync} from 'node:fs';
+import {courseLinks} from './course-links.mjs';
+import {basicPacks} from './basic-packs.mjs';
+import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {createCipheriv,randomBytes} from 'node:crypto';
 const root=resolve(process.argv[2]);
 if(!existsSync(root+'/.disposable-build')||existsSync(root+'/../.git')||!/^[0-9a-f]{64}$/.test(process.env.GMAP_LESSON_KEY)) throw Error('Build folder or material key missing');
 unlinkSync(root+'/.disposable-build');
+courseLinks(root,process.env.SITE_BASE||'https://docssam1.github.io/gmap/');
 const get=n=>readFileSync(root+'/'+n,'utf8'), put=(n,s)=>writeFileSync(root+'/'+n,s), del=n=>unlinkSync(root+'/'+n);
 function protect(path,src){
  const nonce=randomBytes(12);
@@ -17,6 +21,12 @@ function protect(path,src){
    const parts=10, size=Math.ceil(encrypted.length/parts);
    for(let i=0;i<parts;i++)put(path+'.part'+i+'.bin',encrypted.subarray(i*size,(i+1)*size));
  }else put(path+'.bin',encrypted);
+}
+const {fieldsRows,fieldData}=await import(pathToFileURL(root+'/fields_lessons.js'));
+const {fieldPool}=await import(pathToFileURL(root+'/fields_bank.js'));
+if(fieldsRows.length!==463)throw Error('Unexpected Basic catalog');
+for(const [name,pack] of basicPacks(fieldsRows,fieldData,fieldPool)){
+ protect('data/basic-'+name+'.json',JSON.stringify(pack));
 }
 for(const file of readdirSync(root+'/data',{recursive:true})){
  if(!file.endsWith('.json')) continue;

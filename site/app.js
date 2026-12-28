@@ -16,7 +16,7 @@ import {mountLesson} from './lesson.js?v=steps1';
 import {mountConnections} from './connections.js?v=docssam3';
 import {mountSelection} from './selection.js?v=fi2';
 import {mountMap} from './map.js?v=docssam3';
-import {batchPicker} from './batch.js?v=oly2';
+import {batchPicker} from './batch.js?v=units1';
 let batch;
 const app=document.querySelector('#app'), modal=document.querySelector('#map');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -394,7 +394,7 @@ export async function render(){
   window.scrollTo(0,0);
   try{
     if(fields&&!fieldsUI){
-      const [ui]=await Promise.all([import('./basic-ui.js'),loadBasic()]);
+      const [ui]=await Promise.all([import('./basic-ui.js?v=units1'),loadBasic()]);
       if(rev!==epoch)return;
       fieldsUI=ui;
     }
