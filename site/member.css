@@ -35,3 +35,4 @@ body:not(.portal) #gm-account{display:none}
 @media(max-width:620px){.portal .toolbar .brand span{display:none}.portal .toolbar nav{gap:9px;font-size:12px}.portal .toolbar .brand{font-size:15px}#gm-account{font-size:12px;padding:6px}.gm-member{padding:15px}.gm-member h2{font-size:21px}}
 @media(max-width:370px){.portal .toolbar .brand svg{display:none}.gm-member .gm-grid{grid-template-columns:1fr}}
 @media print{#gm-account,.gm-member{display:none!important}body:has(.gm-member[open])>*{display:none!important}}
+.gm-member .gm-grid select{width:100%;min-height:42px;font-weight:500}

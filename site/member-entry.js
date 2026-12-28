@@ -1,5 +1,5 @@
 import {stamp} from './stamp.js';
-import {products} from './products.js';
+import {products,stages} from './products.js?v=stage1';
 import {send,verify,call,signedIn,forget} from './member-api.js';
 
 const dialog=document.createElement('dialog');
@@ -94,9 +94,9 @@ function endNotice(){
 function signup(){
  screen('학생 정보와 희망 과정',`<fieldset><legend>희망 과정 · 하나 선택</legend>
  ${Object.entries(products).map(([id,name])=>'<label class="gm-option"><input required type="radio" name="course" value="'+id+'">'+name+'</label>').join('')}</fieldset>
- <div class="gm-grid"><label>학생 이름<input name="student" required maxlength="24" autocomplete="off"></label><label>만 나이<input required name="age" type="number" min="1" max="99"></label>
+ <div class="gm-grid"><label>학생 이름<input name="student" required maxlength="24" autocomplete="off"></label><label>나이·학년<select name="age" required><option value="" disabled selected>선택해 주세요</option>${Object.entries(stages).map(([id,title])=>'<option value="'+id+'">'+title+'</option>').join('')}</select></label>
  <label>학교 (선택)<input name="school" maxlength="60"></label><label>보호자 전화번호 (선택)<input name="phone" type="tel" placeholder="010-0000-0000" autocomplete="tel"></label></div>
- <details><summary>학생 정보 수집·이용 안내</summary>지필드 영재교육은 교재 안내와 회원 관리, 자료의 무단 공유 방지를 위해 학생 이름·나이·희망 과정과 보호자 인증 계정을 연결합니다. 시험지와 진단지에 학생 이름이 인쇄됩니다. 선택한 학교·보호자 연락처는 학습 상담에 이용합니다. GMAP 회원 탈퇴 시 삭제합니다. 필수 항목에 동의하지 않으면 가입이 어렵고 선택 항목은 비워도 됩니다.</details>
+ <details><summary>학생 정보 수집·이용 안내</summary>지필드 영재교육은 교재 안내와 회원 관리, 자료의 무단 공유 방지를 위해 학생 이름·나이 또는 학년·희망 과정과 보호자 인증 계정을 연결합니다. 시험지와 진단지에 학생 이름이 인쇄됩니다. 선택한 학교·보호자 연락처는 학습 상담에 이용합니다. GMAP 회원 탈퇴 시 삭제합니다. 필수 항목에 동의하지 않으면 가입이 어렵고 선택 항목은 비워도 됩니다.</details>
  <label class="gm-check"><input type="checkbox" name="guardian" required>학생의 법정대리인으로서 학생 정보 수집·이용과 이름 인쇄에 동의합니다. (필수)</label>
  <label class="gm-check" data-extra hidden><input type="checkbox" name="optional">위에 입력한 선택 정보의 상담 목적 이용에 동의합니다.</label>
  <label class="gm-check"><input type="checkbox" name="promotions">보호자 이메일로 강좌·행사 광고를 받는 데 동의합니다. 동의일부터 1년간 유효하며 내 정보에서 언제든 철회할 수 있습니다. (선택)</label>
@@ -127,7 +127,7 @@ function settings(){
 async function roster(){
  screen('회원 관리',`<div class="gm-filters"><select aria-label="희망 과정"><option value="">전체 과정</option>${courses}</select>
  <label class="gm-check"><input type="checkbox">광고 수신 동의 중</label><button type="button" data-out>로그아웃</button></div>
- <p data-count></p><div class="gm-table"><table><thead><tr>${['학생','나이','학교','보호자 이메일','전화번호','희망 과정','가입일','광고 이메일'].map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody></tbody></table></div>
+ <p data-count></p><div class="gm-table"><table><thead><tr>${['학생','나이·학년','학교','보호자 이메일','전화번호','희망 과정','가입일','광고 이메일'].map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody></tbody></table></div>
  <div class="gm-filters"><button type="button" data-prev>이전</button><button type="button" data-next>다음</button></div>`);
  dialog.classList.add('gm-wide');
  one('[data-out]').onclick=()=>leave();
@@ -145,7 +145,7 @@ async function roster(){
    const tbody=one('tbody');tbody.replaceChildren();
    for(const row of rows){
     const tr=tbody.insertRow();
-    for(const x of [row.student_name,row.age,row.school,row.email,row.phone,products[row.course],date(row.joined_at),row.subscribed?date(row.expires_at)+'까지':row.withdrawn_at?'철회':row.expires_at?'만료':'미동의'])tr.insertCell().textContent=x||'—';
+    for(const x of [row.student_name,stages[row.age]||row.age+"세",row.school,row.email,row.phone,products[row.course],date(row.joined_at),row.subscribed?date(row.expires_at)+'까지':row.withdrawn_at?'철회':row.expires_at?'만료':'미동의'])tr.insertCell().textContent=x||'—';
    }
   }catch(e){setError(e)}
  }

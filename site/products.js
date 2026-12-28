@@ -8,3 +8,5 @@ export function isClosedRoute(hash) {
     /^(fields-|1031|pre1031)/.test(page) ||
     (page === 'fields' && !!course && !['upper','middle','lower','test','practice-test'].includes(course));
 }
+// School grades use distinct codes so they cannot be read as ages.
+export const stages=Object.freeze({5:'5세',6:'6세',7:'7세',101:'초1',102:'초2',103:'초3',104:'초4',105:'초5',106:'초6'});

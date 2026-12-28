@@ -6,3 +6,5 @@ for(const p of ['1031','fields-intro','constructor','olympiad/2'])assert(!isOpen
 for(const h of ['#fields-intro','#fields-intro/upper','#bank/fields-intro','#variants/fields-intro','#paper/fields-intro','#olympiad/2','#1031','#fields/advanced'])assert(isClosedRoute(h),h);
 for(const h of ['#home','#olympiad/1','#series/1031','#series/fields','#fields','#fields/middle','#fields/test/pre','#bank/fields','#bank/olympiad','#variants/olympiad','#paper/search'])assert(!isClosedRoute(h),h);
 console.log('GMAP product routing passed')
+import {stages} from '../site/products.js';
+assert.deepEqual(Object.values(stages),['5세','6세','7세','초1','초2','초3','초4','초5','초6']);

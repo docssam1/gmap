@@ -1,4 +1,4 @@
-import {lessonData} from './private-data.js';
+import {lessonData} from './private-data.js?v=stage1';
 import {extraIds} from './extra_ids.js';
 import {dynamicItem,limit} from './continuous.js?v=more68';
 // Promote only reviewed course entries. Keep the original linked IDs for older maps.
