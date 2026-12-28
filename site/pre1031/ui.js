@@ -53,6 +53,12 @@ function totals(){
  byId('total').textContent=(r.arithmetic?'연산 '+r.arithmetic.ok+'/16　사고력 ':'맞힌 문제 ')+r.all.ok+'/'+r.all.total;
 }
 function guide(a){return guides[id==='upper'&&a.title==='수 퍼즐'?'가로세로 퍼즐':a.title]}
+const sizes=new Map();
+const copies=()=>sizes.get(id)||1;
+function retryTools(count){
+ const buttons=[1,2,3].map(n=>'<button data-copies="'+n+'" aria-pressed="'+(copies()===n)+'">'+n+'개</button>').join('');
+ return '<div class="tools"><strong>오답 '+count+'개</strong><div role="group" aria-label="오답 한 문제당 유사문제 수" class="sizes"><span>오답당</span>'+buttons+'</div><output aria-live="polite">총 '+count*copies()+'문항</output><button class="primary" id="remedy">맞춤 유사문제</button><button id="explain">유사문제 정답·풀이</button></div>';
+}
 function report(){
  const m=sections[id],r=stats(id,marks()),pre=id==='pre';
  const weak=[...r.units].filter(a=>a.missed.length).sort((a,b)=>a.pct-b.pct||b.missed.length-a.missed.length);
@@ -72,6 +78,15 @@ function report(){
   first+='<h2>복습 순서</h2>'+weak.slice(0,3).map((a,j)=>'<div class="priority"><b>'+(j+1)+'순위　'+a.title+'</b><p>'+a.missed.map(i=>(i+1)+'번 '+m.data[i].topic).join(' · ')+'</p><p>'+guide(a)[1]+'</p></div>').join('');
  }
  let html=page(m.name+'　학습 진단','성취도와 학습 방향',first,1,'diagnostic');
+ let next=2;
+ function detail(label,score,calc=false){
+  const rows=breakdown(id,marks(),calc).map(x=>'<tr class="'+(x.right?'right':'wrong')+'"><th scope="row">'+pad(x.number)+'</th><td>'+x.area+'</td><td>'+x.unit+'</td><td>'+x.topic+'</td><td>'+(x.right?'정답':'오답')+'</td></tr>').join('');
+  const heading='<h2>'+label+'<small>정답 '+score.ok+'개　오답 '+score.missed.length+'개</small></h2>';
+  const grid='<table><thead><tr><th>번호</th><th>영역</th><th>'+(pre?'연계 단원':'단원')+'</th><th>유형</th><th>정오답</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  html+=page(m.name+'　문항별 진단',label+'　'+pct(score),heading+grid,next++,'diagnostic details');
+ }
+ if(pre)detail('연산 · 별도 진단',r.arithmetic,true);
+ detail(pre?'사고력':'권별 테스트',r.all);
  const errors=[...r.calc,...r.units].flatMap(a=>a.missed.map(i=>({a,i,calc:r.calc.includes(a)}))).sort((a,b)=>Number(b.calc)-Number(a.calc)||a.i-b.i);
  const block=({a,i,calc})=>{
   const x=(calc?calcItems:m.data)[i],label=(calc?'연산 ':pre?'사고력 ':'')+(i+1)+'번';
@@ -79,18 +94,18 @@ function report(){
  };
  for(let i=0;i<errors.length;i+=4){
   const list=errors.slice(i,i+4);
-  html+=page('부족 유형과 풀이 점검',m.name,'<p class="caution">틀린 이유를 확인할 때 풀이 과정에서 다음 내용을 짚어 주세요.</p>'+list.map(block).join(''),i/4+2,'diagnostic');
+  html+=page('부족 유형과 풀이 점검',m.name,'<p class="caution">틀린 이유를 확인할 때 풀이 과정에서 다음 내용을 짚어 주세요.</p>'+list.map(block).join(''),next++,'diagnostic');
  }
  const count=errors.length;
- return (count?'<div class="tools"><strong>복습할 문제 '+count+'개</strong><button class="primary" id="remedy">맞춤 유사문제</button><button id="explain">유사문제 정답·풀이</button></div>':'')+html;
+ return (count?retryTools(count):'')+html;
 }
 function remedial(key){
- const rows=followups(id,marks());
+ const rows=followups(id,marks(),copies());
  if(!rows.length)return report();
  let html='<div class="tools"><button id="return-report">← 진단지</button><strong>유사문제 '+rows.length+'문항</strong><button class="primary" id="'+(key?'remedy':'explain')+'">'+(key?'문제지 보기':'정답·풀이 보기')+'</button></div>';
  for(let i=0;i<rows.length;i+=3){
   const chunk=rows.slice(i,i+3);
-  html+=page(sections[id].name+(key?'　유사문제 정답과 풀이':'　맞춤 유사문제'),pad(i+1)+' – '+pad(i+chunk.length),chunk.map((x,j)=>task(x,i+j+1,key)).join(''),1+i/3,(key?'teacher ':'')+'rows3');
+  html+=page(sections[id].name+(key?'　유사문제 정답과 풀이':'　맞춤 유사문제'),pad(i+1)+' – '+pad(i+chunk.length),chunk.map((x,j)=>task(x,i+j+1,key)).join(''),1+i/3,(key?'teacher ':'')+'rows3 retry');
  }
  return html;
 }
@@ -123,6 +138,13 @@ byId('print').onclick=()=>window.print();
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>b.dataset.mode==='report'?openReport():show(b.dataset.mode));
 out.onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.copies){
+  sizes.set(id,Number(b.dataset.copies));
+  const group=b.closest('.tools');
+  group.querySelectorAll('[data-copies]').forEach(btn=>btn.setAttribute('aria-pressed',btn===b));
+  group.querySelector('output').textContent='총 '+((id==='pre'?41:25)-marks().size)*copies()+'문항';
+  return;
+ }
  if(b.id==='remedy'){show('practice');return}
  if(b.id==='explain'){show('solutions');return}
  if(b.id==='return-report'){show('report');return}

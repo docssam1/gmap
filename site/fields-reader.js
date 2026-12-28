@@ -1,5 +1,5 @@
 import {previewOne} from './basic-exam.js';
-import {introLimit,introGenerated} from './intro_generate.js';
+import {introLimit,introGenerated} from './intro-loader.js';
 import {fieldPool,practiceKind} from './fields_bank.js?v=intro1';
 import {drawVisual} from './visual.js?v=fb463';
 import {mountSupportBar} from './learning-map.js?v=steps1';
@@ -119,7 +119,7 @@ export function fieldsReader(root,group,row,{initialPractice=false,learningItem=
   let tier='same',shown=false;
   const choices=new Map(),last=new Map();
   function generate(){
-    const size=introLimit(row,tier);
+    const size=row.intro?introLimit(row,tier):0;
     const options=size?null:choices.get(tier)||fieldPool(row,tier);
     choices.set(tier,options);
     const key='gmap-reader:'+row.id+':'+tier;

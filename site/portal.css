@@ -83,3 +83,16 @@
  .fb-landing .fb-bank{padding:5px}
  .fb-landing .fb-banners svg{max-height:20dvh}
 }
+.toolbar nav a[hidden]{display:none!important}
+.book-links{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.book-links .hub-back{margin-bottom:0}
+.fi-home .book-links{margin-bottom:1.5vh}
+.gmap-home-hero .book-links{justify-content:flex-start;gap:14px}
+.book-links a.consult-link{background:#fee500;color:#271d15;font-size:clamp(12px,1.05vw,15px);letter-spacing:-.03em;font-weight:750;line-height:1.35;padding:.48em .9em;display:inline-flex;align-items:center;gap:.4em;border-radius:2em;white-space:nowrap;text-decoration:none}
+.book-links a.consult-link:hover{background:#ffda18;box-shadow:0 3px 8px #46310d20}
+@media(max-height:460px){.book-links a.consult-link{padding:.25em .65em}.gmap-home-hero .book-links{gap:5px}}
+@media print{.book-links a.consult-link{display:none}}
+@media screen and (orientation:landscape) and (min-width:480px) and (max-width:900px),screen and (orientation:landscape) and (min-width:480px) and (max-height:600px){
+ .gmap-home .gmap-home-hero p:has(.consult-link){display:block;margin:5px 0}
+ .gmap-home-hero .book-links .hub-back,.gmap-home-hero .gmap-watch{display:none}
+}

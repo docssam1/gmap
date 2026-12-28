@@ -88,3 +88,27 @@ button[aria-pressed=true],#print,#result,.primary{color:white;background:var(--i
 .ref{display:block;font-size:9.5pt;color:var(--ink);margin-bottom:1mm}.miss{border-bottom:.25mm solid #cad6e3;padding:4.5mm 0}
 .priority{border-bottom:.25mm solid #dae4ef;padding:2mm 0}.priority b{color:var(--ink)}.miss h3{background:var(--lite);padding:1mm 2mm;font-size:12pt;margin-bottom:2mm;color:var(--ink)}
 .miss b{color:var(--ink)}.miss small{display:block}
+.tools .sizes{display:inline-flex;gap:3px;align-items:center;border:0;margin:0;padding:0}
+.sizes button{padding:6px 10px}
+.sizes span{font-weight:600;margin-right:5px}
+.tools output{font-weight:700;color:var(--ink)}
+.details .sheet{gap:2.4mm}
+.details table{table-layout:fixed;font-size:9.6pt}
+.details table th:nth-child(1){width:9%}
+.details table th:nth-child(2){width:21%}
+.details table th:nth-child(3){width:32%}
+.details table th:nth-child(4){width:27%}
+.details table th:nth-child(5){width:11%}
+.details table :is(td,th){height:8.35mm;padding:.85mm 1.25mm}
+.details tr>*:first-child,.details tr>*:last-child{text-align:center;font-weight:bold}
+.details .right td:last-child{color:#096554}
+.details .wrong{background:#fff0eb}
+.details .wrong td:last-child{color:#a12b16}
+.details h2{display:flex;justify-content:space-between}
+.details h2 small{font-weight:600;font-size:10.5pt}
+.task>b{font-size:15pt}
+.page.retry .task{padding-block:3mm;grid-template-columns:12mm minmax(0,1fr)}
+.retry .ref{margin-bottom:.5mm}
+.retry .body h3{font-size:11.7pt;line-height:1.42}
+.retry:not(.teacher) svg{max-height:36mm}
+.retry .body{gap:1.2mm}

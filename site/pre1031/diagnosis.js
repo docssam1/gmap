@@ -99,3 +99,20 @@ const checkpoints={
   21:'내가 마지막으로 부를 수 17을 먼저 쓰고 4씩 줄여 처음 수를 정합니다.'
  }
 };
+
+// Pre 1031 has no numbered textbook units. Group by the skill needed to retry.
+const preSkills=[
+ '반복 규칙','수의 배열','모양의 변화','입체도형 돌리기','여러 가지 입체도형',
+ '여러 방향에서 보기','입체도형 만들기','분류하기','평면도형 나누기','여러 가지 평면도형',
+ '수의 배열','수의 배열','수와 도형의 규칙','수의 가르기','여러 가지 입체도형',
+ '도형 겹치기','접기와 대칭','여러 방향에서 보기','접기와 대칭','위치와 방향',
+ '합이 같은 수 묶기','덧셈과 뺄셈','위치와 방향','조건에 맞게 놓기','순서 정하기'
+];
+const domains={upper:['수·연산','패턴'],middle:['도형과 측정','문제 해결 방법'],lower:['수와 연산의 활용','경우의 수·논리']};
+function breakdown(id,marked,calc=false){
+ return (calc?calcItems:sections[id].data).map((q,i)=>{
+  const area=calc?'수·연산':id==='pre'?q.area:id==='lower'&&q.unit===5?'자료 정리':domains[id][q.unit<=4?0:1];
+  const unit=calc?(q.topic==='곱셈 빈칸'?'곱셈구구':'덧셈과 뺄셈'):id==='pre'?preSkills[i]:q.unit+'단원 · '+q.area;
+  return {number:i+1,area,unit,topic:q.topic,right:marked.has(i+(calc?25:0))};
+ });
+}

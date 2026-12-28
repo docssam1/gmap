@@ -1,3 +1,4 @@
+import {consultation} from './consultation.js';
 import {topics} from './concepts.js';
 import {cover} from './covers.js';
 // The active teaching course is independent of the reference catalog.
@@ -12,7 +13,7 @@ const notebook='<svg viewBox="0 0 220 170" aria-hidden="true"><g stroke="#283450
 export function landing(host,course,units,last,review,library={families:[]}){
   const chapterCount=units.filter(u=>u.chapter).length;
   host.innerHTML=`<section class="gmap-home page">
-    <header class="gmap-home-hero"><div><h1>3% 올림피아드<br>1과정 어드바이저</h1><p><a class="hub-back" href="#series/olympiad">← 올림피아드 전체 과정</a></p><button type="button" class="gmap-watch">▶ 소개 영상 보기 · 1분 32초</button></div>
+    <header class="gmap-home-hero"><div><h1>3% 올림피아드<br>1과정 어드바이저</h1><p><span class="book-links"><a class="hub-back" href="#series/olympiad">← 올림피아드 전체 과정</a>${consultation}</span></p><button type="button" class="gmap-watch">▶ 소개 영상 보기 · 1분 32초</button></div>
       <div class="gmap-trace"><svg viewBox="0 0 320 232" aria-hidden="true"><path fill="none" stroke="#178875" stroke-width="4" stroke-dasharray="6 6" d="M25 166Q-5 28 122 65T283 30M161 105Q179 195 290 184"/><circle cx="26" cy="164" r="13" fill="#ffcc46"/><path d="M252 49l18-31 18 31z" fill="#f77758"/><rect x="269" y="163" width="32" height="32" rx="5" fill="#639eef" transform="rotate(18 285 179)"/></svg><img src="./docssam.webp" alt="엄지손가락을 든 독쌤"></div></header>
     <div class="gmap-home-actions">
       <a class="gmap-start" href="#chapters"><strong>단원별 문제</strong><span>${chapterCount}개 단원 · ${course.play}문항</span><b>교재 열기 <i aria-hidden="true">↗</i></b></a>

@@ -3,40 +3,6 @@ import {unitLecturePanel,lectureCollectionFor,mountRealLecture} from './real-lec
 import {videoLinks} from './fields_videos.js';
 import {basicHome} from './basic-home.js';
 
-export function deskNav(path,id){
-  document.body.classList.add('basic-desk');
-  document.body.dataset.desk=path;
-  const nav=document.querySelector('.toolbar nav');
-  const school=nav.querySelector('#fields-link');
-  school.textContent='교재 학습';
-  school.classList.toggle('active',path==='fields'||path==='q');
-  document.querySelector('.brand span').textContent='필즈 베이직';
-  const bank=document.createElement('a');
-  bank.href='#bank/fields';bank.textContent='문제은행';
-  bank.classList.toggle('active',['bank','variants','paper'].includes(path));
-  bank.classList.add('desk-extra');
-  school.after(bank);
-  try{
-    if(path==='q')sessionStorage.setItem('basicLastId',id);
-    const last=fieldsRows.find(r=>r.id===sessionStorage.getItem('basicLastId'));
-    if(!last)return;
-    // Keep 교재 학습 pointing at the three-volume chooser. 이어 보기 resumes the last item.
-    if(path==='fields'||path==='bank'){
-      const link=document.createElement('a');
-      link.className='desk-extra desk-resume';
-      link.href='#q/'+last.id+'/solve';link.textContent='▶ 이어 보기';
-      link.title=last.book+' '+last.page+'쪽 '+last.number;
-      nav.querySelector('#search-link').before(link);
-    }
-  }catch{}
-}
-export function leaveDesk(){
-  if(!document.body.classList.contains('basic-desk'))return;
-  document.body.classList.remove('basic-desk');
-  delete document.body.dataset.desk;
-  document.querySelectorAll('.toolbar .desk-extra').forEach(n=>n.remove());
-  document.querySelector('#fields-link').textContent='상·중·하 선택';
-}
 export function bookshelf(app,slug,unit,esc){
   const v=volumes.find(x=>x.slug===slug)||volumes[0];
   const n=Number(unit)>=1&&Number(unit)<=8&&Number.isInteger(+unit)?+unit:1;

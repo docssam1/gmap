@@ -1,3 +1,4 @@
+import {consultation} from './consultation.js';
 import {addIntro} from './map-intro.js?v=books1';
 import {cover} from './covers.js';
 
@@ -33,7 +34,7 @@ function hub(s){
       : `<div><strong>${name}</strong><small>준비 중</small></div>`;
   }).join('');
   app.innerHTML=s?`<section class="hub levels tone-${s.id}">
-    <a class="hub-back" href="#home">← 전체 교재</a>
+    <div class="book-links"><a class="hub-back" href="#home">← 전체 교재</a>${consultation}</div>
     <div class="level-layout"><div class="series-cover"><h1>${heading}</h1>${cover(s.art)}</div>
     <div class="level-list">${levels}</div></div></section>`:
     `<section class="hub"><header><div><p>독쌤과 함께하는 사고력 지도</p><h1>${heading}</h1></div>
@@ -48,10 +49,40 @@ function hub(s){
 }
 
 // Keep the first two screens independent of the large lesson and diagram modules.
-let advisor,revision=0;
+let advisor,disposeHome,revision=0;
+function styles(group){
+  for(const link of document.querySelectorAll('link[data-styles="'+group+'"]')){
+    link.href=link.dataset.href;
+    delete link.dataset.styles;
+  }
+}
 async function navigate(){
   const current=++revision;
   const hash=location.hash;
+  disposeHome?.();disposeHome=null;
+  if(/^#fields\/?$/.test(hash)){
+    advisor?.leave();
+    const host=document.querySelector('#app');
+    host.innerHTML='<div class="route-progress" role="status" aria-label="교재 선택 불러오는 중"></div>';
+    try{
+      const {fieldsHome,deskNav,leaveDesk}=await import('./basic-landing.js');
+      if(current!==revision||hash!==location.hash)return;
+      document.body.classList.remove('portal','studying','library-route','home');
+      document.title='GMAP · 필즈 베이직 어드바이저';
+      for(const link of document.querySelectorAll('.toolbar nav a')){
+        link.hidden=!['fields-link','search-link','learning-map-link'].includes(link.id);
+        link.classList.remove('active');
+      }
+      document.querySelector('#fields-link').href='#fields';
+      deskNav('fields');
+      const stop=fieldsHome(host);
+      disposeHome=()=>{stop();leaveDesk()};
+      window.scrollTo(0,0);
+    }catch{
+      if(current===revision)host.innerHTML='<p class="notice">교재 선택을 다시 열어 주세요. <a href="#series/fields">필즈 전체 과정</a></p>';
+    }
+    return;
+  }
   const assessment=hash.match(/^#fields\/test(?:\/(pre|upper|middle|lower))?\/?$/);
   if(assessment){
     location.replace('./pre1031/?book='+(assessment[1]||'pre'));
@@ -64,6 +95,7 @@ async function navigate(){
     return;
   }
   if(/^#learning-map(?:\/|$)/.test(hash)){
+    styles('study');
     advisor?.leave();
     document.body.classList.remove('portal','studying','library-route','home');
     document.title='GMAP · 교과·사고력 연결지도';
@@ -81,9 +113,10 @@ async function navigate(){
     return;
   }
   document.body.classList.remove('portal');
+  styles('study');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=assess4')}
+    try{advisor=await import('./app.js?v=fast1')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;

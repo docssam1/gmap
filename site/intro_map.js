@@ -1,9 +1,10 @@
+import {consultation} from './consultation.js';
 import {introRows,introVolumes,introPath} from './fields_intro.js';
 import {fieldsRows} from './fields_lessons.js?v=real72';
 import {cover} from './covers.js';
 import {drawVisual} from './visual.js?v=fb463';
 export function introHome(host){
- host.innerHTML=`<section class="fb-landing fi-home"><a class="hub-back" href="#series/fields">← 필즈 전체 과정</a>
+ host.innerHTML=`<section class="fb-landing fi-home"><span class="book-links"><a class="hub-back" href="#series/fields">← 필즈 전체 과정</a>${consultation}</span>
   <h1>필즈 입문 <em>어드바이저</em></h1><p>공부할 책을 골라 보세요. 문제마다 손필기 풀이와 연결된 개념을 볼 수 있어요.</p>
   <nav class="fb-banners" aria-label="교재 선택">${introVolumes.map(v=>`<a class="fb-${v.slug}" href="#fields-intro/${v.slug}"><strong>필즈 입문 <b>${v.label}</b></strong>
   <span>${v.areas.join(' · ')}</span>${cover(v.art)}<em>${introRows.filter(r=>r.volume===v.slug).length}문항 보기 →</em></a>`).join('')}</nav>

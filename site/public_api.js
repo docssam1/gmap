@@ -2,11 +2,11 @@ import {extraIds} from './extra_ids.js';
 import {dynamicItem,limit} from './continuous.js?v=more68';
 // Promote only reviewed course entries. Keep the original linked IDs for older maps.
 import {replacements} from './replacements.js?v=cont1';
-import {variants} from './public_variants.js?v=fi2';
+import {variants} from './public_variants.js?v=fast1';
 import {search, recognize} from './public_search.js?v=intro1';
 import {fieldsRows,fieldsById,fieldData} from './fields_lessons.js?v=real72';
 import {fieldPool} from './fields_bank.js?v=intro1';
-import {introRows,introById,introData} from './fields_intro.js';
+import {introIds,introRows,introById,introData,loadIntro} from './intro-loader.js';
 let searchable;
 
 const memo = new Map();
@@ -32,6 +32,7 @@ async function read(path,body){
     if(id!==shelf.books[0].id)return missing();
     return (await load('search')).filter(row=>row.bid===id && row.play);
   }
+  if(route==='/api/find'||introIds.has(id)||(route==='/api/variants'&&Array.isArray(body?.ids)&&body.ids.some(k=>introIds.has(k))))await loadIntro();
   if(route==='/api/find'){
     searchable ??= [...fieldsRows,...introRows,...(await load('search')).filter(r=>!introById.has(r.id)&&!fieldsById.has(r.id))];
     return search(body.query,searchable);

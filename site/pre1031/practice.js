@@ -163,8 +163,3 @@ const retryArithmetic=[
  ['58＋7',65,'8과 7을 더한 15에서 십 한 개를 올립니다.'],['46＋9',55,'46에 10을 더한 뒤 1을 뺍니다.'],['72−38',34,'72−40＝32에 2를 더합니다.'],['84−57',27,'84−60＝24에 3을 더합니다.'],
  ['□ × 6 ＝ 36',6,'6을 여섯 번 더하면 36입니다.'],['3 × □ ＝ 21',7,'3을 일곱 번 더하면 21입니다.'],['□ × 8 ＝ 32',4,'8을 네 번 더하면 32입니다.'],['7 × □ ＝ 56',8,'7을 여덟 번 더하면 56입니다.'],['□ × 9 ＝ 54',6,'9를 여섯 번 더하면 54입니다.'],['□ × 7 ＝ 35',5,'7을 다섯 번 더하면 35입니다.']
 ];
-function followups(id,marked){
- const add=(row,topic,ref)=>({prompt:row[0],answer:row[1],solution:row[2],draw:row[3],topic,ref});
- const calc=id==='pre'?retryArithmetic.flatMap(([expr,a,s],i)=>marked.has(25+i)?[]:[add([expr.includes('□')?'빈칸에 알맞은 수를 쓰세요.　'+expr:'계산하세요.　'+expr+' ＝ □',a,s],calcItems[i].topic,'연산 '+(i+1)+'번')]):[];
- return calc.concat(sections[id].data.flatMap((q,i)=>marked.has(i)?[]:[add(practiceRows[id][i],q.topic,(id==='pre'?'사고력 ':'')+(i+1)+'번')]));
-}

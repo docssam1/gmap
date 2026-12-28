@@ -1,4 +1,3 @@
-import {introGenerated,introLimit} from './intro_generate.js';
 import {dynamicItem,limit} from './continuous.js?v=more68';
 import {replacements} from './replacements.js?v=cont1';
 import {capacity,numbered} from './number_variants.js';
@@ -50,12 +49,13 @@ export async function variants(body,load,loadSource,loadMore,resolveIntro){
   let loaded=0;
   const pools=await Promise.all(ids.map(async (id,i)=>{
     const entry=level&&(body.generate===true||refs)?resolveIntro?.(id):undefined;
-    const count=introLimit(entry,level);
+    const generator=entry?await import('./intro_generate.js'):null;
+    const count=generator?.introLimit(entry,level)||0;
     const requested=refs?.[i];
     if(count&&(!refs||requested.startsWith(id+({easy:'a',same:'b',hard:'c'})[level]))){
       const start=refs?parseInt(requested.slice(-5),16):Math.floor(fraction(seed,id)*count);
       for(let j=0;j<(refs?1:Math.min(count,used.size+1));j++){
-        const item=introGenerated(entry,level,refs?start:(start+j)%count);
+        const item=generator.introGenerated(entry,level,refs?start:(start+j)%count);
         if(item&&!used.has(item.ref)&&(!refs||item.ref===requested)){
           progress?.(++loaded,ids.length);
           return {pool:[item],preferred:1,continuous:true};

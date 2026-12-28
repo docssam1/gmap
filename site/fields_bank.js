@@ -305,7 +305,7 @@ for(const [count,codes] of [
 ])for(const code of codes.split(' '))ranges.set(code,count);
 
 // Stable candidate order is also used when re-opening the answer sheet.
-import {introPool} from './intro_pool.js';
+import {introPool} from './intro-loader.js';
 export function fieldPool(row,tier='same'){
   if(row.intro)return introPool(row,tier);
   const d=['easy','same','hard'].indexOf(tier), seen=new Set(), pool=[];

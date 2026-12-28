@@ -1,23 +1,23 @@
-import {deskNav,leaveDesk,bookshelf} from './basic-desk.js?v=books2';
+import {deskNav,leaveDesk,fieldsHome} from './basic-landing.js';
+import {bookshelf} from './basic-desk.js?v=fast1';
 import {mountAssessment} from './basic-assessments.js';
 import {basicBank} from './basic-bank.js?v=bank3';
-import {introRows,introById,introVolumes} from './fields_intro.js';
-import {introHome,connectIntro} from './intro_map.js';
+import {introIds,introRows,introById,introVolumes,loadIntro,connectOnDemand} from './intro-loader.js';
 import {bookBank} from './book-bank.js?v=fi2';
 import {fieldsRows} from './fields_lessons.js?v=real72';
-import {fieldsReader} from './fields-reader.js?v=steps1';
+import {fieldsReader} from './fields-reader.js?v=fast1';
 import {mountConceptMap} from './learning-map.js?v=steps1';
 import {conceptFor,hintSteps} from './learning-map-data.js?v=1';
 import {attachPen} from './fields_pen.js';
 import {rowVideos} from './fields-cues.js?v=steps1';
 import {mountQuestionLecture} from './real-lecture.js?v=steps1';
 import {basicBook} from './fields_basic.js?v=volumes';
-import {volumes,basicVolume,fieldsBook,fieldsHome,volumeRows} from './fields_advisor.js?v=assess4';
+import {volumes,basicVolume,fieldsBook,volumeRows} from './fields_advisor.js?v=fast1';
 import { linkedBookLabel } from './worksheet.js';
 import {typeFor} from './types.js';
 import {strategyFor} from './strategy16.js';
 import {materials,videoTab,hasMaterials} from './materials.js';
-import {activeCourse,concepts,landing,chapters,familyPage} from './olympiad.js?v=books1';
+import {activeCourse,concepts,landing,chapters,familyPage} from './olympiad.js?v=fast1';
 import {advisor} from './advisor.js';
 import {mountPlayer} from './player.js';
 import {mountLesson} from './lesson.js?v=steps1';
@@ -50,7 +50,7 @@ function api(path,body){
   return navigation.get(path);
 }
 async function request(path,body){
-  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=fi72')).request(path,body);
+  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=fast1')).request(path,body);
   const headers={'X-Study':'1'};
   const args={headers};
   if(body!==undefined){
@@ -370,7 +370,7 @@ export async function render(){
   lastPage=path;
   if(path==='bank'&&!['fields','fields-intro','olympiad'].includes(a)){location.replace('#search');return}
   const grouped=['bank','variants','paper'].includes(path);
-  const intro=path==='fields-intro'||(path==='q'&&introById.has(a))||(grouped&&a==='fields-intro');
+  const intro=path==='fields-intro'||(path==='q'&&introIds.has(a))||(grouped&&a==='fields-intro');
   const fields=intro||path==='fields'||(path==='q'&&!!basicVolume(a))||(grouped&&a==='fields');
   const olympiad=!fields&&(grouped?a==='olympiad':['olympiad','chapters','solutions','unit','advisor','q','lab'].includes(path));
   const scope=intro?'fields-intro':fields?'fields':olympiad?'olympiad':'search';
@@ -384,7 +384,7 @@ export async function render(){
   if(path==='olympiad'&&a!=='1'){location.replace('#series/olympiad');return}
   document.querySelector('#fields-link').classList.toggle('active',fields);
   document.querySelector('.brand span').textContent=title;
-  if(fields&&!intro)deskNav(path,a);
+  if(fields&&!intro)deskNav(path,a,fieldsRows);
   document.title='GMAP · '+title;
   if(path==='book'&&a===basicBook){location.replace('#fields/upper');return}
   if(path==='family'&&a==='b0ee87459803445fa6'){location.replace('#fields');return}
@@ -399,6 +399,8 @@ export async function render(){
   app.innerHTML='<div class="route-progress" role="status" aria-label="불러오는 중"></div>';
   window.scrollTo(0,0);
   try{
+    const introMap=intro?(await Promise.all([import('./intro_map.js?v=fast1'),loadIntro()]))[0]:null;
+    if(rev!==epoch)return;
     if(!shelf){
       const data=await (shelfRequest??=api('/api/shelf').finally(()=>{shelfRequest=null}));
       if(rev!==epoch)return;
@@ -413,7 +415,7 @@ export async function render(){
     batch.useBook(scope);
     selection.useBook(scope,bankTitle,activeCourse);
     batch.refresh();selection.refresh();
-    if(['unit','q','paper','search','bank','book','fields','fields-intro','lab','variants'].includes(path) && shelf.hasIllustrations && !window.providerCSS){
+    if(!(fields&&!intro&&['fields','bank'].includes(path))&&['unit','q','paper','search','bank','book','fields','fields-intro','lab','variants'].includes(path) && shelf.hasIllustrations && !window.providerCSS){
       window.providerCSS=await (illustrations??=api('/api/illustrations').finally(()=>{illustrations=null}));
     }
     if(rev!==epoch)return;
@@ -436,7 +438,7 @@ export async function render(){
     }
     if(path==='fields-intro'){
       const volume=introVolumes.find(v=>v.slug===a);
-      if(!volume){introHome(app);return}
+      if(!volume){introMap.introHome(app);return}
       const rows=introRows.filter(r=>r.volume===volume.slug);
       fieldsBook(app,volume,rows,b,esc,introVolumes);
       for(const btn of app.querySelectorAll('[data-fb]'))batch.bind(btn,rows.find(r=>r.id===btn.dataset.fb));
@@ -476,7 +478,7 @@ export async function render(){
     else if(path==='search')search(app._search||'');
     else if(path==='q'){
       await question(a,b,rev);
-      if(rev===epoch && ['','solve','play','lesson'].includes(b||''))connectIntro(app,a,api);
+      if(rev===epoch && ['','solve','play','lesson'].includes(b||''))(introMap?.connectIntro||connectOnDemand)(app,a,api);
     }
     else location.replace('#home');
   }catch(e){if(rev!==epoch)return;app.innerHTML='<div class="page">'+wrap(e.message)+tag('첫 화면으로','home')+'</div>'}

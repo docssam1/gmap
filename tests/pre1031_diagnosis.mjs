@@ -4,11 +4,11 @@ import vm from 'node:vm';
 
 const root=new URL('../site/pre1031/',import.meta.url);
 const src=readFileSync(new URL('index.html',root),'utf8');
-const modules=[...src.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1]).filter(x=>x!=='ui.js');
+const modules=[...src.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1].split("?")[0]).filter(x=>x!=='ui.js');
 const env=vm.createContext({});
-const {sections,stats,followups,calcItems,draws,practiceRows}=vm.runInContext(
+const {sections,stats,breakdown,followups,calcItems,draws,practiceRows}=vm.runInContext(
  modules.map(f=>readFileSync(new URL(f,root),'utf8')).join('\n')+
- '\n;({sections,stats,followups,calcItems,practiceRows,draws:{pre:preArt,upper:upperArt,middle:middleArt,lower:lowerArt}})',env);
+ '\n;({sections,stats,breakdown,followups,calcItems,practiceRows,draws:{pre:preArt,upper:upperArt,middle:middleArt,lower:lowerArt}})',env);
 const ix=n=>Array.from({length:n},(_,i)=>i);
 for(const [id,form] of Object.entries(sections)){
  const pre=id==='pre', len=pre?41:25;
@@ -57,3 +57,44 @@ assert.equal(stats('pre',new Set(shape.slice(1))).bridge,false);
 assert.equal(grade(0,0).units.find(x=>x.title==='경우의 수').missed.join(),'13');
 assert.equal(stats('middle',new Set()).units[5].missed.join(),'20,21');
 console.log('Scoring and routing checks passed');
+for(const [id,form] of Object.entries(sections)){
+ const pre=id==='pre',len=pre?41:25;
+ const indices=ix(len),marked=new Set(indices.filter(x=>x%3));
+ const table=breakdown(id,marked).concat(pre?breakdown(id,marked,true):[]);
+ assert.equal(table.length,len);
+ table.forEach(({number,area,unit,topic,right},i)=>{
+   assert.equal(number,i%25+1);
+   assert.equal(right,marked.has(i));
+   assert(area&&unit&&topic);
+   if(!pre)assert.equal(unit,form.data[i].unit+'단원 · '+form.data[i].area);
+ });
+ const all=followups(id,new Set(),3);
+ const signatures=new Set();
+ for(const [i,item] of all.entries()){
+   assert.ok(item.prompt&&item.answer&&item.solution&&item.topic,id+' '+item.ref);
+   const svg=item.draw?.(false)||'';
+   assert.doesNotMatch(svg+(item.draw?.(true)||'')+item.solution+item.answer,/undefined|NaN/);
+   const sig=item.prompt+svg.replace(/mat\d+/g,'mat');
+   assert(!signatures.has(sig),id+' '+item.ref);signatures.add(sig);
+   if(pre&&i<48){
+    const expr=item.prompt.split('　').at(-1).replace('□',item.answer).replaceAll(' ','');
+    const [left,right]=expr.split('＝');
+    const terms=left.split(/[＋−×]/).map(Number);
+    assert.equal(left.includes('×')?terms[0]*terms[1]:left.includes('−')?terms[0]-terms[1]:terms.reduce((s,t)=>s+t),Number(right));
+   }
+ }
+ for(const count of [1,2,3]){
+   assert.equal(followups(id,marked,count).length,(len-marked.size)*count);
+   for(const i of indices){
+     const missing=new Set(indices);missing.delete(i);
+     const retries=followups(id,missing,count);
+     assert.equal(retries.length,count);
+     const position=pre?(i+16)%41:i;
+     for(const [j,x] of retries.entries()){
+       const y=all[3*position+j];
+       assert.deepEqual([x.prompt,x.answer,x.solution],[y.prompt,y.answer,y.solution]);
+     }
+   }
+ }
+ console.log(id,all.length,'unique retry questions');
+}
