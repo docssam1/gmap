@@ -50,7 +50,7 @@ async function leave(close=false){
  if(close&&!confirm('GMAP 회원 정보와 연결된 학생 정보를 삭제할까요?'))return;
  try{await call(close?'close':'logout')}catch(e){if(close&&signedIn()){setError(e);return}}
  forget();
- location.replace(home.href+'#home');
+ history.replaceState(null,'',home.href+'#home');
  location.reload();
 }
 function welcome(){

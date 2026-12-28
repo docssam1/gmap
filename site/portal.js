@@ -1,5 +1,5 @@
 import {lessonData} from './private-data.js?v=stage1';
-import {startMembership,mayVisit} from './member-entry.js?v=stage1';
+import {startMembership,mayVisit} from './member-entry.js?v=grade10';
 import {isClosedRoute,unavailable} from './products.js';
 import {consultation} from './consultation.js?v=chat2';
 import {addIntro} from './map-intro.js?v=books1';
