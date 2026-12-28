@@ -1,0 +1,69 @@
+:root {
+  --ink: #105852;
+  --color: #21877d;
+  --lite: #e7f6f2;
+}
+#book {
+  max-width: min(68vw, 280px);
+}
+#out > p {
+  margin: 12vh auto;
+  text-align: center;
+}
+.cent b {
+  text-align: center;
+}
+.page .body :is(h3, p, .answer) {
+  white-space: pre-line;
+}
+.page .art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 63mm;
+  margin: 0 auto;
+}
+.teacher .art svg {
+  max-height: 51mm;
+}
+.page .body .ref {
+  font-size: 10pt;
+}
+.page .task {
+  min-height: 0;
+}
+.page .task > b {
+  font-size: 14pt;
+}
+.page.details th:nth-child(2) {
+  width: 17%;
+}
+.page.details th:nth-child(4) {
+  width: 31%;
+}
+.details a {
+  text-underline-offset: 2px;
+  text-decoration-color: #8baba5;
+}
+.choice {
+  white-space: pre-line;
+}
+@media print {
+  .details a {
+    text-decoration: none;
+  }
+}
+@media (max-width: 620px) {
+  #bar a {
+    display: block;
+  }
+  .tools {
+    font-size: 13px;
+  }
+  #bar {
+    position: static;
+  }
+  .choice:has(.long) {
+    grid-column: 1/-1;
+  }
+}

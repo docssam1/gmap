@@ -1,5 +1,3 @@
-import {basicMaker} from './basic-maker.js?v=bank3';
-import {practiceKind} from './fields_bank.js?v=intro1';
 import {drawVisual} from './visual.js?v=fb463';
 
 const el=(tag,cls='',value='')=>{
@@ -16,7 +14,7 @@ const answer=a=>Array.isArray(a)?a.join(', '):a && typeof a==='object'?Object.en
 const where=r=>[r.code&&r.book,r.chapter && r.chapter+'단원',r.page+'쪽',r.number].filter(Boolean).join(' · ');
 
 export function batchPicker(api,course){
-  const maker=basicMaker();
+  let maker, practiceKind=()=>'유사문제';
   const lists=new Map(),seen=new Map();
   const remember=id=>{
     if(!seen.has(id)){
@@ -30,7 +28,9 @@ export function batchPicker(api,course){
     return seen.get(id);
   };
   let chosen,scope;
-  function useBook(book){
+  function useBook(book,ui){
+    if(book==='fields'&&!maker)maker=ui.basicMaker();
+    practiceKind=ui?.practiceKind||(()=>'유사문제');
     scope=book;
     if(!lists.has(book))lists.set(book,new Map());
     chosen=lists.get(book);
@@ -150,7 +150,7 @@ export function batchPicker(api,course){
     });
     return results;
   }
-  const dispose=maker.dispose;
+  const dispose=()=>maker?.dispose();
   async function show(host){
     refresh();
     if(scope==='fields')return maker.show(host);
@@ -277,7 +277,7 @@ export function batchPicker(api,course){
     }
     await render(false);
   }
-  return {bind,show,dispose,refresh,useBook,maker,
+  return {bind,show,dispose,refresh,useBook,get maker(){return maker},
     pickAll(rows,selected){
       if(scope!=='fields')return;
       for(const row of rows){

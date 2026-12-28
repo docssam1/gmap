@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>3% 올림피아드 1과정 · 진단평가</title>
+    <link rel="stylesheet" href="../pre1031/print.css?v=fast1" />
+    <link rel="stylesheet" href="test.css" />
+  </head>
+  <body>
+    <header id="bar">
+      <a href="../#olympiad/1" id="back">← 3% 1과정</a>
+      <select id="book" aria-label="테스트 선택">
+        <option value="pre">사전 진단 · 25문항</option>
+        <option value="all">성취도 점검 · 36문항</option>
+      </select>
+      <nav>
+        <button data-mode="paper">시험지</button><button data-mode="key">정답·풀이</button
+        ><button data-mode="mark">채점</button><button data-mode="report">진단 보기</button>
+      </nav>
+      <label><input id="cover" type="checkbox" checked /> 표지</label
+      ><input id="student" placeholder="이름 (선택)" aria-label="학생 이름" maxlength="20" autocomplete="off" />
+      <button id="print">인쇄</button>
+    </header>
+    <main id="out"></main>
+    <script type="module" src="test.js"></script>
+  </body>
+</html>

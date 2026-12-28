@@ -1,30 +1,22 @@
+import {isBasic,loadBasic} from './basic-loader.js';
+let fieldsUI;
 import {deskNav,leaveDesk,fieldsHome} from './basic-landing.js';
-import {bookshelf} from './basic-desk.js?v=fast1';
-import {mountAssessment} from './basic-assessments.js';
-import {basicBank} from './basic-bank.js?v=bank3';
 import {introIds,introRows,introById,introVolumes,loadIntro,connectOnDemand} from './intro-loader.js';
 import {bookBank} from './book-bank.js?v=fi2';
-import {fieldsRows} from './fields_lessons.js?v=real72';
-import {fieldsReader} from './fields-reader.js?v=fast1';
 import {mountConceptMap} from './learning-map.js?v=steps1';
 import {conceptFor,hintSteps} from './learning-map-data.js?v=1';
-import {attachPen} from './fields_pen.js';
-import {rowVideos} from './fields-cues.js?v=steps1';
-import {mountQuestionLecture} from './real-lecture.js?v=steps1';
-import {basicBook} from './fields_basic.js?v=volumes';
-import {volumes,basicVolume,fieldsBook,volumeRows} from './fields_advisor.js?v=fast1';
 import { linkedBookLabel } from './worksheet.js';
 import {typeFor} from './types.js';
 import {strategyFor} from './strategy16.js';
 import {materials,videoTab,hasMaterials} from './materials.js';
-import {activeCourse,concepts,landing,chapters,familyPage} from './olympiad.js?v=fast1';
+import {activeCourse,concepts,landing,chapters,familyPage} from './olympiad.js?v=oly2';
 import {advisor} from './advisor.js';
 import {mountPlayer} from './player.js';
 import {mountLesson} from './lesson.js?v=steps1';
 import {mountConnections} from './connections.js?v=docssam3';
 import {mountSelection} from './selection.js?v=fi2';
 import {mountMap} from './map.js?v=docssam3';
-import {batchPicker} from './batch.js?v=bank3';
+import {batchPicker} from './batch.js?v=oly2';
 let batch;
 const app=document.querySelector('#app'), modal=document.querySelector('#map');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,7 +42,7 @@ function api(path,body){
   return navigation.get(path);
 }
 async function request(path,body){
-  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=fast1')).request(path,body);
+  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=oly2')).request(path,body);
   const headers={'X-Study':'1'};
   const args={headers};
   if(body!==undefined){
@@ -241,8 +233,9 @@ async function question(id,mode,token){
   const guided=mode==='lesson'&&isCourse1&&item.review&&hasMaterials(+r.chapter)&&['핵심문제','유제'].includes(r.section);
   const conceptPage='lab/'+concepts.find(t=>t.chapter===+r.chapter)?.slug;
   const goBack=()=>{if(previous==='bank'&&isCourse1){location.hash='bank/olympiad';return}if(guided){location.hash=conceptPage;return}if(r.book!==activeCourse){if(previous==='search'){location.hash='search';return}if(history.state?.fromCourse)history.back();else {const last=readLast();location.replace(last?.id?'#q/'+last.id+(last.mode?'/'+last.mode:''):'#chapters')}return}if(mode==='solve'){location.hash=unitRoute+'/solve';return}if(practice){location.hash='q/'+id;return}if(previous==='search'&&app._search){location.hash='search'}else location.hash=unitRoute};
-  const entry=introById.get(id),base=entry?'fields-intro':'fields',volume=entry?.volume||basicVolume(id);
+  const entry=introById.get(id),base=entry?'fields-intro':'fields',volume=entry?.volume||fieldsUI?.basicVolume(id);
   if(volume&&!practice&&!similar&&!example){
+    const {volumeRows,attachPen,rowVideos,mountQuestionLecture,fieldsReader}=fieldsUI;
     const rows=entry?introRows.filter(r=>r.volume===volume):await volumeRows(volume,api);
     if(token!==epoch)return;
     const {inkSpeaker}=await import('./ink-speaker.js?v=books2').catch(()=>({}));
@@ -371,7 +364,7 @@ export async function render(){
   if(path==='bank'&&!['fields','fields-intro','olympiad'].includes(a)){location.replace('#search');return}
   const grouped=['bank','variants','paper'].includes(path);
   const intro=path==='fields-intro'||(path==='q'&&introIds.has(a))||(grouped&&a==='fields-intro');
-  const fields=intro||path==='fields'||(path==='q'&&!!basicVolume(a))||(grouped&&a==='fields');
+  const fields=intro||path==='fields'||(path==='q'&&isBasic(a))||(grouped&&a==='fields');
   const olympiad=!fields&&(grouped?a==='olympiad':['olympiad','chapters','solutions','unit','advisor','q','lab'].includes(path));
   const scope=intro?'fields-intro':fields?'fields':olympiad?'olympiad':'search';
   const bankTitle=intro?'필즈 입문 문제은행':fields?'필즈 베이직 문제은행':olympiad?activeCourse+' 문제은행':'문제 찾기';
@@ -384,9 +377,9 @@ export async function render(){
   if(path==='olympiad'&&a!=='1'){location.replace('#series/olympiad');return}
   document.querySelector('#fields-link').classList.toggle('active',fields);
   document.querySelector('.brand span').textContent=title;
-  if(fields&&!intro)deskNav(path,a,fieldsRows);
+
   document.title='GMAP · '+title;
-  if(path==='book'&&a===basicBook){location.replace('#fields/upper');return}
+  if(path==='book'&&a==='fad55df5f22d9a2559'){location.replace('#fields/upper');return}
   if(path==='family'&&a==='b0ee87459803445fa6'){location.replace('#fields');return}
   const libraryRoute=['family','book'].includes(path);
 
@@ -399,20 +392,25 @@ export async function render(){
   app.innerHTML='<div class="route-progress" role="status" aria-label="불러오는 중"></div>';
   window.scrollTo(0,0);
   try{
+    if(fields&&!fieldsUI){
+      const [ui]=await Promise.all([import('./basic-ui.js'),loadBasic()]);
+      if(rev!==epoch)return;
+      fieldsUI=ui;
+    }
+    const {fieldsRows,volumes,bookshelf,mountAssessment,fieldsBook,basicBank}=fieldsUI||{};
+    if(fields&&!intro)deskNav(path,a,fieldsRows);
     const introMap=intro?(await Promise.all([import('./intro_map.js?v=fast1'),loadIntro()]))[0]:null;
     if(rev!==epoch)return;
     if(!shelf){
       const data=await (shelfRequest??=api('/api/shelf').finally(()=>{shelfRequest=null}));
       if(rev!==epoch)return;
-      const catalog=await api('/api/library');
-      if(rev!==epoch)return;
-      shelf=data;library=catalog;
+      shelf=data;
       lastKey+='.'+(shelf.review?'review':'release')+'.'+shelf.version;
       selection=mountSelection({api,review:shelf.review});
       batch=batchPicker(api,shelf.books[0]);
       document.querySelector('#mode').textContent=shelf.review&&!shelf.public?'교사용 미리보기':'';
     }
-    batch.useBook(scope);
+    batch.useBook(scope,fieldsUI);
     selection.useBook(scope,bankTitle,activeCourse);
     batch.refresh();selection.refresh();
     if(!(fields&&!intro&&['fields','bank'].includes(path))&&['unit','q','paper','search','bank','book','fields','fields-intro','lab','variants'].includes(path) && shelf.hasIllustrations && !window.providerCSS){
@@ -456,7 +454,7 @@ export async function render(){
       else landing(app,course,units,readLast(),shelf.review,library);
       return;
     }
-    if(path==='family'){const family=library.families.find(x=>x.id===a);if(!family)throw Error('교재 묶음을 찾을 수 없어요.');familyPage(app,family);return}
+    if(path==='family'){library??=await api('/api/library');if(rev!==epoch)return;const family=library.families.find(x=>x.id===a);if(!family)throw Error('교재 묶음을 찾을 수 없어요.');familyPage(app,family);return}
     if(path==='book'){const book=await api('/api/book?id='+encodeURIComponent(a));if(rev===epoch)bookPage(book);return}
     if(path==='lab'&&shelf.review&&course){
       const {lab}=await import('./lab.js?v=hub1');if(rev!==epoch)return;

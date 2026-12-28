@@ -4,8 +4,7 @@ import {dynamicItem,limit} from './continuous.js?v=more68';
 import {replacements} from './replacements.js?v=cont1';
 import {variants} from './public_variants.js?v=fast1';
 import {search, recognize} from './public_search.js?v=intro1';
-import {fieldsRows,fieldsById,fieldData} from './fields_lessons.js?v=real72';
-import {fieldPool} from './fields_bank.js?v=intro1';
+import {fieldsRows,fieldsById,fieldData,fieldPool,loadBasic,isBasic} from './basic-loader.js';
 import {introIds,introRows,introById,introData,loadIntro} from './intro-loader.js';
 let searchable;
 
@@ -32,6 +31,7 @@ async function read(path,body){
     if(id!==shelf.books[0].id)return missing();
     return (await load('search')).filter(row=>row.bid===id && row.play);
   }
+  if(route==='/api/find'||isBasic(id)||(route==='/api/variants'&&Array.isArray(body?.ids)&&body.ids.some(isBasic)))await loadBasic();
   if(route==='/api/find'||introIds.has(id)||(route==='/api/variants'&&Array.isArray(body?.ids)&&body.ids.some(k=>introIds.has(k))))await loadIntro();
   if(route==='/api/find'){
     searchable ??= [...fieldsRows,...introRows,...(await load('search')).filter(r=>!introById.has(r.id)&&!fieldsById.has(r.id))];

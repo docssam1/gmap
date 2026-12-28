@@ -51,6 +51,7 @@ function hub(s){
 // Keep the first two screens independent of the large lesson and diagram modules.
 let advisor,disposeHome,revision=0;
 function styles(group){
+  if(group==='study')styles('olympiad');
   for(const link of document.querySelectorAll('link[data-styles="'+group+'"]')){
     link.href=link.dataset.href;
     delete link.dataset.styles;
@@ -60,6 +61,37 @@ async function navigate(){
   const current=++revision;
   const hash=location.hash;
   disposeHome?.();disposeHome=null;
+  if(hash==='#olympiad/1'||hash==='#olympiad/1/'){
+    advisor?.leave();
+    styles('olympiad');
+    const host=document.querySelector('#app');
+    host.innerHTML='<div class="route-progress" role="status" aria-label="1과정 불러오는 중"></div>';
+    try{
+      const [{landing},{shelf,units}]=await Promise.all([
+        import('./olympiad-home.js'),
+        fetch('./data/home.json?v=gmap-graded-2').then(r=>r.json())
+      ]);
+      if(current!==revision||hash!==location.hash)return;
+      const course=shelf.books.find(b=>b.name==='3% 올림피아드 1과정');
+      document.body.classList.remove('portal','studying','library-route','home','batch-active');
+      for(const dock of document.querySelectorAll('.selection-dock'))dock.hidden=true;
+      document.title='GMAP · '+course.name;
+      document.querySelector('.brand span').textContent=course.name;
+      for(const link of document.querySelectorAll('.toolbar nav a')){
+        link.hidden=!['course-link','search-link','learning-map-link',shelf.review?'lab-link':null].includes(link.id);
+        link.classList.remove('active');
+      }
+      let last;
+      try{last=JSON.parse(sessionStorage.getItem('reasoning-map.last.'+(shelf.review?'review':'release')+'.'+shelf.version))}catch{}
+      landing(host,course,units,last);
+      const film=host.querySelector('video');
+      disposeHome=()=>film?.pause();
+      window.scrollTo(0,0);
+    }catch{
+      if(current===revision)host.innerHTML='<p class="notice">1과정을 다시 열어 주세요. <a href="#series/olympiad">전체 과정</a></p>';
+    }
+    return;
+  }
   if(/^#fields\/?$/.test(hash)){
     advisor?.leave();
     const host=document.querySelector('#app');
@@ -116,7 +148,7 @@ async function navigate(){
   styles('study');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=fast1')}
+    try{advisor=await import('./app.js?v=oly2')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;
