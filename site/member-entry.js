@@ -176,6 +176,8 @@ async function resume(){
  enter();
 }
 dialog.onclose=()=>{
+ // A queued close from the previous route must not dismiss a new gate.
+ if(dialog.open)return;
  dialog.replaceChildren();
  if(adminRoute()||(!isLanding()&&(!me?.profile||ended())&&!me?.admin))location.replace(home.href+'#home');
 };
