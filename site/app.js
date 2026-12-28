@@ -1,6 +1,6 @@
 import {isBasic,loadBasic} from './basic-loader.js';
 let fieldsUI;
-import {deskNav,leaveDesk,fieldsHome} from './basic-landing.js';
+import {deskNav,leaveDesk,fieldsHome} from './basic-landing.js?v=chat2';
 import {introIds,introRows,introById,introVolumes,loadIntro,connectOnDemand} from './intro-loader.js';
 import {bookBank} from './book-bank.js?v=fi2';
 import {mountConceptMap} from './learning-map.js?v=steps1';
@@ -399,7 +399,7 @@ export async function render(){
     }
     const {fieldsRows,volumes,bookshelf,mountAssessment,fieldsBook,basicBank}=fieldsUI||{};
     if(fields&&!intro)deskNav(path,a,fieldsRows);
-    const introMap=intro?(await Promise.all([import('./intro_map.js?v=fast1'),loadIntro()]))[0]:null;
+    const introMap=intro?(await Promise.all([import('./intro_map.js?v=chat2'),loadIntro()]))[0]:null;
     if(rev!==epoch)return;
     if(!shelf){
       const data=await (shelfRequest??=api('/api/shelf').finally(()=>{shelfRequest=null}));

@@ -96,3 +96,8 @@
  .gmap-home .gmap-home-hero p:has(.consult-link){display:block;margin:5px 0}
  .gmap-home-hero .book-links .hub-back,.gmap-home-hero .gmap-watch{display:none}
 }
+.hub header .hub-chat{margin-left:auto;margin-right:3%}
+@media screen and (max-width:710px) and (orientation:portrait){
+ .hub header{flex-wrap:wrap}
+ .hub header .hub-chat{order:3;width:100%;margin:-1.8em 0 .45em}
+}

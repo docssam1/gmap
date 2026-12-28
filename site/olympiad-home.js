@@ -1,4 +1,4 @@
-import {consultation} from './consultation.js';
+import {consultation} from './consultation.js?v=chat2';
 export function landing(host,course,units,last,review,library={families:[]}){
   const chapterCount=units.filter(u=>u.chapter).length;
   host.innerHTML=`<section class="gmap-home page">

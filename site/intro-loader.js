@@ -23,7 +23,7 @@ export function connectOnDemand(app,id,api){
     button.disabled=true;
     button.textContent='연결 중…';
     try{
-      const [,map]=await Promise.all([loadIntro(),import('./intro_map.js?v=fast1')]);
+      const [,map]=await Promise.all([loadIntro(),import('./intro_map.js?v=chat2')]);
       if(!button.isConnected)return;
       button.remove();
       map.connectIntro(app,id,api);

@@ -1,3 +1,5 @@
+import {reportContact,addTestContact} from '../report-contact.js';
+addTestContact();
 import { area, idsFor, reviewSet } from './plan.js?v=sets1';
 import { sets, band, bands, measure, tip } from './sets.js';
 import { sanitizeVisualMarkup } from '../visual.js?v=fb463';
@@ -350,7 +352,7 @@ function report() {
     stats('난이도', levels) +
     '<div class="suggest">' +
     coaching(rows, groups, levels) +
-    '</div>';
+    '</div>'+reportContact;
   let no = 1,
     html = tools() + page('종합 진단', title(), summary, no++, 'diagnostic');
   if (sets[book.value]) {

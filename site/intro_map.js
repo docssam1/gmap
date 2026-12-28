@@ -1,4 +1,4 @@
-import {consultation} from './consultation.js';
+import {consultation} from './consultation.js?v=chat2';
 import {introRows,introVolumes,introPath} from './fields_intro.js';
 import {fieldsRows} from './fields_lessons.js?v=real72';
 import {cover} from './covers.js';

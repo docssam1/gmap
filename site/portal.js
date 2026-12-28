@@ -1,4 +1,4 @@
-import {consultation} from './consultation.js';
+import {consultation} from './consultation.js?v=chat2';
 import {addIntro} from './map-intro.js?v=books1';
 import {cover} from './covers.js';
 
@@ -38,7 +38,7 @@ function hub(s){
     <div class="level-layout"><div class="series-cover"><h1>${heading}</h1>${cover(s.art)}</div>
     <div class="level-list">${levels}</div></div></section>`:
     `<section class="hub"><header><div><p>독쌤과 함께하는 사고력 지도</p><h1>${heading}</h1></div>
-    <img src="./docssam.webp" alt=""></header>
+    <div class="book-links hub-chat">${consultation}</div><img src="./docssam.webp" alt=""></header>
     <nav class="series-row" aria-label="교재 시리즈">${shelf}</nav>
     <div class="gm-hub-actions"><a class="lm-button lm-primary" href="#learning-map">교과·사고력 연결지도</a><button type="button" class="fb-intro-jump">계통맵으로 진단해 보기 ↓</button><nav class="bank-shortcuts" aria-label="교재별 문제은행"><a href="#bank/olympiad">3% 올림피아드 1과정 문제은행 ${arrow}</a><a href="#bank/fields">필즈 베이직 문제은행 ${arrow}</a><a href="#bank/fields-intro">필즈 입문 문제은행 ${arrow}</a></nav></div></section>`;
   if(!s){
@@ -68,7 +68,7 @@ async function navigate(){
     host.innerHTML='<div class="route-progress" role="status" aria-label="1과정 불러오는 중"></div>';
     try{
       const [{landing},{shelf,units}]=await Promise.all([
-        import('./olympiad-home.js?v=sets1'),
+        import('./olympiad-home.js?v=chat2'),
         fetch('./data/home.json?v=gmap-graded-2').then(r=>r.json())
       ]);
       if(current!==revision||hash!==location.hash)return;
@@ -97,7 +97,7 @@ async function navigate(){
     const host=document.querySelector('#app');
     host.innerHTML='<div class="route-progress" role="status" aria-label="교재 선택 불러오는 중"></div>';
     try{
-      const {fieldsHome,deskNav,leaveDesk}=await import('./basic-landing.js');
+      const {fieldsHome,deskNav,leaveDesk}=await import('./basic-landing.js?v=chat2');
       if(current!==revision||hash!==location.hash)return;
       document.body.classList.remove('portal','studying','library-route','home');
       document.title='GMAP · 필즈 베이직 어드바이저';
@@ -148,7 +148,7 @@ async function navigate(){
   styles('study');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=oly2')}
+    try{advisor=await import('./app.js?v=chat2')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;

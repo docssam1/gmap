@@ -1,4 +1,4 @@
-import {consultation} from './consultation.js';
+import {consultation} from './consultation.js?v=chat2';
 import {routeArt} from './map-intro.js?v=books1';
 import {cover} from './covers.js';
 export const volumes=[

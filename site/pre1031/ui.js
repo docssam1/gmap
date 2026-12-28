@@ -1,3 +1,5 @@
+import {reportContact,addTestContact} from '../report-contact.js';
+addTestContact();
 const byId=id=>document.getElementById(id);
 const out=byId('out'),book=byId('book'),student=byId('student'),cover=byId('cover');
 const wanted=new URLSearchParams(location.search).get('book');
@@ -67,7 +69,7 @@ function report(){
   return '<table><thead><tr><th>'+(arith?'연산 유형':pre?'사고력 영역':'단원')+'</th><th>맞힌 수</th><th>수행률</th><th>다시 풀 번호</th></tr></thead><tbody>'+rows.map(a=>'<tr><th>'+(!pre?a.num+'. ':'')+a.title+'</th><td>'+(a.total?a.ok+' / '+a.total:'—')+'</td><td><div class="meter"><div><i style="width:'+(a.pct||0)+'%"></i></div>'+pct(a)+'</div></td><td>'+(a.total?a.missed.map(i=>i+1).join(', ')||'없음':'출제 없음')+'</td></tr>').join('')+'</tbody></table>';
  }
  let first='<div class="summary">'+ribbon(r.all,pre?'사고력 전체':'전체 성취도')+(pre?ribbon(r.arithmetic,'연산 · 별도'):'')+
- '<section><span>모두 맞힌 '+(pre?'영역':'단원')+'</span><strong>'+r.units.filter(a=>a.total&&!a.missed.length).length+' / '+r.units.filter(a=>a.total).length+'</strong><small>출제 범위 기준</small></section></div>';
+ '<section><span>모두 맞힌 '+(pre?'영역':'단원')+'</span><strong>'+r.units.filter(a=>a.total&&!a.missed.length).length+' / '+r.units.filter(a=>a.total).length+'</strong><small>출제 범위 기준</small></section>'+reportContact+'</div>';
  first+='<h2>'+(pre?'사고력 영역별 수행률':'단원별 수행률')+'</h2>'+table(r.units);
  if(pre)first+='<h2>연산 진단　<small>'+(r.arithmetic.pct<70?'70% 미만 · 보완 필요':'70% 이상')+'</small></h2>'+table(r.calc,true);
  first+='<section class="suggest"><h2>'+(r.route||(weak.length?'먼저 복습할 단원　'+weak[0].title:'출제된 단원을 모두 맞혔습니다'))+'</h2><p>'+(r.reason||(weak.length?'단원 수행률이 낮은 순으로 복습하세요. 수행률이 같으면 틀린 문제가 많은 단원부터 시작하세요.':'비슷한 문제를 한 번 더 풀고 풀이 방법을 말로 설명해 보세요.'))+'</p>'+(r.path?'<p>'+r.path+'</p>':'')+'</section>';

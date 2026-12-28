@@ -15,7 +15,7 @@ export function banners(compact=false){
       ${compact?'':`<span>${v.areas.join(' · ')}</span>${cover(v.art)}<em>단원 보기 <i aria-hidden="true">→</i></em>`}
     </a>`).join('')}</nav>`;
 }
-export {fieldsHome} from './basic-landing.js';
+export {fieldsHome} from './basic-landing.js?v=chat2';
 export function fieldsBook(host,vol,rows,chapter,esc,collection){
   const intro=!!collection, base=intro?'fields-intro':'fields', name=intro?'필즈 입문':'필즈 베이직';
   const chapterRows=n=>rows.filter(r=>Number(r.chapter)===n);

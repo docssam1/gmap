@@ -1,0 +1,9 @@
+.report-chat{margin-top:auto;padding-top:2mm;display:flex;align-items:center;justify-content:flex-end;gap:2mm;break-inside:avoid}
+.report-chat img{width:20mm;height:20mm}
+body .consult-link{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;text-decoration:none;font:bold 13px/1.25 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fee500;color:#291d13;border-radius:99px;padding:.58em .95em;print-color-adjust:exact}
+body .consult-link:hover{background:#ffda18}
+@media print{.report-chat .consult-link{color:#271d15;font-size:10pt}}
+.summary .report-chat{flex:0 0 auto;margin:0;display:grid;justify-items:center;align-content:center;padding:0;gap:0}
+.summary .report-chat img{width:18mm;height:18mm}
+.summary .report-chat a{font-size:9pt;padding:1mm 2mm}
+.summary .report-chat a svg{height:3.5mm;width:3.5mm}
