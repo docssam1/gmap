@@ -1,3 +1,6 @@
+import {lessonData} from './private-data.js';
+import {startMembership,mayVisit} from './member-entry.js';
+import {isClosedRoute,unavailable} from './products.js';
 import {consultation} from './consultation.js?v=chat2';
 import {addIntro} from './map-intro.js?v=books1';
 import {cover} from './covers.js';
@@ -27,11 +30,9 @@ function hub(s){
     <em>과정 선택 ${arrow}</em></a>`).join('');
   const levels=s?.levels.map((level,i)=>{
     const name=levelName(s,level);
-    if(s.id==='1031'&&level==='Pre')return `<a href="./pre1031/"><strong>Pre 1031</strong><b>사전 테스트 ${arrow}</b></a>`;
-    if(s.id==='fields'&&level==='입문')return `<a href="#fields-intro"><strong>${name}</strong><b>어드바이저 열기 ${arrow}</b></a>`;
     return i===s.advisor
       ? `<a href="#${s.route}"><strong>${name}</strong><b>어드바이저 열기 ${arrow}</b></a>`
-      : `<div><strong>${name}</strong><small>준비 중</small></div>`;
+      : `<button type="button" class="not-open"><strong>${name}</strong><small>미개설</small></button>`;
   }).join('');
   app.innerHTML=s?`<section class="hub levels tone-${s.id}">
     <div class="book-links"><a class="hub-back" href="#home">← 전체 교재</a>${consultation}</div>
@@ -40,7 +41,8 @@ function hub(s){
     `<section class="hub"><header><div><p>독쌤과 함께하는 사고력 지도</p><h1>${heading}</h1></div>
     <div class="book-links hub-chat">${consultation}</div><img src="./docssam.webp" alt=""></header>
     <nav class="series-row" aria-label="교재 시리즈">${shelf}</nav>
-    <div class="gm-hub-actions"><a class="lm-button lm-primary" href="#learning-map">교과·사고력 연결지도</a><button type="button" class="fb-intro-jump">계통맵으로 진단해 보기 ↓</button><nav class="bank-shortcuts" aria-label="교재별 문제은행"><a href="#bank/olympiad">3% 올림피아드 1과정 문제은행 ${arrow}</a><a href="#bank/fields">필즈 베이직 문제은행 ${arrow}</a><a href="#bank/fields-intro">필즈 입문 문제은행 ${arrow}</a></nav></div></section>`;
+    <div class="gm-hub-actions"><a class="lm-button lm-primary" href="#learning-map">교과·사고력 연결지도</a><button type="button" class="fb-intro-jump">계통맵으로 진단해 보기 ↓</button><nav class="bank-shortcuts" aria-label="교재별 문제은행"><a href="#bank/olympiad">3% 올림피아드 1과정 문제은행 ${arrow}</a><a href="#bank/fields">필즈 베이직 문제은행 ${arrow}</a></nav></div></section>`;
+  for(const button of app.querySelectorAll('.not-open'))button.onclick=()=>alert(unavailable);
   if(!s){
     addIntro(app,true);
     app.querySelector('.fb-intro-jump').onclick=()=>app.querySelector('.gm-intro').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -61,6 +63,14 @@ async function navigate(){
   const current=++revision;
   const hash=location.hash;
   disposeHome?.();disposeHome=null;
+  if(isClosedRoute(hash)){
+    advisor?.leave();
+    history.replaceState(null,'','#home');
+    hub();
+    alert(unavailable);
+    return;
+  }
+  if(!mayVisit()){advisor?.leave();hub();return;}
   if(hash==='#olympiad/1'||hash==='#olympiad/1/'){
     advisor?.leave();
     styles('olympiad');
@@ -69,7 +79,7 @@ async function navigate(){
     try{
       const [{landing},{shelf,units}]=await Promise.all([
         import('./olympiad-home.js?v=chat2'),
-        fetch('./data/home.json?v=gmap-graded-2').then(r=>r.json())
+        lessonData('home')
       ]);
       if(current!==revision||hash!==location.hash)return;
       const course=shelf.books.find(b=>b.name==='3% 올림피아드 1과정');
@@ -148,7 +158,7 @@ async function navigate(){
   styles('study');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=chat2')}
+    try{advisor=await import('./app.js?v=member1')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;
@@ -156,5 +166,6 @@ async function navigate(){
   }
   if(current===revision&&hash===location.hash)advisor.render();
 }
+await startMembership();
 window.addEventListener('hashchange',navigate);
 navigate();

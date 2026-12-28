@@ -42,6 +42,18 @@ jobs:
           test "$(find site/data/variants -name '*.json' | wc -l)" -eq 579
           test "$(find site/data/q -name '*.json' | wc -l)" -eq 1238
           test -z "$(find site/data -type f ! -name '*.json' -print -quit)"
+      - name: Protect member learning data
+        env:
+          GMAP_LESSON_KEY: ${{ secrets.GMAP_LESSON_KEY }}
+        run: |
+          set -euo pipefail
+          mv site "$RUNNER_TEMP/member-site"
+          touch "$RUNNER_TEMP/member-site/.disposable-build"
+          node scripts/guard-pages.mjs "$RUNNER_TEMP/member-site"
+          mv "$RUNNER_TEMP/member-site" site
+          test -s site/data/home.json.bin
+          test ! -e site/data/home.json
+          test ! -e site/fields_intro_lessons.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

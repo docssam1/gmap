@@ -1,3 +1,5 @@
+import {startMembership} from '../member-entry.js';
+await startMembership();
 import {reportContact,addTestContact} from '../report-contact.js';
 addTestContact();
 import { area, idsFor, reviewSet } from './plan.js?v=sets1';
@@ -36,13 +38,7 @@ const subtitle = () =>
         ? '영역별 대표 유제'
         : docs[0].row.unit;
 const names = () => out.querySelectorAll('.person').forEach((el) => (el.textContent = student.value.trim()));
-async function load(path) {
-  const r = await fetch(
-    '../data/' + path + '.json?v=' + (path.startsWith('assessments/') ? 'sets1' : 'gmap-graded-2')
-  );
-  if (!r.ok) throw Error(path);
-  return r.json();
-}
+import {lessonData as load} from '../private-data.js';
 async function select() {
   const rev = ++revision,
     id = book.value;

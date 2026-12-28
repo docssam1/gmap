@@ -42,7 +42,7 @@ function api(path,body){
   return navigation.get(path);
 }
 async function request(path,body){
-  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=oly2')).request(path,body);
+  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=member1')).request(path,body);
   const headers={'X-Study':'1'};
   const args={headers};
   if(body!==undefined){
@@ -364,6 +364,7 @@ export async function render(){
   if(path==='bank'&&!['fields','fields-intro','olympiad'].includes(a)){location.replace('#search');return}
   const grouped=['bank','variants','paper'].includes(path);
   const intro=path==='fields-intro'||(path==='q'&&introIds.has(a))||(grouped&&a==='fields-intro');
+  if(intro){location.replace('#fields-intro');return}
   const fields=intro||path==='fields'||(path==='q'&&isBasic(a))||(grouped&&a==='fields');
   const olympiad=!fields&&(grouped?a==='olympiad':['olympiad','chapters','solutions','unit','advisor','q','lab'].includes(path));
   const scope=intro?'fields-intro':fields?'fields':olympiad?'olympiad':'search';
@@ -476,7 +477,7 @@ export async function render(){
     else if(path==='search')search(app._search||'');
     else if(path==='q'){
       await question(a,b,rev);
-      if(rev===epoch && ['','solve','play','lesson'].includes(b||''))(introMap?.connectIntro||connectOnDemand)(app,a,api);
+      if(rev===epoch && ['','solve','play','lesson'].includes(b||''))introMap?.connectIntro(app,a,api);
     }
     else location.replace('#home');
   }catch(e){if(rev!==epoch)return;app.innerHTML='<div class="page">'+wrap(e.message)+tag('첫 화면으로','home')+'</div>'}

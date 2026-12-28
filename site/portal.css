@@ -101,3 +101,5 @@
  .hub header{flex-wrap:wrap}
  .hub header .hub-chat{order:3;width:100%;margin:-1.8em 0 .45em}
 }
+.level-list .not-open{background:#ffffffbf;border:1px solid #d7e0e4;color:#53627a;cursor:pointer;font:inherit}
+.level-list .not-open:hover{border-color:#516880}

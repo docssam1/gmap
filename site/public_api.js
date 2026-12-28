@@ -1,3 +1,4 @@
+import {lessonData} from './private-data.js';
 import {extraIds} from './extra_ids.js';
 import {dynamicItem,limit} from './continuous.js?v=more68';
 // Promote only reviewed course entries. Keep the original linked IDs for older maps.
@@ -13,7 +14,7 @@ const identifier = /^[0-9a-f]{18}$/;
 const missing=()=>{throw Error('이 자료를 찾을 수 없어요. 단원에서 다시 골라 주세요.')};
 function load(name){
   if(memo.has(name))return memo.get(name);
-  const p=fetch(new URL('./data/'+name+'.json?v=gmap-graded-2',import.meta.url)).then(r=>r.ok?r.json():missing())
+  const p=lessonData(name)
     .catch(e=>{memo.delete(name);throw e});
   if(memo.size>=55)memo.delete(memo.keys().next().value);
   memo.set(name,p);
@@ -32,9 +33,9 @@ async function read(path,body){
     return (await load('search')).filter(row=>row.bid===id && row.play);
   }
   if(route==='/api/find'||isBasic(id)||(route==='/api/variants'&&Array.isArray(body?.ids)&&body.ids.some(isBasic)))await loadBasic();
-  if(route==='/api/find'||introIds.has(id)||(route==='/api/variants'&&Array.isArray(body?.ids)&&body.ids.some(k=>introIds.has(k))))await loadIntro();
+  if(introIds.has(id)||(route==='/api/variants'&&Array.isArray(body?.ids)&&body.ids.some(k=>introIds.has(k))))await loadIntro();
   if(route==='/api/find'){
-    searchable ??= [...fieldsRows,...introRows,...(await load('search')).filter(r=>!introById.has(r.id)&&!fieldsById.has(r.id))];
+    searchable ??= [...fieldsRows,...(await load('search')).filter(r=>!introIds.has(r.id)&&!fieldsById.has(r.id))];
     return search(body.query,searchable);
   }
   if(route==='/api/variants')return variants(body,k=>introById.has(k)||fieldsById.has(k)?fieldPool(introById.get(k)||fieldsById.get(k),body.level):load('variants/'+k),k=>load('q/'+k),k=>extraIds.has(k)?load('extra/'+k):null,k=>introById.get(k));

@@ -1,3 +1,5 @@
+import {startMembership} from '../member-entry.js';
+await startMembership();
 import {reportContact,addTestContact} from '../report-contact.js';
 addTestContact();
 const byId=id=>document.getElementById(id);
