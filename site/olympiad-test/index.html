@@ -6,7 +6,7 @@
     <link rel="icon" href="data:," />
     <title>3% 올림피아드 1과정 · 진단평가</title>
     <link rel="stylesheet" href="../pre1031/print.css?v=fast1" />
-    <link rel="stylesheet" href="test.css" />
+    <link rel="stylesheet" href="test.css?v=sets1" />
   </head>
   <body>
     <header id="bar">
@@ -23,7 +23,17 @@
       ><input id="student" placeholder="이름 (선택)" aria-label="학생 이름" maxlength="20" autocomplete="off" />
       <button id="print">인쇄</button>
     </header>
+    <nav class="groups" aria-label="평가 종류">
+      <button data-group="pre">사전 진단</button><button data-group="all">전체 성취도</button
+      ><button data-group="영역별">영역별 4회</button><button data-group="단원별">6단원씩 6회</button
+      ><button data-group="single">단원 연습</button><span id="scope"></span>
+    </nav>
+    <nav id="forms" aria-label="시험 범위"></nav>
+    <dialog id="detail">
+      <form method="dialog"><button>닫기 ×</button></form>
+      <section></section>
+    </dialog>
     <main id="out"></main>
-    <script type="module" src="test.js"></script>
+    <script type="module" src="test.js?v=sets1"></script>
   </body>
 </html>

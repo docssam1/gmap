@@ -26,7 +26,7 @@ if (!existsSync(url('home'))) {
   for (const list of [pre, check]) {
     const rows = all.filter((d) => list.includes(d.row.id)).map((d) => d.row);
     assert.equal(new Set(rows.map((r) => r.chapter)).size, list.length);
-    assert.equal(new Set(rows.map(area)).size, 6);
+    assert.equal(new Set(rows.map(area)).size, 4);
     assert(rows.every((r) => r.section === (list === pre ? '유제' : '핵심문제')));
   }
   for (const d of all) {

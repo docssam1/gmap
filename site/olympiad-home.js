@@ -7,7 +7,7 @@ export function landing(host,course,units,last,review,library={families:[]}){
     <div class="gmap-home-actions">
       <a class="gmap-start" href="#chapters"><strong>단원별 문제</strong><span>${chapterCount}개 단원 · ${course.play}문항</span><b><i aria-hidden="true">↗</i></b></a>
       <a class="gmap-bank" href="#bank/olympiad"><strong>문제은행</strong><span>시험지 만들기</span><b aria-hidden="true">↗</b></a>
-      <a class="gmap-test" href="./olympiad-test/"><strong>진단평가</strong><span>사전 · 단원별</span><b aria-hidden="true">↗</b></a>
+      <a class="gmap-test" href="./olympiad-test/"><strong>진단평가</strong><span>사전 · 영역별 · 단원별</span><b aria-hidden="true">↗</b></a>
       <a class="gmap-check" href="./olympiad-test/?unit=all"><strong>성취도 점검</strong><span>전 단원 · 36문항</span><b aria-hidden="true">↗</b></a>
     </div>
     ${last?.bid===course.id&&/^[a-f0-9]{18}$/.test(last.id)?`<a class="gmap-resume" href="#q/${last.id}${/^(similar|example|(easy|same|hard)-[0-2])$/.test(last.mode)?'/'+last.mode:''}">이어서 보기　<span class="last-label"></span> →</a>`:''}

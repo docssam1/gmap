@@ -1,4 +1,4 @@
-export {landing} from './olympiad-home.js';
+export {landing} from './olympiad-home.js?v=sets1';
 import {topics} from './concepts.js';
 import {cover} from './covers.js';
 // The active teaching course is independent of the reference catalog.

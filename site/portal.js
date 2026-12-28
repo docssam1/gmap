@@ -68,7 +68,7 @@ async function navigate(){
     host.innerHTML='<div class="route-progress" role="status" aria-label="1과정 불러오는 중"></div>';
     try{
       const [{landing},{shelf,units}]=await Promise.all([
-        import('./olympiad-home.js'),
+        import('./olympiad-home.js?v=sets1'),
         fetch('./data/home.json?v=gmap-graded-2').then(r=>r.json())
       ]);
       if(current!==revision||hash!==location.hash)return;

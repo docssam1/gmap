@@ -1,4 +1,5 @@
-import { area, idsFor, reviewSet } from './plan.js';
+import { area, idsFor, reviewSet } from './plan.js?v=sets1';
+import { sets, band, bands, measure, tip } from './sets.js';
 import { sanitizeVisualMarkup } from '../visual.js?v=fb463';
 const byId = (id) => document.getElementById(id);
 const out = byId('out'),
@@ -22,12 +23,21 @@ let units,
   revision = 0;
 const unitName = (r) => r.chapter + '단원 ' + r.unit;
 const title = () =>
-  book.value === 'all' ? '성취도 점검' : book.value === 'pre' ? '사전 진단' : book.value + '단원 평가';
+  sets[book.value]?.name ||
+  (book.value === 'all' ? '성취도 점검' : book.value === 'pre' ? '사전 진단' : book.value + '단원 평가');
 const subtitle = () =>
-  book.value === 'all' ? '전 단원 핵심문제' : book.value === 'pre' ? '영역별 대표 유제' : docs[0].row.unit;
+  sets[book.value]
+    ? sets[book.value].chapters.join('·') + '단원'
+    : book.value === 'all'
+      ? '전 단원 핵심문제'
+      : book.value === 'pre'
+        ? '영역별 대표 유제'
+        : docs[0].row.unit;
 const names = () => out.querySelectorAll('.person').forEach((el) => (el.textContent = student.value.trim()));
 async function load(path) {
-  const r = await fetch('../data/' + path + '.json?v=gmap-graded-2');
+  const r = await fetch(
+    '../data/' + path + '.json?v=' + (path.startsWith('assessments/') ? 'sets1' : 'gmap-graded-2')
+  );
   if (!r.ok) throw Error(path);
   return r.json();
 }
@@ -40,7 +50,8 @@ async function select() {
   try {
     const unit = units.find((u) => u.chapter === id);
     const ids = idsFor(id, unit ? (await load('unit/' + unit.id)).rows : []);
-    const result = [];
+    const result = sets[id] ? await load('assessments/' + id) : [];
+    if (sets[id] && result.length !== 30) throw Error(id);
     let index = 0;
     async function worker() {
       while (index < ids.length && rev === revision) {
@@ -64,6 +75,22 @@ async function select() {
     copies = 1;
     document.title = course + ' · ' + title();
     document.querySelectorAll('#bar button').forEach((b) => (b.disabled = false));
+    const group = sets[id]?.kind;
+    byId('forms').innerHTML = Object.entries(sets)
+      .filter(([, v]) => v.kind === group)
+      .map(
+        ([k, v]) => '<button data-form="' + k + '" aria-pressed="' + (k === id) + '">' + esc(v.name) + '</button>'
+      )
+      .join('');
+    document
+      .querySelectorAll('[data-group]')
+      .forEach((b) =>
+        b.setAttribute(
+          'aria-pressed',
+          b.dataset.group === (group || (['pre', 'all'].includes(id) ? id : 'single'))
+        )
+      );
+    byId('scope').textContent = group ? '30문항　기본 12 · 응용 12 · 심화 6' : '';
     show('paper');
   } catch (e) {
     if (rev === revision) {
@@ -81,7 +108,7 @@ function front(label, total) {
     '</h1><b>' +
     esc(subtitle()) +
     '</b></div><div class="count"><b>' +
-    title() +
+    (sets[book.value] && mode === 'paper' ? sets[book.value].kind + ' 성취도 평가' : title()) +
     '</b><span>' +
     total +
     '문항</span></div><div class="personal"><b>이름</b><span class="person"></span><b>날짜</b><span></span></div><div class="notes">' +
@@ -123,13 +150,17 @@ function paper(retry, key) {
     for (; i < Math.min(first + count, list.length); i++) {
       const x = list[i],
         r = x.row;
-      const ref = retry ? x.source + '번 유사 · ' + x.round + '회' : r.page + '쪽 · ' + r.number;
+      const ref =
+        (retry ? x.source + '번 유사 · ' + x.round + '회 · ' : '') +
+        (r.testItem ? r.chapter + '단원' : r.page + '쪽 · ' + r.number) +
+        ' · ' +
+        band(r);
       const visual = key ? x.key.visual : x.item.visual;
       body +=
         '<article class="task"><b>' +
         pad(i + 1) +
         '</b><div class="body"><h3>' +
-        (key || retry ? '<small class="ref">' + esc(ref) + '</small>' : '') +
+        (key || retry || r.testItem ? '<small class="ref">' + esc(ref) + '</small>' : '') +
         esc(key ? r.types[0] : x.item.prompt) +
         '</h3>' +
         (visual ? '<div class="art" data-art="' + i + '"></div>' : '') +
@@ -139,7 +170,7 @@ function paper(retry, key) {
         '</div></article>';
     }
     html += page(
-      label,
+      label + (sets[book.value] ? '<small>' + esc(subtitle()) + '</small>' : ''),
       pad(first + 1) + (i > first + 1 ? ' – ' + pad(i) : '') + '번',
       body,
       ++no,
@@ -200,41 +231,23 @@ function tools() {
         (docs.length - marks.size) * copies +
         '문항</output>'
       : '<button id="return-report">← 진단지</button>') +
-    '<button class="primary" id="remedy">유사문제</button><button id="explain">정답·풀이</button></div>'
+    '<button class="primary" id="remedy">유사문제만</button><button id="explain">유사 정답·풀이</button></div>'
   );
 }
 const rate = (n, total) => Number(((n * 100) / total).toFixed(1)) + '%';
-function report() {
-  const groups = new Map(),
-    miss = [];
-  for (const { row } of docs) {
-    const group = area(row);
-    if (!groups.has(group)) groups.set(group, { total: 0, n: 0 });
-    const g = groups.get(group);
-    g.total++;
-    if (marks.has(row.id)) g.n++;
-    else miss.push(row);
-  }
-  const order = [...groups].sort((a, b) => a[1].n / a[1].total - b[1].n / b[1].total);
-  const summary =
+function stats(label, groups) {
+  return (
     '<h2>' +
-    esc(subtitle()) +
-    '</h2><div class="summary"><section>성취도<strong>' +
-    rate(marks.size, docs.length) +
-    '</strong></section><section>맞힌 문제<strong>' +
-    marks.size +
-    ' / ' +
-    docs.length +
-    '</strong></section><section>다시 볼 문제<strong>' +
-    miss.length +
-    '문항</strong></section></div><h2>영역별 성취도</h2><table><thead><tr><th>영역</th><th>정답</th><th>정답률</th><th>오답 번호</th></tr></thead><tbody>' +
-    order
-      .map(([name, g]) => {
+    label +
+    '별 성취도</h2><table class="metrics"><thead><tr><th>' +
+    label +
+    '</th><th>정답</th><th>정답률</th><th>오답 번호</th></tr></thead><tbody>' +
+    groups
+      .map((g) => {
         const pct = rate(g.n, g.total);
-        const wrong = docs.flatMap(({ row }, i) => (area(row) === name && !marks.has(row.id) ? [i + 1] : []));
         return (
           '<tr><td>' +
-          name +
+          esc(g.name) +
           '</td><td>' +
           g.n +
           ' / ' +
@@ -244,49 +257,156 @@ function report() {
           '"></i></div>' +
           pct +
           '</div></td><td>' +
-          (wrong.join(', ') || '—') +
+          (g.wrong.join(', ') || '—') +
           '</td></tr>'
         );
       })
       .join('') +
-    '</tbody></table><div class="suggest"><h2>' +
-    (miss.length ? '먼저 복습할 유형' : '모두 맞혔어요') +
-    '</h2>' +
-    (miss.length
-      ? [
-          ...new Map(
-            order.flatMap(([name]) => miss.filter((row) => area(row) === name).map((row) => [row.types[0], row]))
-          ).values(),
-        ]
-          .slice(0, 3)
-          .map(
-            (row) =>
-              '<p><b>' + esc(unitName(row)) + '</b> · ' + esc(row.coursePath?.skill || row.types[0]) + '</p>'
-          )
-          .join('')
-      : '풀이 방법을 말로 설명하고 다른 방법으로도 풀어 보세요.') +
-    '</div><p class="caution">이 결과는 이번 시험에 포함된 문항 기준입니다. 문항 수가 적은 영역은 단원별 평가로 다시 확인하세요.</p>';
-  let html = tools() + page(title() + ' 진단지', '영역별 결과', summary, 1, 'diagnostic');
-  for (let start = 0; start < docs.length; start += 15) {
-    const rows = docs.slice(start, start + 15);
+    '</tbody></table>'
+  );
+}
+function coaching(rows, units, levels) {
+  const byScore = (a, b) => a.n / a.total - b.n / b.total || b.wrong.length - a.wrong.length;
+  const weak = units.filter((g) => g.wrong.length).sort(byScore);
+  if (!weak.length)
+    return '<h2>전 문항 정답</h2>이번 평가의 모든 문제를 맞혔습니다. 마지막 문제의 풀이를 말로 설명하고 다른 방법으로 검산해 보세요.';
+  const strong = units.filter((g) => g.n > 0).sort((a, b) => b.n / b.total - a.n / a.total || b.n - a.n)[0];
+  const first = levels.find((g) => g.wrong.length);
+  const priority = weak.find((g) => g.wrong.some((i) => first.wrong.includes(i)));
+  const num = priority.wrong.find((i) => first.wrong.includes(i));
+  const r = rows[num - 1];
+  const missedTypes = measure(rows, marks, (r) => r.chapter + '단원 · ' + r.types[0])
+    .filter((g) => g.wrong.length > 1)
+    .sort((a, b) => b.wrong.length - a.wrong.length);
+  const repeat = missedTypes[0];
+  const insight = repeat
+    ? '<p><b>반복 오답</b>　' +
+      esc(repeat.name) +
+      '에서 ' +
+      repeat.wrong.join('·') +
+      '번을 틀렸습니다. 같은 단계에서 막혔는지 풀이를 나란히 놓고 비교하세요.</p>'
+    : '';
+  const good =
+    strong && strong !== priority && strong.n / strong.total >= 0.75
+      ? '<p><b>잘한 단원</b>　' +
+        esc(strong.name) +
+        '에서 ' +
+        strong.total +
+        '문항 중 ' +
+        strong.n +
+        '문항을 맞혔습니다.</p>'
+      : '';
+  const checks = {
+    기본: '조건을 표시한 뒤 첫 식을 혼자 써 보세요.',
+    응용: '조건을 하나씩 식이나 그림으로 옮기고, 각 수가 무엇을 뜻하는지 적어 보세요.',
+    심화: '빠뜨린 경우가 없는지 살펴보고 구한 답을 원래 조건에 넣어 검산하세요.',
+  };
+  return (
+    '<h2>학습 코멘트</h2>' +
+    good +
+    insight +
+    '<p><b>먼저 볼 문제　' +
+    num +
+    '번 · ' +
+    first.name +
+    '</b>　' +
+    esc(priority.name) +
+    '에서 ' +
+    priority.total +
+    '문항 중 ' +
+    priority.wrong.length +
+    '문항을 틀렸습니다. ' +
+    esc(r.types[0]) +
+    ' 유형부터 다시 연습하세요.</p><p><b>풀이 점검</b>　' +
+    esc(tip(r)) +
+    '</p><p><b>다음 연습</b>　' +
+    first.name +
+    ' 오답 ' +
+    first.wrong.length +
+    '개부터 아래의 유사문제로 확인하세요. ' +
+    checks[first.name] +
+    '</p>'
+  );
+}
+function report() {
+  const rows = docs.map((d) => d.row);
+  const subjects = measure(rows, marks, area).sort((a, b) => a.n / a.total - b.n / b.total),
+    groups = measure(rows, marks, unitName).sort((a, b) => parseInt(a.name) - parseInt(b.name));
+  const levels = measure(rows, marks, band).sort((a, b) => bands.indexOf(a.name) - bands.indexOf(b.name));
+  const missed = rows.length - marks.size;
+  const summary =
+    '<h2>' +
+    esc(subtitle()) +
+    '</h2><div class="summary"><section>성취도<strong>' +
+    rate(marks.size, rows.length) +
+    '</strong></section><section>맞힌 문제<strong>' +
+    marks.size +
+    ' / ' +
+    rows.length +
+    '</strong></section><section>다시 볼 문제<strong>' +
+    missed +
+    '문항</strong></section></div>' +
+    stats('영역', subjects) +
+    stats('난이도', levels) +
+    '<div class="suggest">' +
+    coaching(rows, groups, levels) +
+    '</div>';
+  let no = 1,
+    html = tools() + page('종합 진단', title(), summary, no++, 'diagnostic');
+  if (sets[book.value]) {
+    const items = groups
+      .map(
+        (g) =>
+          '<tr><td>' +
+          esc(g.name) +
+          '</td><td>' +
+          g.n +
+          ' / ' +
+          g.total +
+          '</td><td>' +
+          rate(g.n, g.total) +
+          '</td><td>' +
+          (g.wrong.length ? g.wrong.join(', ') + '번 · ' + esc(rows[g.wrong[0] - 1].types[0]) : '모두 정답') +
+          '</td></tr>'
+      )
+      .join('');
+    html += page(
+      '단원별 성취도',
+      title(),
+      '<h2>' +
+        esc(subtitle()) +
+        '</h2><table class="byunit"><thead><tr><th>단원</th><th>정답</th><th>정답률</th><th>오답 번호 · 먼저 복습할 유형</th></tr></thead><tbody>' +
+        items +
+        '</tbody></table><p class="caution">이번 시험에 나온 문제만 집계했습니다. 적은 문항으로 평가한 단원은 단원 연습에서 한 번 더 확인하세요.</p>',
+      no++,
+      'diagnostic'
+    );
+  }
+  for (let start = 0; start < rows.length; start += 15) {
+    const chunk = rows.slice(start, start + 15);
     const body =
-      '<h2>번호별 진단 <small>번호를 누르면 풀이가 열립니다.</small></h2><table><thead><tr><th>번호</th><th>영역</th><th>단원</th><th>유형</th><th>정오답</th></tr></thead><tbody>' +
-      rows
-        .map(({ row }, j) => {
-          const ok = marks.has(row.id);
+      '<h2>' +
+      esc(title()) +
+      '<small>번호를 누르면 정답과 풀이가 열립니다.</small></h2><table><thead><tr><th>번호</th><th>영역</th><th>단원</th><th>세부유형</th><th>난이도</th><th>정오답</th></tr></thead><tbody>' +
+      chunk
+        .map((r, j) => {
+          const ok = marks.has(r.id),
+            i = start + j;
           return (
             '<tr class="' +
             (ok ? 'right' : 'wrong') +
-            '"><td><a target="_blank" rel="noopener" href="../#q/' +
-            row.id +
-            '/solve">' +
-            pad(start + j + 1) +
-            '</a></td><td>' +
-            area(row) +
+            '"><td><button class="inspect" data-detail="' +
+            i +
+            '">' +
+            pad(i + 1) +
+            '</button></td><td>' +
+            area(r) +
             '</td><td>' +
-            esc(unitName(row)) +
+            esc(unitName(r)) +
             '</td><td>' +
-            esc(row.types[0]) +
+            esc(r.types[0]) +
+            '</td><td>' +
+            band(r) +
             '</td><td>' +
             (ok ? '정답' : '오답') +
             '</td></tr>'
@@ -295,14 +415,89 @@ function report() {
         .join('') +
       '</tbody></table>';
     html += page(
-      title() + ' 진단지',
-      pad(start + 1) + ' – ' + pad(start + rows.length) + '번',
+      '세부유형 분석',
+      pad(start + 1) + ' – ' + pad(start + chunk.length) + '번',
       body,
-      2 + start / 15,
+      no++,
       'diagnostic details'
     );
   }
   out.innerHTML = html;
+  if (missed) appendPractice(no);
+}
+function appendPractice(no) {
+  const drills = reviewSet(docs, marks, copies);
+  let html = '',
+    offset = 0;
+  docs.forEach(({ row, modes }, i) => {
+    if (marks.has(row.id)) return;
+    const list = [modes.main, ...drills.slice(offset, offset + copies)];
+    offset += copies;
+    for (let j = 0; j < list.length; j += 2) {
+      const body = list
+        .slice(j, j + 2)
+        .map(({ item }, k) => {
+          const round = j + k;
+          return (
+            '<article class="task"><b>' +
+            (round ? '유사<br>' + round : '오답<br>' + pad(i + 1)) +
+            '</b><div class="body"><h3><small class="ref">' +
+            esc(unitName(row)) +
+            ' · ' +
+            band(row) +
+            '</small>' +
+            esc(item.prompt) +
+            '</h3>' +
+            (item.visual
+              ? '<div class="art" data-practice="' +
+                (round ? 'v' + (offset - copies + round - 1) : 'm' + i) +
+                '"></div>'
+              : '') +
+            '<div class="lines"></div></div></article>'
+          );
+        })
+        .join('');
+      html += page(
+        '오답 ' + (i + 1) + '번 · ' + esc(row.types[0]),
+        j ? '유사문제 계속' : '다시 풀기',
+        body,
+        no++,
+        'practice'
+      );
+    }
+  });
+  out.insertAdjacentHTML('beforeend', html);
+  for (const el of out.querySelectorAll('[data-practice]')) {
+    const code = el.dataset.practice,
+      n = +code.slice(1);
+    el.append(sanitizeVisualMarkup((code[0] === 'v' ? drills[n] : docs[n].modes.main).item.visual));
+  }
+}
+function detail(i) {
+  const dialog = byId('detail'),
+    {
+      row,
+      modes: {
+        main: { item, key },
+      },
+    } = docs[i];
+  const target = dialog.querySelector('section');
+  target.innerHTML =
+    '<h2>' +
+    (i + 1) +
+    '번 · ' +
+    esc(unitName(row)) +
+    '</h2><h3>' +
+    esc(item.prompt) +
+    '</h3><div class="art"></div><div class="answer">' +
+    esc(key.answer) +
+    '</div><p>' +
+    esc(key.solution) +
+    '</p>';
+  if (item.visual) target.querySelector('.art').append(sanitizeVisualMarkup(item.visual));
+  if (key.visual) target.append(sanitizeVisualMarkup(key.visual));
+  dialog.showModal();
+  dialog.scrollTop = 0;
 }
 function show(next, returning = false) {
   if (!docs) return;
@@ -317,6 +512,7 @@ function show(next, returning = false) {
   for (const b of document.querySelectorAll('[data-mode]'))
     b.setAttribute('aria-pressed', b.dataset.mode === mode);
   byId('print').disabled = mode === 'mark';
+  byId('print').textContent = mode === 'report' && marks.size < docs.length ? '진단지 + 오답·유사 인쇄' : '인쇄';
   cover.disabled = ['mark', 'report'].includes(mode);
   if (mode === 'mark') grade();
   else if (mode === 'report') report();
@@ -332,7 +528,8 @@ document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => show(
 out.onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || !docs) return;
-  if (b.dataset.index) {
+  if (b.dataset.detail !== undefined) detail(+b.dataset.detail);
+  else if (b.dataset.index) {
     const id = docs[b.dataset.index].row.id;
     if (marks.has(id)) marks.delete(id);
     else marks.add(id);
@@ -340,7 +537,8 @@ out.onclick = (e) => {
     tally();
   } else if (b.dataset.copies) {
     copies = Number(b.dataset.copies);
-    out.querySelector('.tools').outerHTML = tools();
+    report();
+    names();
     out.querySelector('[data-copies="' + copies + '"]').focus();
   } else if (b.id === 'result') show('report');
   else if (b.id === 'return-report') show('report', true);
@@ -352,9 +550,33 @@ cover.onchange = () => show(mode);
 async function init() {
   try {
     ({ units } = await load('home'));
-    for (const u of units) book.add(new Option(unitName(u) + ' · ' + u.play + '문항', u.chapter));
+    for (const kind of ['영역별', '단원별']) {
+      const opt = document.createElement('optgroup');
+      opt.label = kind + ' 성취도 · 30문항';
+      for (const [id, set] of Object.entries(sets))
+        if (set.kind === kind) opt.append(new Option(kind + ' · ' + set.name, id));
+      book.append(opt);
+    }
+    const opt = document.createElement('optgroup');
+    opt.label = '한 단원 전체 연습';
+    for (const u of units) opt.append(new Option(unitName(u) + ' · ' + u.play + '문항', u.chapter));
+    book.append(opt);
     const id = new URLSearchParams(location.search).get('unit');
     if ([...book.options].some((o) => o.value === id)) book.value = id;
+    for (const b of document.querySelectorAll('[data-group]'))
+      b.onclick = () => {
+        const target = b.dataset.group;
+        if (b.getAttribute('aria-pressed') === 'true') return;
+        book.value = { 영역별: 'a1', 단원별: 'u1', single: '1' }[target] || target;
+        book.onchange();
+      };
+    byId('forms').onclick = (e) => {
+      const k = e.target.closest('[data-form]')?.dataset.form;
+      if (k && k !== book.value) {
+        book.value = k;
+        book.onchange();
+      }
+    };
     book.onchange = () => {
       history.replaceState(null, '', '?unit=' + book.value);
       select();
