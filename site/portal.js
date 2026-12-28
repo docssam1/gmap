@@ -1,5 +1,5 @@
-import {lessonData} from './private-data.js?v=units1';
-import {startMembership,mayVisit,promoCourse,needsSignup,welcome,ended} from './member-entry.js?v=pw1';
+import {lessonData} from './private-data.js?v=guest1';
+import {startMembership,mayVisit,promoCourse,needsSignup,welcome,ended} from './member-entry.js?v=guest1';
 import {isClosedRoute,unavailable} from './products.js?v=stage1';
 import {consultation} from './consultation.js?v=chat2';
 import {addIntro} from './map-intro.js?v=books1';
@@ -76,8 +76,11 @@ async function navigate(){
     advisor?.leave();
     document.body.classList.remove('portal','studying','library-route','home','batch-active');
     for(const dock of document.querySelectorAll('.selection-dock'))dock.hidden=true;
-    const {coursePreview}=await import('./course-preview.js');
-    if(current===revision)disposeHome=coursePreview(document.querySelector('#app'),course,()=>welcome('join'),ended());
+    const [{coursePreview},{courseGuide}]=await Promise.all([import('./course-preview.js'),import('./course-guide.js')]);
+    if(current!==revision)return;
+    const host=document.querySelector('#app'),join=()=>welcome('join');
+    disposeHome=coursePreview(host,course,join,ended());
+    courseGuide(host,course,{guest:true,join:ended()?null:join});
     return;
   }
   const basicRoute=hash.match(/^#(bank|variants)\/fields(?:\/|$)/);
@@ -99,8 +102,8 @@ async function navigate(){
     host.innerHTML='<p class="notice" role="status">필즈 베이직 문제은행을 열고 있어요.</p>';
     try{
       const [{openBank},index]=await Promise.all([
-        import('./basic-bank-route.js?v=pair1'),
-        basicRoute[1]==='bank'?import('./basic-packs.js').then(({pack})=>{
+        import('./basic-bank-route.js?v=guest1'),
+        basicRoute[1]==='bank'?import('./basic-packs.js?v=guest1').then(({pack})=>{
           const explicit=hash.match(/^#bank\/fields\/(upper|middle|lower)\/([1-8])$/);
           if(explicit)pack(explicit[1]+'-'+explicit[2]).catch(()=>{});
           return pack('index');
@@ -121,9 +124,9 @@ async function navigate(){
     const host=document.querySelector('#app');
     host.innerHTML='<div class="route-progress" role="status" aria-label="1과정 불러오는 중"></div>';
     try{
-      const [{landing},{shelf,units}]=await Promise.all([
+      const [{landing},{shelf,units},{courseGuide}]=await Promise.all([
         import('./olympiad-home.js?v=chat2'),
-        lessonData('home')
+        lessonData('home'),import('./course-guide.js')
       ]);
       if(current!==revision||hash!==location.hash)return;
       const course=shelf.books.find(b=>b.name==='3% 올림피아드 1과정');
@@ -138,6 +141,7 @@ async function navigate(){
       let last;
       try{last=JSON.parse(sessionStorage.getItem('reasoning-map.last.'+(shelf.review?'review':'release')+'.'+shelf.version))}catch{}
       landing(host,course,units,last);
+      courseGuide(host,'olympiad');
       const film=host.querySelector('video');
       disposeHome=()=>film?.pause();
       window.scrollTo(0,0);
@@ -151,7 +155,7 @@ async function navigate(){
     const host=document.querySelector('#app');
     host.innerHTML='<div class="route-progress" role="status" aria-label="교재 선택 불러오는 중"></div>';
     try{
-      const {fieldsHome,deskNav,leaveDesk}=await import('./basic-landing.js?v=chat2');
+      const [{fieldsHome,deskNav,leaveDesk},{courseGuide}]=await Promise.all([import('./basic-landing.js?v=chat2'),import('./course-guide.js')]);
       if(current!==revision||hash!==location.hash)return;
       document.body.classList.remove('portal','studying','library-route','home');
       document.title='GMAP · 필즈 베이직 어드바이저';
@@ -162,6 +166,7 @@ async function navigate(){
       document.querySelector('#fields-link').href='#fields';
       deskNav('fields');
       const stop=fieldsHome(host);
+      courseGuide(host,'fields');
       disposeHome=()=>{stop();leaveDesk()};
       window.scrollTo(0,0);
     }catch{
@@ -202,7 +207,7 @@ async function navigate(){
   styles('study');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=pair1')}
+    try{advisor=await import('./app.js?v=guest1')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;

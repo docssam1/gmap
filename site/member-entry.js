@@ -1,3 +1,4 @@
+import {openCourses} from './access-mode.js?v=guest1';
 import {stamp} from './stamp.js';
 import {products,stages} from './products.js?v=stage1';
 import {send,verify,call,signedIn,forget} from './member-api.js?v=pw1';
@@ -15,7 +16,7 @@ const ended=()=>Date.now()>=Date.parse('2027-03-01T00:00:00+09:00');
 const adminRoute=()=>location.hash==='#admin';
 const testPage=()=>!!document.getElementById('out');
 export const promoCourse=()=>testPage()?null:/^#fields\/?$/.test(location.hash)?'fields':/^#olympiad\/1\/?$/.test(location.hash)?'olympiad':null;
-export const needsSignup=()=>!me?.admin&&(ended()||!me?.profile);
+export const needsSignup=()=>!me?.admin&&(ended()||(!openCourses&&!me?.profile));
 export {welcome,ended};
 const isLanding=()=>!testPage()&&(promoCourse()||!location.hash||/^#(home|series\/(1031|fields|olympiad)|admin)$/.test(location.hash));
 const landing=course=>course==='fields'?'#fields':'#olympiad/1';
@@ -233,10 +234,10 @@ dialog.onclose=()=>{
  // A queued close from the previous route must not dismiss a new gate.
  if(dialog.open)return;
  dialog.replaceChildren();
- if(adminRoute()||(!isLanding()&&(!me?.profile||ended())&&!me?.admin))location.replace(home.href+'#home');
+ if(adminRoute()||(!openCourses&&!isLanding()&&(!me?.profile||ended())&&!me?.admin))location.replace(home.href+'#home');
 };
 export function mayVisit(){
- if(isLanding()&&!adminRoute())return true;
+ if(!adminRoute()&&(isLanding()||(openCourses&&!ended())))return true;
  if(!me?.admin&&ended()&&!adminRoute()){endNotice();return false}
  if(me?.profile||me?.admin){
   if(adminRoute()){me.admin?roster():operator();return false}
@@ -247,7 +248,7 @@ export function mayVisit(){
 export async function startMembership(){
  setMember(null);
  if(signedIn()){
-  try{setMember(await call('me'))}catch(e){if(signedIn()){screen('연결 확인', '<p>회원 정보를 불러오지 못했어요.</p><button class="gm-next">다시 시도</button>',()=>location.reload());if(testPage())await new Promise(()=>{})}}
+  try{setMember(await call('me'))}catch(e){if(signedIn()&&(!openCourses||adminRoute()||ended())){screen('연결 확인', '<p>회원 정보를 불러오지 못했어요.</p><button class="gm-next">다시 시도</button>',()=>location.reload());if(testPage())await new Promise(()=>{})}}
  }
  if(testPage()){
   if(!mayVisit())await new Promise(()=>{});

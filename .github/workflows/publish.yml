@@ -43,7 +43,7 @@ jobs:
           test "$(find site/data/variants -name '*.json' | wc -l)" -eq 579
           test "$(find site/data/q -name '*.json' | wc -l)" -eq 1238
           test -z "$(find site/data -type f ! -name '*.json' -print -quit)"
-      - name: Protect member learning data
+      - name: Prepare learning data for the configured access mode
         env:
           GMAP_LESSON_KEY: ${{ secrets.GMAP_LESSON_KEY }}
         run: |
@@ -52,7 +52,13 @@ jobs:
           touch "$RUNNER_TEMP/member-site/.disposable-build"
           node scripts/guard-pages.mjs "$RUNNER_TEMP/member-site"
           mv "$RUNNER_TEMP/member-site" site
-          test -s site/data/home.json.bin
+          if node --input-type=module -e "import {openCourses} from './site/access-mode.js';process.exit(openCourses?0:1)"; then
+            test -s site/data/home.json.public.bin
+            test ! -e site/data/home.json.bin
+          else
+            test -s site/data/home.json.bin
+            test ! -e site/data/home.json.public.bin
+          fi
           test ! -e site/data/home.json
           test ! -e site/fields_intro_lessons.js
       - uses: actions/upload-pages-artifact@v3

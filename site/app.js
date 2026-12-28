@@ -42,7 +42,7 @@ function api(path,body){
   return navigation.get(path);
 }
 async function request(path,body){
-  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=member1')).request(path,body);
+  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=guest1')).request(path,body);
   const headers={'X-Study':'1'};
   const args={headers};
   if(body!==undefined){
@@ -394,7 +394,7 @@ export async function render(){
   window.scrollTo(0,0);
   try{
     if(fields&&!fieldsUI){
-      const [ui]=await Promise.all([import('./basic-ui.js?v=pair1'),loadBasic()]);
+      const [ui]=await Promise.all([import('./basic-ui.js?v=guest1'),loadBasic()]);
       if(rev!==epoch)return;
       fieldsUI=ui;
     }

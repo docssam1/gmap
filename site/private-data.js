@@ -1,3 +1,4 @@
+import {openCourses} from './access-mode.js?v=guest1';
 import {call} from './member-api.js?v=pw1';
 const sealed=false;
 let access;
@@ -12,6 +13,11 @@ async function requestKey(){
 const getKey=()=>access??=requestKey().catch(e=>{access=null;throw e});
 export async function openText(path){
  if(!sealed)return fetch(new URL(path,import.meta.url)).then(r=>{if(!r.ok)throw Error(path);return r.text()});
+ if(openCourses){
+  const r=await fetch(new URL(path+'.public.bin',import.meta.url));
+  if(!r.ok)throw Error(path);
+  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
+ }
  const parts=path==='fields_redraw_data.js'?Array.from({length:10},(_,i)=>'.part'+i):[''];
  const [buffers,key]=await Promise.all([Promise.all(parts.map(async part=>{
   const r=await fetch(new URL(path+part+'.bin',import.meta.url));

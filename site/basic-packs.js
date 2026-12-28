@@ -1,4 +1,4 @@
-import {lessonData,protectedSite} from './private-data.js?v=units1';
+import {lessonData,protectedSite} from './private-data.js?v=guest1';
 
 // The local authoring tree has the source modules instead of generated assets.
 async function authorPack(name){

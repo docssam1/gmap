@@ -1,4 +1,4 @@
-import {startMembership} from '../member-entry.js?v=pw1';
+import {startMembership} from '../member-entry.js?v=guest1';
 await startMembership();
 import {reportContact,addTestContact} from '../report-contact.js';
 addTestContact();
@@ -38,7 +38,7 @@ const subtitle = () =>
         ? '영역별 대표 유제'
         : docs[0].row.unit;
 const names = () => out.querySelectorAll('.person').forEach((el) => (el.textContent = student.value.trim()));
-import {lessonData as load} from '../private-data.js?v=stage1';
+import {lessonData as load} from '../private-data.js?v=guest1';
 async function select() {
   const rev = ++revision,
     id = book.value;

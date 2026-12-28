@@ -2,7 +2,7 @@ import {needsAnswerFigure} from './answer-figure.js';
 import {examViewer,sizeExamFigure} from './basic-exam.js?v=pair1';
 import {drawVisual} from './visual.js?v=fb463';
 import {arrange,makeSheet,candidates,issued,record,archive,snapshot,restore,typeOf} from './basic-sheet-core.js';
-import {sheetData,savedRows} from './basic-packs.js';
+import {sheetData,savedRows} from './basic-packs.js?v=guest1';
 
 function el(tag,cls='',text=''){
   const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;

@@ -1,4 +1,4 @@
-import {startMembership} from '../member-entry.js?v=pw1';
+import {startMembership} from '../member-entry.js?v=guest1';
 await startMembership();
 import {reportContact,addTestContact} from '../report-contact.js';
 addTestContact();
