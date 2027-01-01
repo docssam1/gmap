@@ -2,7 +2,7 @@
 const range=n=>Array.from({length:n},(_,i)=>i)
 const total=a=>a.reduce((x,y)=>x+y,0)
 const label=(x,y,s,size=15)=>`<text x="${x}" y="${y}" font-size="${size}">${s}</text>`
-function model(rows,paint=false,walls=false){
+export function model(rows,paint=false,walls=false){
  const width=rows[0].length,depth=rows.length,h=Math.max(...rows.flat())
  const unit=Math.min(350/(width+.55*depth),147/(h+.42*depth))
  const point=(x,y,z)=>[210+(x-width/2+.55*(depth/2-y))*unit,82+(.42*(y-depth/2)-z+h/2)*unit]

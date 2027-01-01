@@ -360,9 +360,13 @@ def other(c,j,l,p,a,steps,f,ink):
 errors={};miss=set()
 count=0;bad=0
 import sys
+from next_verify import verify
+new_count=0
 for line in sys.stdin:
  row=json.loads(line)
  try:
+  if row.pop():
+   verify(*row);new_count+=1;continue
   got=check(*row)
   if got==None:got=other(*row)
   if got==None:miss.add(tuple(row[:2]))
@@ -372,6 +376,6 @@ for line in sys.stdin:
  except Exception as e:
   if tuple(row[:2]) not in errors:print(row[:2],N(row[3]),row[4],repr(e));errors[tuple(row[:2])]=1
   bad+=1
-print(count,bad,miss)
+print(count,new_count,bad,miss)
 
-assert count==15060 and not bad and not miss
+assert count==15060 and new_count==4920 and not bad and not miss
