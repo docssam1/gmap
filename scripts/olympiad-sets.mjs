@@ -53,6 +53,24 @@ const edits = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 // accidentally reappear among a student's three follow-up exercises.
 const review = JSON.parse(readFileSync(join(dirname(process.argv[2]), 'olympiad-unit-review.json'), 'utf8'));
 const pending = new Set(Object.keys(review));
+// Apply the independent review after selecting the original pool. A change to
+// either the drawing or its explanation needs a fresh review, even for a
+// question whose wording hasn't changed.
+const retries = JSON.parse(readFileSync(join(dirname(process.argv[2]), 'olympiad-retry-review.json'), 'utf8'));
+const retryIds = new Set(Object.keys(retries));
+assert.equal(retryIds.size, 180);
+function applyRetryReview({ row, modes }) {
+  assert(retryIds.delete(row.id), row.id);
+  const edits = retries[row.id];
+  assert.equal(edits.length, 3);
+  edits.forEach((edit, i) => {
+    const mode = modes['same-' + i];
+    assert.equal(createHash('sha256').update(JSON.stringify(mode)).digest('hex'), edit.original, row.id + '/' + i);
+    for (const field of ['prompt', 'visual']) if (field in edit) mode.item[field] = edit[field];
+    for (const field of ['answer', 'solution']) if (field in edit) mode.key[field] = edit[field];
+    if ('solpic' in edit) mode.key.visual = edit.solpic;
+  });
+}
 const output = new Map();
 function applyReview({ row, modes }) {
   const edit = review[row.id];
@@ -194,10 +212,15 @@ for (const [id, { chapters }] of Object.entries(sets)) {
     thematic ? a.pos + 0.12 * a.level - (b.pos + 0.12 * b.level) || a.ch - b.ch : a.i - b.i || a.ch - b.ch
   );
   const docs = slots.map(({ ch, n }, i) => item(ch, n, bands[i < 12 ? 0 : i < 24 ? 1 : 2]));
-  if (!thematic) docs.forEach(applyReview);
+  if (!thematic) {
+    docs.forEach(applyReview);
+    docs.forEach(applyRetryReview);
+  }
+  if (thematic && process.argv.includes('--units-only')) continue;
   output.set(new URL(id + '.json', folder), JSON.stringify(docs));
   console.log(id, slots.map(({ ch, n }) => ch + '.' + n).join(' '));
 }
+assert.equal(retryIds.size, 0);
 assert.equal(pending.size, 0, 'Unmatched corrections: ' + [...pending].join(', '));
 for (const [url, content] of output) {
   if (process.argv.includes('--check')) {
