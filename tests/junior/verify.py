@@ -361,11 +361,16 @@ errors={};miss=set()
 count=0;bad=0
 import sys
 from next_verify import verify
+from round3 import verify_third
+third_count=0
 new_count=0
 for line in sys.stdin:
  row=json.loads(line)
  try:
-  if row.pop():
+  group=row.pop()
+  if group==3:
+   verify_third(*row);third_count+=1;continue
+  if group:
    verify(*row);new_count+=1;continue
   got=check(*row)
   if got==None:got=other(*row)
@@ -376,6 +381,6 @@ for line in sys.stdin:
  except Exception as e:
   if tuple(row[:2]) not in errors:print(row[:2],N(row[3]),row[4],repr(e));errors[tuple(row[:2])]=1
   bad+=1
-print(count,new_count,bad,miss)
+print(count,new_count,third_count,bad,miss)
 
-assert count==15060 and new_count==4920 and not bad and not miss
+assert count==15060 and new_count==4920 and third_count==3120 and not bad and not miss
