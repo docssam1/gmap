@@ -2,7 +2,7 @@ import {isBasic,loadBasic} from './basic-loader.js';
 let fieldsUI;
 import {deskNav,leaveDesk,fieldsHome} from './basic-landing.js?v=chat2';
 import {introIds,introRows,introById,introVolumes,loadIntro,connectOnDemand} from './intro-loader.js';
-import {bookBank} from './book-bank.js?v=fi2';
+import {bookBank} from './book-bank.js?v=unit1';
 import {mountConceptMap} from './learning-map.js?v=steps1';
 import {conceptFor,hintSteps} from './learning-map-data.js?v=1';
 import { linkedBookLabel } from './worksheet.js';
@@ -14,7 +14,7 @@ import {advisor} from './advisor.js';
 import {mountPlayer} from './player.js';
 import {mountLesson} from './lesson.js?v=steps1';
 import {mountConnections} from './connections.js?v=docssam3';
-import {mountSelection} from './selection.js?v=fi2';
+import {mountSelection} from './selection.js?v=unit1';
 import {mountMap} from './map.js?v=docssam3';
 import {batchPicker} from './batch.js?v=pair1';
 let batch;
@@ -42,7 +42,7 @@ function api(path,body){
   return navigation.get(path);
 }
 async function request(path,body){
-  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=guest1')).request(path,body);
+  if(document.documentElement.dataset.public)return (await import('./public_api.js?v=intro1')).request(path,body);
   const headers={'X-Study':'1'};
   const args={headers};
   if(body!==undefined){
@@ -364,7 +364,6 @@ export async function render(){
   if(path==='bank'&&!['fields','fields-intro','olympiad'].includes(a)){location.replace('#search');return}
   const grouped=['bank','variants','paper'].includes(path);
   const intro=path==='fields-intro'||(path==='q'&&introIds.has(a))||(grouped&&a==='fields-intro');
-  if(intro){location.replace('#fields-intro');return}
   const fields=intro||path==='fields'||(path==='q'&&isBasic(a))||(grouped&&a==='fields');
   const olympiad=!fields&&(grouped?a==='olympiad':['olympiad','chapters','solutions','unit','advisor','q','lab'].includes(path));
   const scope=intro?'fields-intro':fields?'fields':olympiad?'olympiad':'search';
@@ -477,7 +476,7 @@ export async function render(){
     else if(path==='search')search(app._search||'');
     else if(path==='q'){
       await question(a,b,rev);
-      if(rev===epoch && ['','solve','play','lesson'].includes(b||''))introMap?.connectIntro(app,a,api);
+      if(rev===epoch && ['','solve','play','lesson'].includes(b||''))(introMap?.connectIntro||connectOnDemand)(app,a,api);
     }
     else location.replace('#home');
   }catch(e){if(rev!==epoch)return;app.innerHTML='<div class="page">'+wrap(e.message)+tag('첫 화면으로','home')+'</div>'}

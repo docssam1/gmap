@@ -79,6 +79,29 @@ export function mountSelection({ api, review = false } = {}) {
     if (button.isConnected) refresh();
   }
 
+  /* 단원째 담기: 한꺼번에 불러오되 교재 순서대로 넣고, 20문항에서 멈춘다. */
+  async function addMany(rows, mode = 'main') {
+    const list = lists.get(scope);
+    const todo = rows.map(row => ({ row, key: itemKey(row.id, mode) }))
+      .filter(({ key }) => !pending.has(key) && !list.some(item => item.key === key));
+    const batch = todo.slice(0, Math.max(0, 20 - list.length));
+    const result = { added: 0, full: todo.length - batch.length, failed: 0, same: 0 };
+    batch.forEach(({ key }) => pending.add(key)); refresh();
+    const loaded = await Promise.all(batch.map(({ row }) => api(queryFor(row.id, mode)).catch(() => null)));
+    loaded.forEach((data, index) => {
+      const { key } = batch[index];
+      pending.delete(key);
+      if (!data?.prompt || !data.row) { result.failed++; return; }
+      const fingerprint = data.fingerprint || `${data.prompt}\u0000${data.visual || ''}`;
+      if (list.some(item => item.key === key || item.fingerprint === fingerprint)) { result.same++; return; }
+      if (list.length >= 20) { result.full++; return; }
+      list.push({ key, row: data.row, mode, fingerprint, prompt: data.prompt, visual: data.visual || '' });
+      result.added++;
+    });
+    refresh();
+    return result;
+  }
+
   function show(host) {
     dock.hidden = true;
     const page = el('section', 'page selection-page');
@@ -124,5 +147,5 @@ export function mountSelection({ api, review = false } = {}) {
   }
 
   refresh();
-  return { add, show, refresh, useBook };
+  return { add, addMany, show, refresh, useBook };
 }

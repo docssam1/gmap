@@ -38,8 +38,7 @@ for(const file of readdirSync(root+'/data',{recursive:true})){
  const path='data/'+file;
  protect(path,get(path));del(path);
 }
-del('fields_intro_lessons.js');
-for(const path of readFileSync('.gitignore','utf8').split('\n').filter(s=>s.startsWith('site/fields_')&&s.endsWith('.js')&&!s.includes('_intro_')).map(s=>s.slice(5))){
+for(const path of readFileSync('.gitignore','utf8').split('\n').filter(s=>s.startsWith('site/fields_')&&s.endsWith('.js')).map(s=>s.slice(5))){
  const src=get(path);
  const names=Array.from(src.matchAll(/^export (?:const|function) (\w+)/gm),m=>m[1]);
  if(!names.length||names.length!==(src.match(/^export /gm)||[]).length)throw Error('Check exports in '+path);

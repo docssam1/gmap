@@ -21,6 +21,16 @@
 .bb-summary button{color:#086555}
 .bb-list h2{margin:8px 0 0;padding:14px 16px;font-size:18px;letter-spacing:-.04em;background:var(--accent);border-radius:12px 12px 0 0}
 .bb-list section+section{margin-top:30px}
+.bb-list h2.bb-unit{padding:0}
+.bb-all{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;border:0;border-radius:inherit;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left}
+.bb-all:before{content:'';flex:none;box-sizing:content-box;width:21px;height:21px;line-height:21px;border:2px solid #8b7a3c;background:#fff;border-radius:6px;text-align:center;font-size:15px}
+.bb-fields .bb-all:before{border-color:#3f7f6e}
+.bb-all[aria-pressed=true]:before{content:'✓';background:#006c5b;border-color:#006c5b;color:white}
+.bb-all[aria-pressed=mixed]:before{content:'–';border-color:#006c5b;color:#006c5b}
+.bb-all span{flex:1;min-width:0}
+.bb-all em{flex:none;font-style:normal;font-size:13px;font-weight:750;letter-spacing:-.02em;white-space:nowrap;padding:7px 12px;border-radius:9px;background:#fff;color:#065e53}
+.bb-all:disabled{opacity:.6}
+.bb-note{margin:0;padding:10px 14px;background:#fff4d6;color:#7a4300;font-size:13px;font-weight:700}
 .bb-item{border-bottom:1px solid #d6e3e0;padding-right:14px;gap:6px;background:white}
 .bb-item:has(button[aria-pressed=true]){background:#dbf6ee}
 .bb-item button{text-align:left;flex:1;padding:14px 12px}
