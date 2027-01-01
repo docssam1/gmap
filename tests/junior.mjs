@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {supported,produce} from '../site/junior/generate.js'
+import {supported,produce,hasRound3} from '../site/junior/generate.js'
 import {hasGeometry} from '../site/junior/geometry.js'
 import {hasNext} from '../site/junior/next.js'
 const lengths=[17,17,17,17,16,17,16,12,16,17,16,18,18,16,17,14,14,13,12,14,14,15,15,15,14,15,15,16,15,16]
@@ -30,10 +30,10 @@ for(let c=1;c<=30;c++)for(let j=0;j<lengths[c-1];j++){
         assert.equal(answer,drinks+'병')
       }
       seen.add(prompt+svg)
-      if(process.argv.includes('--samples'))console.log(JSON.stringify([c,j,level,...w,hasGeometry(c,j)||hasNext(c,j)]))
+      if(process.argv.includes('--samples'))console.log(JSON.stringify([c,j,level,...w,hasRound3(c,j)?3:hasGeometry(c,j)||hasNext(c,j)]))
     }
     assert.ok(seen.size>1,[c,j,level])
   }
 }
-assert.equal(count,333)
+assert.equal(count,385)
 console.error(count+' sources × 3 levels × 20 samples passed')

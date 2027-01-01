@@ -74,7 +74,7 @@ function bank(mode=m){
  fill()
 }
 async function boot(){
- const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=next1')])
+ const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=round3')])
  await startMembership()
  ;({produce,supported}=gen)
  ;({units,refs}=await lessonData('junior-v1'))
