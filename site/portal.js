@@ -125,7 +125,7 @@ async function navigate(){
     host.innerHTML='<div class="route-progress" role="status" aria-label="1과정 불러오는 중"></div>';
     try{
       const [{landing},{shelf,units},{courseGuide}]=await Promise.all([
-        import('./olympiad-home.js?v=chat2'),
+        import('./olympiad-home.js?v=advisor1'),
         lessonData('home'),import('./course-guide.js')
       ]);
       if(current!==revision||hash!==location.hash)return;
@@ -207,7 +207,7 @@ async function navigate(){
   styles('study');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=guest1')}
+    try{advisor=await import('./app.js?v=advisor1')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;

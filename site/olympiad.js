@@ -1,4 +1,4 @@
-export {landing} from './olympiad-home.js?v=sets1';
+export {landing} from './olympiad-home.js?v=advisor1';
 import {topics} from './concepts.js';
 import {cover} from './covers.js';
 // The active teaching course is independent of the reference catalog.
@@ -16,7 +16,7 @@ export function familyPage(host,family){
 export function chapters(host,course,units,solve,esc){
   const ordered=units.slice().sort((a,b)=>(+a.chapter||99)-(+b.chapter||99));
   host.innerHTML=`<section class="page o-chapters"><a href="#olympiad/1">← 3% 올림피아드 1과정</a>
-  <h1>${solve?'손글씨 풀이':'단원별 문제'}</h1><input type="search" aria-label="단원 검색" placeholder="단원 번호나 이름을 입력하세요">
+  <h1>${solve?'손글씨 풀이':'어드바이저'}</h1><input type="search" aria-label="단원 검색" placeholder="단원 번호나 이름을 입력하세요">
   <div class="toc">${ordered.map(u=>`<a href="#unit/${course.id}/${u.id}${solve?'/solve':''}"><em>${u.chapter?esc(u.chapter)+'단원':'활동'}</em><strong>${esc(u.unit)}</strong><small>${u.play}문항</small><b>›</b></a>`).join('')}</div>
   <p hidden>일치하는 단원이 없어요.</p></section>`;
   host.querySelector('input').oninput=e=>{
