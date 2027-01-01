@@ -28,7 +28,7 @@ export function basicBank(host,{scope,title,rows,volumes,batch,api,esc,locations
   const state=memo.get(scope)||startState(rows,volumes,locations);
   if(location.hash.split('/').length>2){
     const {volume,chapter}=startState(rows,volumes,locations);
-    if(volume!==state.volume||chapter!==state.chapter)Object.assign(state,{volume,chapter,term:''});
+    if(volume!==state.volume||chapter!==state.chapter)Object.assign(state,{volume,chapter,term:'',picked:false});
   }
   const {level,copies}=batch.maker.options;
   Object.assign(state,{level,copies});

@@ -6,7 +6,7 @@ import {pack,preview} from './basic-packs.js?v=guest1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function lazyMaker(olympiad){
   let instance,pending;
-  const options={mode:'similar',level:'same',copies:1};
+  const options={mode:'similar',level:'same',copies:1,order:'source',exclude:true,include:false};
   function load(){
     return pending??=import('./basic-maker.js?v=units4').then(({basicMaker})=>{
       instance=basicMaker(olympiad);

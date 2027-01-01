@@ -1,0 +1,66 @@
+.paper-fields{display:grid;gap:10px;font:14px/1.35 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#182e26;min-width:0}
+.paper-fields fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0;margin:0;border:0;min-width:0}
+.paper-fields legend{font-weight:700;margin-bottom:5px;padding:0}
+.paper-fields label{cursor:pointer;font:inherit;color:inherit;min-width:0;margin:0}
+.paper-fields input{accent-color:#20593d}
+.paper-fields fieldset label{display:flex;align-items:center;gap:5px;position:relative;border:1px solid #dedfd8;background:white;padding:8px;border-radius:8px}
+.paper-fields .pf-scope label{font-size:13px}
+.paper-fields .pf-scope small{margin-left:auto}
+.paper-fields .pf-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.paper-fields .pf-tiles+.pf-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.paper-fields .pf-tiles label{flex-direction:column;justify-content:center;gap:3px;padding:7px 1px;font-size:13px}
+.paper-fields .pf-tiles input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.paper-fields fieldset label:has(input:checked){border-color:#2f6b4a;background:#eff8f2;box-shadow:inset 0 0 0 .5px #2f6b4a}
+.paper-fields label:has(input:focus-visible){outline:2px solid #b17919}
+.paper-fields small{font-size:11px;color:#57655f}
+.pf-tiles i{display:block;width:32px;height:44px;box-sizing:border-box;border:1px solid #d7dbd6;box-shadow:0 2px 3px #16261a10;background:linear-gradient(#222 0 0) 4px 5px/17px 2px no-repeat,linear-gradient(#222 0 0) 4px 9px/10px 2px no-repeat,white}
+.pf-tiles .pf-shape i{background:radial-gradient(circle at 38% 68%,#29664d 6px,transparent 6.4px),linear-gradient(#d7a132 0 0) 15px 26px/10px 9px no-repeat,linear-gradient(#222 0 0) 4px 6px/20px 3px no-repeat,white}
+.pf-tiles .pf-green i{background:linear-gradient(#c49e50 0 0) 5px 30px/21px 1px no-repeat,linear-gradient(#fff 0 0) 4px 6px/20px 3px no-repeat,#153929}
+.pf-tiles .pf-poster i{background:radial-gradient(circle at 30% 73%,#df734e 5px,transparent 5.3px),conic-gradient(from 45deg at 70% 74%,#d4a438 25%,transparent 0) 0 0/23px 100% no-repeat,linear-gradient(#222 0 0) 4px 6px/20px 3px no-repeat,linear-gradient(#fff 45%,#1a2922 45%)}
+.pf-tiles .pf-none i,.pf-tiles .pf-simple i{background:repeating-linear-gradient(transparent 0 4px,#cad7cd 4px 5px) center/23px 35px no-repeat,white}
+.pf-tiles .pf-simple i{border-top:5px solid #275638}
+.pf-tiles .pf-exam i{background:linear-gradient(#222 0 0) 4px 5px/22px 3px no-repeat,linear-gradient(#ccc 0 0) center 13px/1px 26px no-repeat,white;border-top:2px solid #222}
+.pf-tiles .pf-book i{background:linear-gradient(90deg,#f3e9dc 28%,white 28%);border-top:4px solid #245338}
+.paper-fields .pf-input,.pf-row{display:flex;align-items:center;gap:10px}
+.paper-fields .pf-input input,.paper-fields select{flex:1;min-width:0;border:1px solid #cdd7cf;padding:6px 9px;background:white;border-radius:7px;font:inherit;color:inherit}
+.paper-fields .pf-input{display:grid;grid-template-columns:55px 1fr}
+.paper-fields .pf-row label{display:flex;align-items:center;gap:4px}
+.be-settings .be-dialog,dialog#paper-dialog{width:min(530px,96vw);max-height:94dvh;overflow:auto;border:0;border-radius:15px;color:#1c3328}
+dialog#paper-dialog::backdrop{background:#0d1c1880}
+#paper-dialog form{display:grid;gap:12px}
+#paper-dialog h2{font-size:19px}
+#paper-dialog .pf-actions{display:flex;justify-content:flex-end;gap:8px}
+#paper-dialog input[type=text]{min-width:0;width:100%}
+#paper-dialog .pf-actions,.be-settings .be-actions{position:sticky;bottom:0;background:#fff;padding:8px 0;z-index:1}
+.be-settings .be-actions .be-apply{background:#23573c;border-color:#23573c}
+.page.pf-cover,.be-pages .be-page.pf-cover{background:#fffefa;color:#182c21;padding:13mm;print-color-adjust:exact;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.pf-cover .pf-panel{height:100%;display:flex;flex-direction:column;padding:11mm;border:1px solid #bcc9be;box-sizing:border-box}
+.pf-cover .pf-top{font-size:13pt;letter-spacing:.02em;line-height:1.4;border-top:1.5mm solid;padding-top:5mm;font-weight:700}
+.pf-cover h1{font-size:33pt;letter-spacing:-.03em;margin:19mm 0 4mm;line-height:1.2;color:inherit;overflow-wrap:anywhere;font-weight:700}
+.pf-cover h1.pf-long{font-size:24pt}
+.pf-cover .pf-sub{font-size:15pt;line-height:1.4;overflow-wrap:anywhere}
+.pf-art{display:flex;align-items:flex-end;justify-content:center;position:relative;margin:auto 0;height:65mm;flex:none}
+.pf-art i{display:block;width:45mm;height:45mm;background:#dfa73e}
+.pf-art i:first-child{border-radius:50%;background:#2b674d;width:60mm;height:60mm;margin-right:-13mm}
+.pf-art i:nth-child(2){background:#d86f48;clip-path:polygon(50% 0,100% 100%,0 100%);position:relative;margin-right:-8mm;height:54mm;width:55mm}
+.pf-art i:last-child{border-radius:0 100% 0 0;width:35mm;height:35mm}
+.pf-cover .pf-meta{display:grid;grid-template-columns:auto 1.6fr auto 1fr;align-items:center;border-block:1px solid;padding:4mm 0;gap:5mm;font-size:12pt}
+.pf-cover .pf-foot{font-size:11pt;margin-top:6mm}
+.page.pf-cover.pf-green,.be-pages .be-page.pf-cover.pf-green{background:#15392b;color:#fffdf5}
+.pf-green .pf-panel{border-color:#d6ad61}
+.pf-green .pf-top{border-color:#dfbc76;color:#ffdc95}
+.pf-green .pf-art{background:repeating-linear-gradient(0deg,#dbb76865 0 .25mm,transparent .25mm 9mm),repeating-linear-gradient(90deg,#dbb76865 0 .25mm,transparent .25mm 9mm);align-items:center}
+.pf-green .pf-art i{border:1px solid #ffdc95;background:transparent;border-radius:50%;clip-path:none;width:58mm;height:58mm;margin:0 -10mm}
+.pf-poster .pf-art{background:#172d24;align-items:center;height:81mm}
+.pf-poster .pf-art i{margin:0;width:42mm;height:42mm;background:#df7148}
+.pf-poster .pf-art i:nth-child(2){background:#6cbb92}
+.pf-poster .pf-art i:last-child{background:#ffc458;border-radius:0}
+@media print{dialog#paper-dialog{display:none}}
+.paper-fields .pf-row:has(.pf-density){display:grid;grid-template-columns:1fr auto;gap:6px}
+.pf-density{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.paper-fields .pf-density label{flex-direction:column;align-items:stretch;min-width:0}
+.paper-fields .pf-density select{width:100%}
+#paper-dialog[open]{padding:0}
+#paper-dialog form{max-height:94dvh;grid-template-rows:auto auto minmax(0,1fr) auto;padding:16px 16px 0;box-sizing:border-box}
+#paper-fields{overflow:auto;padding:2px}
+#paper-dialog form h2{margin:0}

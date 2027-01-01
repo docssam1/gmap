@@ -1,3 +1,4 @@
+import {paperFields} from './paper-style.js?v=7';
 import {needsAnswerFigure} from './answer-figure.js';
 import {examViewer,sizeExamFigure} from './basic-exam.js?v=bank4';
 import {drawVisual} from './visual.js?v=fb463';
@@ -17,7 +18,7 @@ function select(label,items,value){
   const node=el('select','bm-select');
   node.setAttribute('aria-label',label);
   for(const [key,name] of Object.entries(items))node.add(new Option(name,key));
-  node.value=value;return node;
+  node.value=Object.hasOwn(items,value)?value:Object.keys(items)[0];return node;
 }
 function download(file){
   const url=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}));
@@ -71,14 +72,22 @@ export function basicMaker(olympiad){
     const summary=el('p','bm-summary'),error=el('p','bm-error');
     error.setAttribute('role','alert');
     const submit=el('button','bm-primary');submit.type='submit';
+    const section=r=>r.section||r.number?.replace(/\s*\d+.*$/,'').trim()||'기타';
+    const kinds=[...new Set(rows.map(section))];
+    const groups=kinds.map(k=>[k,k,rows.filter(r=>section(r)===k).length]);
+    const fields=paperFields(previous,groups,olympiad?'olympiad':'fields');
+    const selectedRows=()=>{
+      const range=fields.read().range;
+      return rows.filter(row=>range.includes(section(row)));
+    };
     form.append(field('시험지 이름',input));
     const group=el('div','bm-group');
     if(!original)group.append(field('난이도',level),field('문제당 개수',copies));
     group.append(field('문제 순서',order));form.append(group);
     if(!original)form.append(include.wrap,exclude.wrap,el('small','','이 브라우저에서 만든 유사문제를 기준으로 합니다.'));
-    form.append(summary,error,submit);
+    form.append(fields.root,summary,error,submit);
     function update(){
-      const count=rows.length;
+      const count=selectedRows().length;submit.disabled=!count;
       summary.textContent=original?'교재 문제 '+count+'개':'선택 '+count+'문항 × '+copies.value+'개씩'+(include.n.checked?' + 원본 '+count+'개':'');
       submit.textContent='총 '+count*(original?1:+copies.value+Number(include.n.checked))+'문제 만들기';
       error.textContent='';
@@ -86,6 +95,8 @@ export function basicMaker(olympiad){
     form.onchange=update;update();
     form.onsubmit=async e=>{
       e.preventDefault();
+      const rows=selectedRows();
+      if(!rows.length)return;
       const config={mode:initial.mode,level:level.value,copies:+copies.value,order:order.value,
         include:include.n.checked,exclude:exclude.n.checked};
       try{
@@ -106,7 +117,7 @@ export function basicMaker(olympiad){
           }):
           makeSheet(rows,config,history,await sheetData(rows,config));
         if(!d.open)return;
-        const options={...previous,title:input.value.trim()||input.placeholder};
+        const options={...previous,...fields.read(),title:input.value.trim()||input.placeholder};
         draft={...config};
         d.close();open({entries,options,config,fresh:true});
       }catch(err){update();error.textContent=err.message}
@@ -176,7 +187,7 @@ export function basicMaker(olympiad){
       d.showModal();
     });
     bar.append(button('다시 만들기',()=>setup(sources,config,viewer.options)),order,again,save,view,print);
-    viewer=examViewer(out,bar,sheet.options,course+' 유사문제');
+    viewer=examViewer(out,bar,sheet.options,course+' 유사문제',olympiad?'olympiad':'fields');
     sheet.options=viewer.options;
     function mark(items){
       try{record(items)}catch{note.textContent='출제 이력을 남기지 못했습니다. 브라우저 저장 권한을 확인하세요.'}
@@ -212,6 +223,7 @@ export function basicMaker(olympiad){
       const {row,data}=entry;
       const box=el('section');
       box.dataset.ref=data.ref;
+      box.dataset.practice=/확인|심화|경시|특강|미션|리뷰|연습|탐구/.test(row.section||row.number||'')?'1':'0';
       const content=el('div','be-content');
       const picture=s=>{
         if(!s)return;

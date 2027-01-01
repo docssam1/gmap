@@ -1,3 +1,4 @@
+import {paperStyle} from './paper-style.js?v=7';
 import {conceptFor} from './learning-map-data.js?v=1';
 
 export function typeOf(row){
@@ -98,7 +99,7 @@ export function restore(file,fieldsById,format='gmap-fields-basic-1'){
     return {position,data,row};
   });
   const {title,name,minutes,round,cover}=file.options;
-  return {entries,config:file.config,options:{title:title.slice(0,40),name:String(name||'').slice(0,20),
+  return {entries,config:file.config,options:{...paperStyle(file.options),title:title.slice(0,40),name:String(name||'').slice(0,20),
     minutes:Number(minutes)||'',round:Number(round)||1,cover:!!cover}};
 }
 

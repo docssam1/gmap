@@ -1,3 +1,4 @@
+@import url("./paper-style.css?v=7");
 /* Fields Basic 시험지 — 모든 규칙은 .be- 범위 안에서만 적용 */
 @page basicSheet{size:210mm 297mm;margin:0}
 
@@ -177,3 +178,24 @@
   .bm-dialog .bm-group{gap:5px}
 }
 @media print{.bm-dialog{display:none!important}}
+.be-settings .be-dialog{width:min(510px,94vw)}
+.be-settings .be-actions .be-apply{background:#23573c;border-color:#23573c}
+.bm-dialog .paper-fields{margin:14px 0 8px}
+.bm-dialog .paper-fields small{margin:0;font-size:11px}
+.bm-dialog .bm-primary:disabled{opacity:.5;cursor:default}
+.bm-dialog form>.bm-primary{position:sticky;bottom:-8px;z-index:1;box-shadow:0 15px white,0 -6px white}
+.be-pages .be-page.pf-exam,.be-pages .be-page.pf-book,.be-pages .be-page.pf-simple{padding:11mm 13mm 9mm}
+.be-pages .be-page:not(.be-key) .be-content{font-family:"AppleMyungjo","Batang",serif;font-weight:400}
+.be-pages .be-page:is(.pf-exam,.pf-book,.pf-simple) .be-head{margin:0;background:none;color:#16452d;padding:0 1mm;height:15mm;border-bottom:1mm solid}
+.be-pages .be-page:is(.pf-exam,.pf-book,.pf-simple) .be-range{background:none;color:inherit}
+.be-pages .be-page.pf-exam .be-head{border-bottom:1mm double;color:#171717}
+.be-pages .pf-exam :is(.be-student,.be-number,.be-foot,.be-answer-label){color:#171717;background:none}
+.be-pages .pf-exam .be-student{text-align:right;border-bottom:.2mm solid;padding:2mm}
+.be-pages .pf-single .be-columns{grid-template-columns:1fr}
+.be-pages .pf-simple .be-number{color:#23553d}
+.be-pages .pf-simple .be-body{background:repeating-linear-gradient(0deg,#e5ece5 0 .2mm,transparent .2mm 10mm)}
+.be-pages .pf-simple .be-content{background:white}
+.be-pages .pf-book .be-columns{border-left:17mm solid #f6f3e9}
+.be-pages .pf-book .be-columns::before{content:'메모';position:absolute;left:17mm;color:#6b685c;font-size:10pt;margin-top:3mm}
+.be-pages .pf-single .be-content{font-size:4.5mm}
+.be-pages .pf-single .be-visual{max-width:114mm;margin:auto}
