@@ -1,15 +1,15 @@
-import {basicBank} from './basic-bank.js?v=units1';
-import {batchPicker} from './batch.js?v=pair1';
+import {basicBank} from './basic-bank.js?v=units4';
+import {batchPicker} from './batch.js?v=units4';
 import {deskNav,leaveDesk,volumes} from './basic-landing.js?v=chat2';
 import {pack,preview} from './basic-packs.js?v=guest1';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function lazyMaker(){
+export function lazyMaker(olympiad){
   let instance,pending;
   const options={mode:'similar',level:'same',copies:1};
   function load(){
-    return pending??=import('./basic-maker.js?v=guest1').then(({basicMaker})=>{
-      instance=basicMaker();
+    return pending??=import('./basic-maker.js?v=units4').then(({basicMaker})=>{
+      instance=basicMaker(olympiad);
       instance.setOptions(options.level,options.copies,options.mode);
       return instance;
     }).catch(e=>{pending=null;throw e});

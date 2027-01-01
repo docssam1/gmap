@@ -1,5 +1,5 @@
 import { drawVisual } from './visual.js?v=fb463';
-import { mountWorksheet, sourceLabel } from './worksheet.js?v=intro1';
+import { mountWorksheet, sourceLabel } from './worksheet.js?v=units4';
 
 const el = (tag, cls = '', text) => {
   const node = document.createElement(tag);
@@ -36,7 +36,7 @@ export function mountSelection({ api, review = false } = {}) {
       button.setAttribute('aria-pressed', String(isSelected));
       if (!button.dataset.selectionLabel) button.dataset.selectionLabel = button.textContent.trim() || '담기';
       if (!button.hasAttribute('data-preview')) button.textContent = isSelected ? '담김 · 빼기' : button.dataset.selectionLabel;
-      button.disabled = pending.has(button.dataset.selectionKey) || (!isSelected && items.length >= 20);
+      button.disabled = pending.has(button.dataset.selectionKey);
       button.classList.toggle('is-selected', isSelected);
     });
     dock.hidden = items.length === 0 || ['#paper','#variants'].includes(location.hash.split('/')[0]);
@@ -62,7 +62,7 @@ export function mountSelection({ api, review = false } = {}) {
       const items = lists.get(scope);
       const existing = items.findIndex(item => item.key === key);
       if (existing >= 0) { items.splice(existing, 1); refresh(); return; }
-      if (items.length >= 20 || pending.has(key)) return;
+      if (pending.has(key)) return;
       pending.add(key); refresh();
       try {
         const data = await api(queryFor(row.id, mode));
@@ -72,7 +72,7 @@ export function mountSelection({ api, review = false } = {}) {
         if (same >= 0) {
           if (items[same].key === key) items.splice(same, 1);
           else button.setAttribute('aria-label', '같은 내용의 문항이 이미 담겨 있어요');
-        } else if (items.length < 20) items.push({ key, row: data.row, mode, fingerprint, prompt: data.prompt, visual: data.visual || '' });
+        } else items.push({ key, row: data.row, mode, fingerprint, prompt: data.prompt, visual: data.visual || '' });
       } catch (error) { button.setAttribute('title', error.message || '문항을 담지 못했어요.'); }
       finally { pending.delete(key); refresh(); }
     });

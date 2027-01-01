@@ -23,8 +23,8 @@ function paint(node,options){
   node.style.setProperty('--be-light',light);
 }
 
-export function examSettings(onChange){
-  const options={cover:true,title:DEFAULT_TITLE,name:'',round:1,minutes:''};
+export function examSettings(onChange,defaultTitle=DEFAULT_TITLE){
+  const options={cover:true,title:defaultTitle,name:'',round:1,minutes:''};
   const root=el('div','be-settings');
   const open=el('button','be-open');
   open.type='button';
@@ -76,7 +76,7 @@ export function examSettings(onChange){
     if(!Number.isInteger(r)||r<1||r>99){round.setCustomValidity('1~99 사이 숫자를 입력하세요.');round.reportValidity();return;}
     round.setCustomValidity('');
     options.cover=cover.checked;
-    options.title=title.value.trim()||DEFAULT_TITLE;
+    options.title=title.value.trim()||defaultTitle;
     options.name=name.value.trim();
     options.round=r;
     options.minutes=m&&Number(m)>0?Math.min(300,Math.trunc(Number(m))):'';
@@ -213,9 +213,9 @@ export function examPages(blocks,teacher,options){
 }
 
 // The viewer and print share the same DOM. Only the current spread is scaled on screen.
-export function examViewer(host,actions,previous){
+export function examViewer(host,actions,previous,defaultTitle){
   let index=0,pages=[],isKey=false;
-  const settings=examSettings(()=>{index=0;rebuild()});
+  const settings=examSettings(()=>{index=0;rebuild()},defaultTitle);
   if(previous){
     Object.assign(settings.options,previous);
     settings.element.querySelector('.be-open-title').textContent=titleOf(settings.options);
