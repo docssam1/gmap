@@ -60,7 +60,7 @@ jobs:
             test ! -e site/data/home.json.public.bin
           fi
           test ! -e site/data/home.json
-          test ! -e site/fields_intro_lessons.js
+          test -s site/fields_intro_lessons.js.public.bin || test -s site/fields_intro_lessons.js.bin
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

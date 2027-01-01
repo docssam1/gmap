@@ -33,9 +33,9 @@ async function read(path,body){
     return (await load('search')).filter(row=>row.bid===id && row.play);
   }
   if(route==='/api/find'||isBasic(id)||(route==='/api/variants'&&Array.isArray(body?.ids)&&body.ids.some(isBasic)))await loadBasic();
-  if(introIds.has(id)||(route==='/api/variants'&&Array.isArray(body?.ids)&&body.ids.some(k=>introIds.has(k))))await loadIntro();
+  if(route==='/api/find'||introIds.has(id)||(route==='/api/variants'&&Array.isArray(body?.ids)&&body.ids.some(k=>introIds.has(k))))await loadIntro();
   if(route==='/api/find'){
-    searchable ??= [...fieldsRows,...(await load('search')).filter(r=>!introIds.has(r.id)&&!fieldsById.has(r.id))];
+    searchable ??= [...fieldsRows,...introRows,...(await load('search')).filter(r=>!introById.has(r.id)&&!fieldsById.has(r.id))];
     return search(body.query,searchable);
   }
   if(route==='/api/variants')return variants(body,k=>introById.has(k)||fieldsById.has(k)?fieldPool(introById.get(k)||fieldsById.get(k),body.level):load('variants/'+k),k=>load('q/'+k),k=>extraIds.has(k)?load('extra/'+k):null,k=>introById.get(k));

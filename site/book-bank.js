@@ -109,6 +109,55 @@ export function bookBank(host,{scope,title,rows,volumes,batch,selection,api,esc}
     if(volume)volume.value=state.volume;
     query.value=state.term;
   }
+  /* 단원 줄: 그 단원에서 지금 보이는 문항을 한 번에 담거나 뺀다. */
+  const note=document.createElement('p');
+  note.className='bb-note';note.setAttribute('role','status');
+  const picks=block=>[...block.querySelectorAll('.bb-item>button:first-child')];
+  const chosen=b=>b.getAttribute('aria-pressed')==='true';
+  const free=b=>!chosen(b)&&!b.disabled&&!b.hidden;
+  function put(node,name,value){if(node.getAttribute(name)!==value)node.setAttribute(name,value)}
+  function say(block,text){
+    note.remove();
+    if(!text)return;
+    note.textContent=text;
+    note.dataset.done=picks(block).filter(chosen).length;
+    block.querySelector('h2').after(note);
+  }
+  function sync(){
+    for(const block of list.querySelectorAll('section')){
+      const all=block.querySelector('.bb-all'),items=picks(block);
+      const done=items.filter(chosen).length,open=items.filter(free).length;
+      if(note.parentNode===block&&!block.dataset.busy&&String(done)!==note.dataset.done)note.remove();
+      const verb=state.mode==='similar'?'고르기':'담기';
+      const label=block.dataset.busy?'담는 중…':open?(done?`남은 ${open}문항 ${verb}`:`${open}문항 모두 ${verb}`):done?`${done}문항 빼기`:'선택 가능 문항 없음';
+      const em=all.querySelector('em');
+      if(em.textContent!==label)em.textContent=label;
+      put(all,'aria-pressed',done?(open?'mixed':'true'):'false');
+      const off=Boolean(block.dataset.busy)||(!open&&!done);
+      if(all.disabled!==off)all.disabled=off;
+    }
+  }
+  async function pickUnit(block){
+    const items=picks(block),todo=items.filter(free);
+    say(block,'');
+    if(!todo.length){for(const b of items.filter(chosen))b.click();return}
+    const result={added:0,full:0,failed:0,same:0};
+    if(state.mode==='similar'){
+      for(const b of todo){if(b.disabled)result.full++;else{b.click();result.added++}}
+    }else{
+      block.dataset.busy='1';sync();
+      try{Object.assign(result,await selection.addMany(todo.map(b=>b.bbRow),'main'))}
+      finally{delete block.dataset.busy;sync()}
+      if(!block.isConnected)return;
+    }
+    say(block,[
+      result.full&&`한 번에 선택 가능 문항 없음라 ${result.added}문항만 담았어요.`,
+      result.failed&&`${result.failed}문항은 불러오지 못했어요. 다시 눌러 주세요.`,
+      result.same&&`내용이 같은 ${result.same}문항은 한 번만 담았어요.`
+    ].filter(Boolean).join(' '));
+  }
+  const watch=new MutationObserver(sync);
+  watch.observe(list,{subtree:true,attributes:true,attributeFilter:['aria-pressed','disabled','hidden']});
   function draw(){
     const similar=state.mode==='similar';
     host.querySelector('.book-bank').dataset.bankMode=state.mode;
@@ -124,7 +173,8 @@ export function bookBank(host,{scope,title,rows,volumes,batch,selection,api,esc}
       const id=group(r);
       if(!sections.has(id)){
         const block=document.createElement('section');
-        block.innerHTML=`<h2>${esc(section(r))}</h2>`;
+        block.innerHTML=`<h2 class="bb-unit"><button type="button" class="bb-all"><span>${esc(section(r))}</span><em></em></button></h2>`;
+        block.querySelector('.bb-all').onclick=()=>pickUnit(block);
         sections.set(id,block);list.append(block);
       }
       const card=document.createElement('div');
@@ -132,12 +182,14 @@ export function bookBank(host,{scope,title,rows,volumes,batch,selection,api,esc}
       const label=[r.page+'쪽',r.number,r.level&&r.level+'단계'].filter(Boolean).join(' · ');
       card.innerHTML=`<button type="button" data-preview="${r.id}"><span><small>${esc(label)}</small><strong>${esc(r.caption||r.unit)}</strong></span></button><button type="button" class="bb-view" aria-haspopup="dialog">미리보기</button><a href="#q/${r.id}">문제·풀이 ↗</a>`;
       const pick=card.firstElementChild;
+      pick.bbRow=r;
       if(similar)batch.bind(pick,r);
       else selection.add(pick,r,'main');
       bindPreview(card,r);
       sections.get(id).append(card);
     }
     batch.refresh();selection.refresh();
+    sync();
   }
   if(volume)volume.onchange=()=>{state.volume=volume.value;state.chapter='';units();draw()};
   chapter.onchange=()=>{state.chapter=chapter.value;draw()};
@@ -146,6 +198,7 @@ export function bookBank(host,{scope,title,rows,volumes,batch,selection,api,esc}
   host.querySelector('.bb-summary button').onclick=()=>{state.term=state.chapter=state.volume='';units();draw()};
   units();draw();
   return ()=>{
+    watch.disconnect();
     close();
     window.removeEventListener('keydown',escClose);
     window.removeEventListener('scroll',onMove);

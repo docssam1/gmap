@@ -112,12 +112,12 @@ function createPicker(){
       open.textContent=original?'원본 시험지 만들기':mixed?'시험지 만들기':'유사문제 만들기';
       count.textContent=chosen.size+'문제 선택'+(original?'':' · 총 '+chosen.size*(maker.options.copies+Number(mixed))+'문항');
     }
-    status.textContent=!maker&&chosen.size===20?'한 번에 20개까지 선택할 수 있어요.':'';
+    status.textContent=!maker&&scope==="search"&&chosen.size===20?'한 번에 20개까지 선택할 수 있어요.':'';
     const ids=[...chosen.keys()];
     for(const b of document.querySelectorAll('[data-pick]')){
       const index=ids.indexOf(b.dataset.pick);
       b.setAttribute('aria-pressed',index>=0);
-      b.disabled=!maker&&index<0&&chosen.size>=20;
+      b.disabled=!maker&&scope==="search"&&index<0&&chosen.size>=20;
       b.querySelector('.pick-order').textContent=index<0?'':index+1;
     }
     document.querySelector('.bbx')?.dispatchEvent(new Event('pickchange'));
@@ -128,7 +128,7 @@ function createPicker(){
     b.prepend(el('span','pick-order'));
     b.onclick=()=>{
       if(chosen.has(row.id))chosen.delete(row.id);
-      else if(maker||chosen.size<20)chosen.set(row.id,{row});
+      else if(maker||scope!=="search"||chosen.size<20)chosen.set(row.id,{row});
       refresh();
     };
   }
