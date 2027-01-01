@@ -1,0 +1,42 @@
+
+let units,refs,supported,produce; const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let ch=2,j=0,m=0,pos=0,map=false,u,d,v;
+function populate(){for(let [n,b] of Object.entries(units)) $('chapter').add(new Option(b.vol+'권 · '+n+'단원 '+b.name+' ('+b.bank.length+')'+(b.ready?'':' · 검토용'),n))
+}
+function start(n){if(!units[n])return;ch=n;u=units[ch];$('chapter').value=n;$('nav').innerHTML=u.bank.map((x,i)=>'<button onclick="pick('+i+')"><small>'+esc(x.p)+'쪽</small>'+esc(x.title)+'</button>').join('');pick(0)}
+function pick(i){j=i;d=u.bank[j];[...$('nav').children].forEach((t,k)=>t.classList.toggle('on',k===j));$('nav').querySelector('.on').scrollIntoView({block:'nearest',inline:'center'});choose(0)}
+function choose(i){m=i;pos=0;map=false;v=version(j,m);render();document.querySelector('article').scrollTop=0}
+function move(n){if(map){map=false;render();return}pos=Math.max(0,Math.min(v[2].length+1,pos+n));render();$('work').scrollTop=$('work').scrollHeight}
+function labels(){return ['원문','더 쉽게','같은 난이도','더 어렵게']}
+function draw(w,n){const baseline=w[3]==='<path d="M20 112 L400 112" />';if(baseline&&(!n||!w[4].slice(0,n).some(Boolean)))return '';return w[3]?'<svg viewBox="'+(baseline?'-2 55 424 65':'-18 -12 456 189')+'" role="img" aria-label="문제 그림과 풀이 표시"><g fill="none" stroke="#21394b" stroke-width="1.4" text-anchor="middle">'+w[3]+'</g>'+w[4].slice(0,n>=w[2].length?w[4].length:n).map(t=>'<g class="ink" stroke="#d43f2f" fill="none" stroke-width="2" text-anchor="middle">'+t+'</g>').join('')+'</svg>':''}
+function bridge(){
+ const pair=ch===2?[3,[0,0,5,1,9,8,8,9,1,8,10,0,11,10,2,11,4][j]]:ch===16?(j===8?[24,9]:[9,[7,4,8,5,1,5,14,4,5,5,7,14,8,5][j]]):ch===3?[2,[0,0,1,1,3,2,2,3,9,4,10,15,0,4,7,11,4][j]]:ch===9?[16,[0,0,4,2,1,3,6,0,7,4,3,1,6,10,13,2][j]]:ch===24&&j===9?[16,8]:null;
+ if(!pair||!units[pair[0]])return '';
+ const [a,b]=pair,y=units[a],z=y.bank[b]
+ return '<div id=lead>필즈 초급에서 개념 연결하기</div><details><summary>'+esc(y.vol+'권 '+a+'단원 '+y.name+' · '+z.p+'쪽 · '+z.title)+'</summary><p class=plain>'+esc(z.v[0][0])+'</p>'+draw(z.v[0],0)+'<button onclick="start('+a+');pick('+b+')">이 문제로 이동 →</button></details>'
+}
+function render(){
+ let end=pos>v[2].length;
+ $('levels').innerHTML=labels().map((t,i)=>'<button onclick="choose('+i+')" class="'+(i===m?'on':'')+'">'+t+'</button>').join('')
+ if(m&&supported(ch,j))$('levels').insertAdjacentHTML('beforeend','<button id="refresh" onclick="refreshOne()">↻ 새 문제</button>')
+ $('status').textContent=u.ready?'':d.notes.some(x=>x[0]===m)?'교사용 · 확인 보류':'교사용 · 검토 중'
+ $('title').textContent=d.p+'쪽   ·   '+d.title+'　·　원문 난이도 '+d.level+'단계'+(m?'   /   유사문제':'')
+ $('prompt').innerHTML=esc(v[0]).replace(/\d+/g,x=>pos?'<mark>'+x+'</mark>':x)
+ $('art').innerHTML=draw(v,pos)
+ $('solve').textContent=m?'풀이':'손글씨 풀이';$('solve').className=map?'':'on';$('link').className=map?'on':''
+ $('meta').textContent=map?u.group:Math.min(pos,v[2].length)+' / '+v[2].length+(end&&!m?' · 해설 '+d.k+'쪽':'')
+ $('prev').disabled=map||!pos;$('all').hidden=map;$('next').disabled=!map&&end;$('next').textContent=map?'풀이로 돌아가기':end?'풀이 완료':pos===v[2].length?'정답 보기':pos?'다음 단계 →':'첫 단계 보기'
+ let [a,b,c,rr]=d.graph
+ $('work').innerHTML=map?['먼저 확인할 개념','지금 문제','다음에 이어질 개념'].map((t,i)=>'<div class="node '+(i===1?'now':'')+'"><small>'+t+'</small>'+esc([a,d.skill,b][i])+'</div>').join('<center>↓</center>')+bridge()+(rr.length?'<div id=lead>다른 교재에서 이어 보기 · '+esc(c)+'</div>':'')+rr.map(k=>{let [book,page,label,unit,pic,s]=refs[k];return '<details><summary>'+esc(book+' · '+page+'쪽 · '+label)+'</summary><b>'+esc(unit)+'</b><br>'+esc(pic)+s+'</details>'}).join(''):!pos?'<div id=lead><b>한 단계씩 생각해 보세요.</b><br>첫 단계부터 보거나 전체 풀이를 펼쳐 보세요.</div>':v[2].slice(0,pos).map((t,i)=>'<p class="'+(m?'plain':'')+'"><b>'+String(i+1).padStart(2,'0')+'</b> '+esc(t)+'</p>').join('')+(end?'<strong>정답　'+esc(v[1])+'</strong>':'')
+}
+function paper(key,all=false,rows=u.bank.map((_,i)=>i),mode=m){
+ let h='';for(let i=0;i<rows.length;i+=4){
+ h+='<div class=page><div class=heading>필즈 초급 '+u.vol+'　'+ch+'. '+esc(u.name)+'　·　'+labels()[mode]+'<small>'+(key?'정답과 풀이':'이름　　　　　　　　')+'</small></div><div class=grid>'
+ for(let [k,x] of rows.slice(i,i+4).entries()){
+ let w=version(x,mode);h+='<div class="q '+(key?'key':'')+'"><b>'+String(i+k+1).padStart(2,'0')+'</b>　'+(key?esc(u.bank[x].title)+'<strong>'+esc(w[1])+'</strong>'+draw(w,99)+'<i class="'+(mode?'plain':'')+'">'+w[2].map(esc).join('\n')+'</i>':esc(w[0])+draw(w,0)+'<em>답</em>')+'</div>'}
+ h+='</div><div class=foot>GMAP　/　'+(u.ready?'필즈 초급':'교사 검토용')+'　·　'+(i/4+1)+' / '+Math.ceil(rows.length/4)+'</div></div>'}
+ $('paper').innerHTML=h;if(!all)window.print()
+}
+addEventListener('beforeprint',()=>{if(!u)return;if(!$("paper").children.length){paper(false,true)}for(let q of document.querySelectorAll('.q'))if(q.scrollHeight>q.clientHeight-30)q.classList.add('fit')})
+document.addEventListener('keydown',e=>{if(!u||$('library').open||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'&&j+1<u.bank.length)pick(j+1);if(e.key==='ArrowLeft'&&j>0)pick(j-1)})
+addEventListener('afterprint',()=>{$('paper').innerHTML=''})
