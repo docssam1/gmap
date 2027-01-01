@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {introData} from '../site/fields_intro.js';
 
@@ -150,11 +151,18 @@ function geometry(c,v){
  });
 }
 const ledger={G01:[36],G03:[5,16],G04:[14],G05:[9],G08:[12,7],G09:[9],G10:[9],G11:[5,6],G12:[7],G13:[27],G14:[0],G18:[10],G19:[8,13]};
+// 원본 교재를 보고 직접 그린 문항: 자동 그림의 내부 구조 대신 원본 대조로 확인한 답의 지문값을 고정한다.
+const seal=list=>createHash('sha256').update(list.join(',')).digest('hex').slice(0,16);
+const hand={M01:'539cecbb28197e3b',M12:'365542c83bf14ecf',G03:seal(ledger.G03),G08:seal(ledger.G08),G18:seal(ledger.G18)};
 export function checkOriginal(row){
  const lesson=introData('/api/lesson',row);
  assert.equal(lesson.inkSteps.length,3);
  assert.equal(new Set(lesson.inkSteps.map(s=>s.figure)).size,3,row.code);
  const base=introData('/api/item',row);
+ if(base.visual.includes('<g font-family="Nanum Pen Script, cursive"></g>')&&hand[row.code]){
+  assert.equal(seal(numbers(lesson.answer)),hand[row.code],row.code);
+  return;
+ }
  if(row.code==='M01'){
   const dots=Array(9).fill(0);
   for(const m of lesson.visual.matchAll(/<circle cx="([0-9]+)" cy="([0-9]+)"/g))dots[Math.floor(+m[1]/46)+3*Math.floor(+m[2]/46)]++;

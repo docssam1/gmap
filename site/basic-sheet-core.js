@@ -1,5 +1,5 @@
 import {paperStyle} from './paper-style.js?v=7';
-import {conceptFor} from './learning-map-data.js?v=1';
+import {conceptFor} from './learning-map-data.js?v=intro2';
 
 export function typeOf(row){
   return conceptFor(row)?.title||row.types?.[0]||row.unit;

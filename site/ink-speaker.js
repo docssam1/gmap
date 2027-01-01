@@ -4,6 +4,9 @@ import {voices} from './ink-voice.js?v=real72';
 let soundOn=true;
 
 // Keep one media element through a run so a single play gesture suffices.
+// 필즈 입문 음성 목록은 자료 묶음에만 있어 그 책을 열 때 더한다.
+export function addVoices(map){Object.assign(voices,map)}
+
 export function inkSpeaker(tabs,id,steps,onChange,answer) {
   const clips=voices[id]?.clips;
   if(!clips || clips.length!==steps.length)return;
@@ -37,7 +40,7 @@ export function inkSpeaker(tabs,id,steps,onChange,answer) {
     const continuing=resume&&current===i&&!audio.ended;
     if(!continuing){
       stop();current=i;
-      audio.src=new URL('./ink-voice/'+clips[i][0]+'.mp3',import.meta.url);
+      audio.src=new URL('./'+(voices[id].dir||'ink-voice')+'/'+clips[i][0]+'.mp3',import.meta.url);
     }
     const run=++token;
     const finish=error=>{

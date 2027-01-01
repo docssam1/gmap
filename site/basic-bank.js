@@ -186,7 +186,7 @@ export function basicBank(host,{scope,title,rows,volumes,batch,api,esc,locations
     const units=unitsOf(state.volume);
     root.dataset.mode=state.mode;
     picked.setAttribute('aria-pressed',!!state.picked);
-    if(!olympiad)document.querySelector('#fields-link').href='#fields/'+state.volume+'/'+state.chapter;
+    if(!olympiad)document.querySelector('#fields-link').href='#'+scope+'/'+state.volume+'/'+state.chapter;
     for(const b of $$('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===state.mode);
     for(const b of $$('[data-vol]'))b.setAttribute('aria-pressed',b.dataset.vol===state.volume);
     $('.bbx-units').replaceChildren(...units.map(([c,u])=>{
@@ -249,7 +249,7 @@ export function basicBank(host,{scope,title,rows,volumes,batch,api,esc,locations
     if(patch.chapter||patch.volume||'term' in patch)state.picked=false;
     if(patch.chapter||patch.volume)Object.assign(state,{kind:'',difficulty:''});
     Object.assign(state,patch);
-    if(patch.volume||patch.chapter)history.replaceState(history.state,'',olympiad?'#bank/olympiad/'+state.chapter:'#bank/fields/'+state.volume+'/'+state.chapter);
+    if(patch.volume||patch.chapter)history.replaceState(history.state,'',olympiad?'#bank/olympiad/'+state.chapter:'#bank/'+scope+'/'+state.volume+'/'+state.chapter);
     nav();draw();
   }
 

@@ -1,6 +1,6 @@
 // Each request keeps one source's history and its own answer. The worksheet can
 // contain any number of sources without expanding the generator's request limit.
-import {arrange,sourceItem} from './basic-sheet-core.js?v=bank4';
+import {arrange,sourceItem} from './basic-sheet-core.js?v=intro2';
 
 function seed(){
   return Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');

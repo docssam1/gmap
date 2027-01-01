@@ -1,4 +1,4 @@
-import {areas,concepts,conceptById,conceptFor,nextConcepts,hintSteps,curriculumSource} from './learning-map-data.js?v=1';
+import {areas,concepts,conceptById,conceptFor,nextConcepts,hintSteps,curriculumSource} from './learning-map-data.js?v=intro2';
 import {exampleVisual} from './learning-map-visual.js?v=1';
 const make=(tag,cls='',text='')=>{
  const el=document.createElement(tag);if(cls)el.className=cls;
@@ -121,8 +121,8 @@ export function mountConceptMap(host,{selectedId,returnId,rows=[]}={}){
   if(linked.length){
    const books=make('details','lm-book-links');books.append(make('summary','','연결된 교재 문제 ('+linked.length+'문항)'));
    const options=make('div','lm-related');const groups=new Map();
-   for(const r of linked){const key=r.volume+'/'+r.chapter;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)}
-   for(const [key,members] of groups){const r=members[0];const line=make('div','lm-related-group');line.append(link(r.book+' '+r.chapter+'단원 · '+r.unit+' ('+members.length+'문항)','#fields/'+key+'/list','lm-link'));
+   for(const r of linked){const key=(r.intro?'fields-intro/':'fields/')+r.volume+'/'+r.chapter;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)}
+   for(const [key,members] of groups){const r=members[0];const line=make('div','lm-related-group');line.append(link(r.book+' '+r.chapter+'단원 · '+r.unit+' ('+members.length+'문항)','#'+key+'/list','lm-link'));
     for(const item of members.slice(0,3))line.append(link(item.page+'쪽 '+item.number+' · '+item.caption,'#q/'+item.id+'/solve','lm-sample-link'));options.append(line)}
    books.append(options);detail.append(books)
   }

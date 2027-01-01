@@ -1,7 +1,7 @@
 // Fields Basic 사전·권별 테스트 화면: 계획별 시험지와 교사용 정답·풀이.
 import {assessmentPlans,assessmentItems} from './basic-test-plan.js';
 import {drawVisual} from './visual.js?v=fb463';
-import {examViewer,sizeExamFigure} from './basic-exam.js?v=test1';
+import {examViewer,sizeExamFigure} from './basic-exam.js?v=intro2';
 
 const el=(tag,cls='',text='')=>{
   const n=document.createElement(tag);

@@ -1,8 +1,8 @@
 import {paperFields} from './paper-style.js?v=7';
 import {needsAnswerFigure} from './answer-figure.js';
-import {examViewer,sizeExamFigure} from './basic-exam.js?v=bank4';
+import {examViewer,sizeExamFigure} from './basic-exam.js?v=intro2';
 import {drawVisual} from './visual.js?v=fb463';
-import {arrange,makeSheet,candidates,issued,record,archive,snapshot,restore,typeOf} from './basic-sheet-core.js?v=bank4';
+import {arrange,makeSheet,candidates,issued,record,archive,snapshot,restore,typeOf} from './basic-sheet-core.js?v=intro2';
 import {sheetData,savedRows} from './basic-packs.js?v=guest1';
 
 function el(tag,cls='',text=''){
@@ -43,12 +43,23 @@ function check(label,checked){
   const n=el('input');n.type='checkbox';n.checked=checked;
   const wrap=el('label','bm-check');wrap.append(n,label);return {wrap,n};
 }
-export function basicMaker(olympiad){
-  const course=olympiad?'3% 올림피아드 1과정':'필즈 베이직';
-  const bank=olympiad?'#bank/olympiad':'#bank/fields';
-  const route=olympiad?'#variants/olympiad':'#variants/fields';
-  const format=olympiad?'gmap-olympiad-1':'gmap-fields-basic-1';
-  const store=(action,value)=>archive(action,value,olympiad?'gmap-olympiad-papers':undefined);
+// 교재마다 이름·주소·저장 위치가 다르다. source 가 있으면 시험지를 서버 경로로 만든다(3%, 필즈 입문).
+const BOOKS={
+  fields:{course:'필즈 베이직',slug:'fields',format:'gmap-fields-basic-1',db:undefined,paper:'fields'},
+  olympiad:{course:'3% 올림피아드 1과정',slug:'olympiad',format:'gmap-olympiad-1',db:'gmap-olympiad-papers',paper:'olympiad'},
+  intro:{course:'필즈 입문',slug:'fields-intro',format:'gmap-fields-intro-1',db:'gmap-intro-papers',paper:'fields'}
+};
+export function basicMaker(source){
+  const {course,slug,format,db,paper:kind}=BOOKS[source?source.book||'olympiad':'fields'];
+  const bank='#bank/'+slug;
+  const route='#variants/'+slug;
+  const store=(action,value)=>archive(action,value,db);
+  const intro=source?.book==='intro';
+  if(intro&&!document.querySelector('#intro-print-font')){
+    const link=el('link');link.id='intro-print-font';link.rel='stylesheet';
+    link.href='https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&display=swap';
+    document.head.append(link);
+  }
   let draft={mode:'similar',level:'same',copies:1,order:'source',include:false,exclude:true};
   let paper,viewer,origin=bank;
   const dispose=()=>{viewer?.dispose();viewer=null};
@@ -75,7 +86,7 @@ export function basicMaker(olympiad){
     const section=r=>r.section||r.number?.replace(/\s*\d+.*$/,'').trim()||'기타';
     const kinds=[...new Set(rows.map(section))];
     const groups=kinds.map(k=>[k,k,rows.filter(r=>section(r)===k).length]);
-    const fields=paperFields(previous,groups,olympiad?'olympiad':'fields');
+    const fields=paperFields(previous,groups,kind);
     const selectedRows=()=>{
       const range=fields.read().range;
       return rows.filter(row=>range.includes(section(row)));
@@ -107,11 +118,11 @@ export function basicMaker(olympiad){
             return new Set();
           }
         };
-        if(!original&&!olympiad)try{history=issued(rows)}catch{if(config.exclude)throw Error('이 브라우저에서 출제 이력을 읽을 수 없습니다. 저장 권한을 확인하세요.')}
+        if(!original&&!source)try{history=issued(rows)}catch{if(config.exclude)throw Error('이 브라우저에서 출제 이력을 읽을 수 없습니다. 저장 권한을 확인하세요.')}
         form.inert=true;
         summary.textContent='선택한 단원의 문제를 준비하고 있어요.';
-        const entries=olympiad?
-          await olympiad.build(rows,config,historyFor,(done,total)=>{
+        const entries=source?
+          await source.build(rows,config,historyFor,(done,total)=>{
             summary.textContent='문항 준비 중 · '+done+' / '+total;
             return d.open;
           }):
@@ -130,7 +141,7 @@ export function basicMaker(olympiad){
     const list=el('div','bm-list'),file=el('input'),message=el('p','bm-error');
     file.type='file';file.hidden=true;file.accept='.json';
     async function load(value){
-      const sheet=restore(value,olympiad?await olympiad.catalog():await savedRows(value),format);
+      const sheet=restore(value,source?await source.catalog():await savedRows(value),format);
       if(!d.open)return;
       d.close();open({...sheet,fresh:true});
     }
@@ -187,7 +198,7 @@ export function basicMaker(olympiad){
       d.showModal();
     });
     bar.append(button('다시 만들기',()=>setup(sources,config,viewer.options)),order,again,save,view,print);
-    viewer=examViewer(out,bar,sheet.options,course+' 유사문제',olympiad?'olympiad':'fields');
+    viewer=examViewer(out,bar,sheet.options,course+' 유사문제',kind);
     sheet.options=viewer.options;
     function mark(items){
       try{record(items)}catch{note.textContent='출제 이력을 남기지 못했습니다. 브라우저 저장 권한을 확인하세요.'}
@@ -199,15 +210,15 @@ export function basicMaker(olympiad){
         try{used=issued([row])}catch{if(config.exclude)throw Error('출제 이력 확인 실패')}
         const blocked=new Set(entries.filter(e=>e.row.id===row.id&&!e.data.original).map(e=>e.data.ref));
         let replacement;
-        if(olympiad){
+        if(source){
           do {
-            replacement=await olympiad.next(row,config,used,blocked);
+            replacement=await source.next(row,config,used,blocked);
             blocked.add(replacement.ref);
           } while(entries.some(e=>e.data.ref===replacement.ref));
         }
         else {
-          const source=await sheetData([row],{...config,include:false});
-          const pool=candidates(row,config.level,used,blocked,config.exclude,source);
+          const data=await sheetData([row],{...config,include:false});
+          const pool=candidates(row,config.level,used,blocked,config.exclude,data);
           if(!pool.length){note.textContent=row.page+'쪽 '+row.number+'에 남은 새 문제가 없습니다. 기존 문제를 유지합니다.';return}
           const fresh=pool.filter(x=>!used.has(x.ref));
           const choices=fresh.length?fresh:pool;
@@ -223,11 +234,22 @@ export function basicMaker(olympiad){
       const {row,data}=entry;
       const box=el('section');
       box.dataset.ref=data.ref;
+      if(intro)box.dataset.intro='1';
       box.dataset.practice=/확인|심화|경시|특강|미션|리뷰|연습|탐구/.test(row.section||row.number||'')?'1':'0';
       const content=el('div','be-content');
       const picture=s=>{
         if(!s)return;
         const v=el('div','be-visual');drawVisual(v,s);sizeExamFigure(v);content.append(v);
+        if(!intro)return;
+        v.shadowRoot?.append(el('style','','svg,svg *{font-family:"Noto Serif KR","AppleMyungjo",serif!important}'));
+        // 2단(너비 약 320px·높이 약 210px)에 넣었을 때 그림 글자가 8px 아래면 1단으로 싣는다.
+        const [,,w,h]=(String(s).match(/viewBox="([^"]+)"/)?.[1]||'').split(/\s+/).map(Number);
+        const sizes=[...String(s).split(/<g font-family="Nanum/)[0].matchAll(/<text[^>]*font-size="([\d.]+)"/g)].map(m=>+m[1]);
+        if(w>=500||(sizes.length&&w&&h&&Math.min(...sizes)*Math.min(270/w,210/h)<8)){
+          box.dataset.wide='1';
+          // 1단은 한 쪽에 두 문항: 세로로 긴 그림도 글자가 읽히게 높이를 늘린다.
+          v.shadowRoot?.append(el('style','','.visual-content,.visual-content svg{max-height:'+(mode!=='student'?'85mm':data.prompt.length>135?'72mm':'94mm')+'!important}'));
+        }
       };
       if(config.order==='type'&&mode!=='answers'&&mode!=='student')content.append(el('div','bm-type',typeOf(row)));
       if(mode==='student'){

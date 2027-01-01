@@ -157,7 +157,9 @@ export function mountLesson(host,item,{api,back,next,add,speakerFactory,basicSte
     }catch(error){lessonData=null;solveIntro.textContent='';status.hidden=false;status.textContent=error.message||'풀이를 불러오지 못했어요.';}finally{loadingLesson=false}
   }
   let angleOverlay=null;
-  function clearFigureMark(){angleOverlay?.remove();angleOverlay=null;}
+  // 문제 그림은 아래 여백을 잘라 두었다. 그림 위에 필기하는 동안만 필기가 들어갈 원래 높이로 편다.
+  let trimmedBox=null;
+  function clearFigureMark(){angleOverlay?.remove();angleOverlay=null;if(trimmedBox){trimmedBox[0].setAttribute('viewBox',trimmedBox[1]);trimmedBox=null}}
   function clearTextMarks(){if(visualHost)visualHost.hidden=false;promptNode.replaceChildren(document.createTextNode(prompt));}
   function drawTextMarks(step,anchors){
     promptNode.replaceChildren();const marks=groundedAnchors(prompt,step,anchors);if(!marks.length){promptNode.append(document.createTextNode(prompt));return}let cursor=0;
@@ -189,6 +191,8 @@ export function mountLesson(host,item,{api,back,next,add,speakerFactory,basicSte
       const scratch=el('div');
       drawVisual(scratch,inline);
       const drawn=scratch.shadowRoot.querySelector('svg');
+      const full=drawn?.getAttribute('viewBox'),cut=svg.getAttribute('viewBox');
+      if(full&&cut&&full!==cut){trimmedBox=[svg,cut];svg.setAttribute('viewBox',full)}
       const ink=drawn?.lastElementChild;
       if(ink?.localName==='g')angleOverlay.append(ink);
       const arm=angleOverlay.querySelector('.fields-turn');

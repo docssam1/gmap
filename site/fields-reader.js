@@ -2,7 +2,7 @@ import {previewOne} from './basic-exam.js';
 import {introLimit,introGenerated} from './intro-loader.js';
 import {fieldPool,practiceKind} from './fields_bank.js?v=intro1';
 import {drawVisual} from './visual.js?v=fb463';
-import {mountSupportBar} from './learning-map.js?v=steps1';
+import {mountSupportBar} from './learning-map.js?v=intro2';
 
 export function fieldsReader(root,group,row,{initialPractice=false,learningItem=null}={}){
   const q=s=>root.querySelector(s);

@@ -37,7 +37,7 @@ function createPicker(){
   };
   let chosen,scope;
   function useBook(book,ui){
-    if(ui?.basicMaker&&['olympiad','fields'].includes(book)&&!makers.has(book))makers.set(book,ui.basicMaker());
+    if(ui?.basicMaker&&['olympiad','fields','fields-intro'].includes(book)&&!makers.has(book))makers.set(book,ui.basicMaker());
     maker=makers.get(book);
     practiceKind=ui?.practiceKind||(()=>'유사문제');
     scope=book;

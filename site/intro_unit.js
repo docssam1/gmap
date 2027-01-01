@@ -126,7 +126,8 @@ function network(c,n,i,d){
  const ring=c==='M16',overlap=c==='M14',mul=orig?1:i+2+6*d;
  const transform=v=>ring||overlap?v*mul:v*scale+t;
  const stars=['M02','M03','M04','M08','M10'].includes(c);
- const panels=stars&&!(orig&&['M04','M08'].includes(c))?3:1;
+ // 색칠한 칸에 들어갈 수를 모두 묻는 M04·M08은 문제에는 그림 하나만(세 개면 답의 개수가 보인다), 풀이에서만 셋.
+ const panels=stars&&!(['M04','M08'].includes(c)&&(orig||!n))?3:1;
 
  let pts,paths,sets,prompt,answer,solution,fixed=[],square=false,extra='';
  if(stars){

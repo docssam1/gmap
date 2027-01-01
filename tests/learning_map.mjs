@@ -21,3 +21,10 @@ assert.equal(conceptFor(fieldsRows.find(r=>r.code==='m94b')).id,'symmetry');
 assert.equal(conceptFor(fieldsRows.find(r=>r.code==='l105a')).id,'chance');
 for(const v of ['upper','middle','lower'])for(let c=1;c<=8;c++)assert.equal(lectureCollectionFor(v,c).length,fieldsRows.filter(r=>r.volume===v&&+r.chapter===c).length);
 console.log(concepts.length,'original learning concepts, 4 official areas; 463 problem links and hints verified');
+// 필즈 입문 463문항도 모두 개념 하나에 이어진다.
+const {introRows}=await import('../site/fields_intro.js');
+assert.equal(introRows.length,463);
+for(const r of introRows)assert(conceptFor(r),'intro '+r.code);
+assert.equal(conceptFor(introRows.find(r=>r.code==='8b07')).id,'area');
+assert.equal(conceptFor(introRows.find(r=>r.code==='7b09')).id,'divide');
+console.log('Fields Intro: 463 problem links verified');

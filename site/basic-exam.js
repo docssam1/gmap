@@ -136,6 +136,7 @@ function item(block,number,teacher){
   const content=block.querySelector('.be-content');
   if(content)body.append(content); // retain the sanitized drawing's shadow DOM
   box.dataset.ref=block.dataset.ref;
+  if(block.dataset.intro)box.dataset.intro='1';
   const swap=block.querySelector('.swap');
   if(swap&&!teacher)box.append(swap);
   box.append(body);
@@ -172,12 +173,14 @@ function listPage(chunk,start,total,pageNo,teacher,options){
   if(!teacher&&!options.cover)meta.textContent='이름　'+(options.name||'_________________')+'　'+(options.minutes?'제한 시간 '+options.minutes+'분':'');
   const body=el('div','be-columns');
   const style=paperStyle(options);
-  const single=!teacher&&style.perPage===2;
+  const wide=teacher!=='answers'&&chunk.some(b=>b.dataset.wide);
+  const single=wide||(!teacher&&style.perPage===2);
   if(!teacher){
     page.classList.add('pf-'+style.layout);
     if(style.layout==='exam')meta.textContent='반　　　　　　　 이름　'+(options.name||'_________________')+'　　 날짜　________________'+(options.minutes?'　　 '+options.minutes+'분':'');
     if(single)page.classList.add('pf-single');
   }
+  if(wide)page.classList.add('pf-wide');
   const split=single?chunk.length:teacher==='answers'?Math.ceil(chunk.length/2):chunk.length<=2?1:chunk.length<=4?2:3;
   [chunk.slice(0,split),chunk.slice(split)].forEach((part,c)=>{
     if(single&&c)return;
@@ -224,6 +227,7 @@ export function examPages(blocks,teacher,options){
       (b.querySelector('.be-visual')&&b.textContent.length>84)))chunk=chunk.slice(0,2);
     if(teacher==='solutions'&&chunk.some(b=>b.querySelector('.worksheet-answer').textContent.length+
         b.querySelector('.worksheet-solution').textContent.length>140))chunk=chunk.slice(0,2);
+    if(teacher!=='answers'&&chunk.some(b=>b.dataset.wide))chunk=chunk.slice(0,2);
     root.append(listPage(chunk,i,list.length,p,teacher,{...options,perPage:step}));
     i+=chunk.length;
   }

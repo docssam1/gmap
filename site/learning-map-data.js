@@ -61,7 +61,25 @@ const reviews={
 };
 // Item-specific distinctions within a unit, without guessing from a keyword.
 const overrides={u1:'representation',u2:'digits',u2b:'digits',u2c:'digits',u3:'place',m2:'connect',m4:'mass',m5:'classify',m6:'strategy',m7:'add',l1:'equal',l2:'parity',l3:'puzzle',l4:'equal',l5:'graphs',l6:'chance',l7:'cases',u53b:'puzzle',m86b:'compose',m61a:'classify',l50a:'reverse',u45a:'route',u49b:'route',u53b:'route',u50b:'route',l3:'route',l38a:'route',u57a:'growth',u62a:'growth',u66a:'growth',u72a:'pattern',u74b:'pattern',u75a:'pattern',u81a:'classify',u89a:'classify',m40b:'connect',m64b:'classify',m77a:'strategy',m83a:'equal',m86a:'equal',m90a:'equal',l9a:'count',l14a:'count',l15a:'place',l45a:'analogy',l46a:'equal',l47a:'analogy',l48a:'analogy',l49a:'analogy',l49b:'analogy',l50b:'analogy',l51a:'puzzle',l51b:'equal',l52a:'analogy',l52b:'analogy',l53a:'equal',l53b:'multiply',l54a:'count',l54b:'count',l55a:'time',l55b:'reverse',l100a:'equal',l101a:'analogy',l101b:'analogy'};
+// 필즈 입문: 단원마다 하나, 리뷰 단원과 결이 다른 몇 문항은 따로.
+const introUnits={
+ upper:['puzzle','place','equal','multiply','growth','growth','pattern'],
+ middle:['shapes','compose','area','length','divide','graphs','reverse'],
+ lower:['reverse','add','place','equal','route','cases','puzzle']
+};
+const introRanges=[
+ ['8a',1,4,'puzzle'],['8a',5,8,'place'],['8a',9,11,'equal'],['8a',12,14,'multiply'],['8a',15,20,'growth'],['8a',21,23,'pattern'],
+ ['8b',1,4,'shapes'],['8b',5,6,'compose'],['8b',7,9,'area'],['8b',10,13,'length'],['8b',14,17,'divide'],['8b',18,22,'graphs'],['8b',23,24,'divide'],['8b',25,26,'reverse'],
+ ['8c',1,3,'reverse'],['8c',4,8,'add'],['8c',9,10,'place'],['8c',11,12,'reverse'],['8c',13,15,'equal'],['8c',16,19,'route'],['8c',20,22,'cases'],['8c',23,24,'puzzle'],
+ ['7b',1,1,'add'],['7b',2,2,'divide'],['7b',4,4,'divide'],['7b',9,9,'divide'],['7b',13,13,'add'],['7b',15,15,'divide'],['7b',18,18,'length']
+];
+function introConcept(row){
+ const head=String(row.code).slice(0,2),n=Number(String(row.code).slice(2));
+ const hit=introRanges.find(([p,a,b])=>p===head&&n>=a&&n<=b);
+ return hit?hit[3]:introUnits[row.volume]?.[Number(row.chapter)-1];
+}
 export function conceptFor(row){
+ if(row?.intro)return conceptById.get(introConcept(row))||null;
  const id=reviews[row?.code]||overrides[row?.code]||unitConcepts[row?.volume]?.[Number(row?.chapter)-1];
  return conceptById.get(id)||null;
 }

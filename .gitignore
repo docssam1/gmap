@@ -23,3 +23,5 @@ site/fields_videos.js
 site/fields_redraw_data.js
 site/fields_intro_lessons.js
 supabase/.temp/
+site/intro-voice.js
+site/intro-voice/

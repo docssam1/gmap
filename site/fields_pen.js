@@ -5,7 +5,7 @@ export function attachPen(host){
   paper.className='fb-surface';
   const prompt=problem.querySelector('.lesson-prompt'),visual=problem.querySelector('.lesson-visual');
   prompt.before(paper);
-  paper.append(prompt,visual);
+  paper.append(...[prompt,visual].filter(Boolean));
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
   svg.setAttribute('class','fb-pen-layer');
   svg.setAttribute('aria-hidden','true');

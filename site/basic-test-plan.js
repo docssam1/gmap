@@ -2,7 +2,7 @@
 // The first 14 items of each end test are pairs in unit order. The final two are review.
 import {fieldPool} from './fields_bank.js?v=intro1';
 import {fieldsRows} from './fields_lessons.js?v=real72';
-import {conceptFor,conceptById} from './learning-map-data.js?v=1';
+import {conceptFor,conceptById} from './learning-map-data.js?v=intro2';
 
 function form(id,label,sequence){
   const codes=sequence.split(' ');

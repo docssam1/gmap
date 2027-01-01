@@ -108,7 +108,7 @@ async function navigate(){
     host.innerHTML='<p class="notice" role="status">필즈 베이직 문제은행을 열고 있어요.</p>';
     try{
       const [{openBank},index]=await Promise.all([
-        import('./basic-bank-route.js?v=units4'),
+        import('./basic-bank-route.js?v=intro2'),
         basicRoute[1]==='bank'?import('./basic-packs.js?v=guest1').then(({pack})=>{
           const explicit=hash.match(/^#bank\/fields\/(upper|middle|lower)\/([1-8])$/);
           if(explicit)pack(explicit[1]+'-'+explicit[2]).catch(()=>{});
@@ -201,10 +201,13 @@ async function navigate(){
     const app=document.querySelector('#app'),[,selectedId,returnId]=hash.slice(1).split('/');
     app.innerHTML='<div class="route-progress" role="status" aria-label="연결지도 불러오는 중"></div>';
     try{
-      const {mountConceptMap}=await import('./learning-map.js?v=steps1');
+      const {mountConceptMap}=await import('./learning-map.js?v=intro2');
       // The curriculum graph is independent of source-book data. Optional lesson
       // links enrich the map only when the existing learning bundle is available.
-      const rows=await import('./fields_lessons.js?v=real72').then(m=>m.fieldsRows).catch(()=>[]);
+      const rows=(await Promise.all([
+        import('./fields_lessons.js?v=real72').then(m=>m.fieldsRows).catch(()=>[]),
+        import('./fields_intro.js').then(m=>m.introRows).catch(()=>[])
+      ])).flat();
       if(current===revision&&hash===location.hash){mountConceptMap(app,{selectedId,returnId,rows});window.scrollTo(0,0)}
     }catch{if(current===revision&&hash===location.hash)app.innerHTML='<p class="notice">연결지도를 불러오지 못했어요. <a href="#home">홈으로 돌아가기</a></p>'}
     return;
@@ -213,7 +216,7 @@ async function navigate(){
   styles('study');
   if(!advisor){
     document.querySelector('#app').innerHTML='<div class="route-progress" role="status" aria-label="교재를 불러오는 중"></div>';
-    try{advisor=await import('./app.js?v=exam180')}
+    try{advisor=await import('./app.js?v=intro2')}
     catch{
       if(current===revision&&hash===location.hash)document.querySelector('#app').innerHTML='<p class="notice">교재를 불러오지 못했어요. <a href="#home">전체 교재로 돌아가기</a></p>';
       return;

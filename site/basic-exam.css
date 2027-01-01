@@ -199,3 +199,7 @@
 .be-pages .pf-book .be-columns::before{content:'메모';position:absolute;left:17mm;color:#6b685c;font-size:10pt;margin-top:3mm}
 .be-pages .pf-single .be-content{font-size:4.5mm}
 .be-pages .pf-single .be-visual{max-width:114mm;margin:auto}
+.be-pages .pf-wide .be-columns{grid-template-columns:1fr}
+.be-pages .pf-wide .be-visual{max-width:156mm;width:100%;margin:auto}
+/* 필즈 입문 시험지는 표지·머리글·문제·답란까지 모두 명조 */
+.be-pages:has([data-intro]),.be-pages:has([data-intro]) *{font-family:"Noto Serif KR","AppleMyungjo","Batang",serif!important}

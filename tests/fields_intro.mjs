@@ -8,6 +8,21 @@ import {variants} from '../site/public_variants.js';
 import {fieldsById} from '../site/fields_lessons.js';
 function checkCards(code,visual,answer,original=false){
  if(code!=='8c09'&&code!=='8c10')return;
+ // 교재 그림(□·○ 식)으로 그린 원문항은 화살표 표기가 없으므로 식 자체를 검산한다.
+ if(original&&!visual.includes('→')){
+  const shown=[...visual.matchAll(/>\s*(?:＝)?(\d+)<\/text>/gu)].map(m=>+m[1]).sort((a,b)=>a-b);
+  const equations=answer.split(', ');
+  assert.equal(equations.length,code==='8c09'?1:2);
+  const used=[];
+  for(const equation of equations){
+   const [lhs,rhs]=equation.split('＝');
+   const terms=[...lhs.matchAll(/([＋−]?)(\d+)/g)];
+   assert.equal(terms.reduce((sum,[,op,v])=>sum+(op==='−'?-1:1)*Number(v),0),+rhs);
+   used.push(...terms.map(m=>+m[2]),+rhs);
+  }
+  assert.deepEqual(shown,used.sort((a,b)=>a-b));
+  return;
+ }
  const lines=[...visual.matchAll(/>([^<>]+)→\s*(\d+)<\/text>/gu)];
  const equations=answer.split(', ');
  assert.equal(lines.length,code==='8c09'?1:2);
@@ -53,7 +68,13 @@ for(const row of introRows.filter(r=>+r.chapter>=2&&!r.legacy)){
  const view=svg=>svg.match(/viewBox="([^"]+)"/)[1];
  for(const step of lesson.inkSteps){
   assert(step.onProblem&&step.anchors.every(anchor=>anchor&&item.prompt.includes(anchor)));
-  assert.equal(view(step.figure),view(item.visual));
+  // 원본에 그림이 없는 문항은 문제 쪽이 비고, 풀이 단계끼리만 크기가 같다.
+  assert.equal(view(step.figure),view(lesson.inkSteps[0].figure));
+  // 문제 그림은 판서 여백만 잘라 낸 것: 왼쪽 위와 너비는 같고 높이는 풀이 그림 이하.
+  if(item.visual){
+   const [a,b]=[item.visual,step.figure].map(svg=>view(svg).split(' ').map(Number));
+   assert.deepEqual(a.slice(0,3),b.slice(0,3));assert(a[3]<=b[3]);
+  }
   assert.notEqual(step.figure,item.visual);
  }
 }

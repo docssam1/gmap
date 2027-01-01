@@ -1,5 +1,5 @@
 import {fieldsRows,volumes,concept} from './fields_lessons.js?v=real72';
-import {unitLecturePanel,lectureCollectionFor,mountRealLecture} from './real-lecture.js?v=steps1';
+import {unitLecturePanel,lectureCollectionFor,mountRealLecture} from './real-lecture.js?v=intro2';
 import {videoLinks} from './fields_videos.js';
 import {basicHome} from './basic-home.js';
 
