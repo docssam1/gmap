@@ -1,3 +1,5 @@
+import {hasGeometry,geometry} from "./geometry.js"
+import {hasNext,next} from "./next.js"
 import {matches} from "./matches.js"
 import {inference} from "./inference.js"
 import {hasExtra,extra} from "./more.js"
@@ -49,7 +51,7 @@ const catalogue={
  18:[3,11],21:[5,11],30:[1,4,5,7],22:[6,10,13],23:[1,7,9],24:[1,2,3,4,5,8,9,10,11],
  25:[5,6,7,10,11],26:[0,1,2,3,5,6,8,9,11,12],27:[0,1,2,5],28:[4,11]
 }
-export const supported=(c,j)=>hasExtra(c,j)||!!catalogue[c]?.includes(j)
+export const supported=(c,j)=>hasGeometry(c,j)||hasNext(c,j)||hasExtra(c,j)||!!catalogue[c]?.includes(j)
 export function produce(c,j,level,random=Math.random){
  if(!supported(c,j)||![1,2,3].includes(level))return null
  const L=level-1,choose=(a,b,d)=>[a,b,d][L],rand=(a,b)=>a+Math.floor(random()*(b-a+1))
@@ -61,6 +63,11 @@ export function produce(c,j,level,random=Math.random){
  })
  const emit=(p,a,s,f='')=>[grammar(p),String(a),s.map(grammar),f,[]]
  const size=choose(6,15,32),z=rand(1,size),t=rand(2,5+L*2)
+ if(hasGeometry(c,j)){
+  const v=geometry(c,j,L,rand,sample)
+  return v?[grammar(v[0]),v[1],v[2].map(grammar),v[3],v[4]]:null
+ }
+ if(hasNext(c,j))return next(c,j,L,rand,sample,emit)
  if(c===30)return matches(j,L,rand,emit)
  if(c===21)return inference(j,L,rand,emit,sample)
  if(hasExtra(c,j))return extra(c,j,L,rand,emit,sample)
