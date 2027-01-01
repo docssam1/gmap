@@ -10,7 +10,10 @@ function move(n){if(map){map=false;render();return}pos=Math.max(0,Math.min(v[2].
 function labels(){return ['원문','더 쉽게','같은 난이도','더 어렵게']}
 function draw(w,n){const baseline=w[3]==='<path d="M20 112 L400 112" />';if(baseline&&(!n||!w[4].slice(0,n).some(Boolean)))return '';return w[3]?'<svg viewBox="'+(baseline?'-2 55 424 65':'-18 -12 456 189')+'" role="img" aria-label="문제 그림과 풀이 표시"><g fill="none" stroke="#21394b" stroke-width="1.4" text-anchor="middle">'+w[3]+'</g>'+w[4].slice(0,n>=w[2].length?w[4].length:n).map(t=>'<g class="ink" stroke="#d43f2f" fill="none" stroke-width="2" text-anchor="middle">'+t+'</g>').join('')+'</svg>':''}
 function bridge(){
- const pair=ch===2?[3,[0,0,5,1,9,8,8,9,1,8,10,0,11,10,2,11,4][j]]:ch===16?(j===8?[24,9]:[9,[7,4,8,5,1,5,14,4,5,5,7,14,8,5][j]]):ch===3?[2,[0,0,1,1,3,2,2,3,9,4,10,15,0,4,7,11,4][j]]:ch===9?[16,[0,0,4,2,1,3,6,0,7,4,3,1,6,10,13,2][j]]:ch===24&&j===9?[16,8]:null;
+ const related=ch===17?({1:[8,3],2:[8,7],3:[8,3],4:[8,3],6:[8,7],7:[8,2],8:[8,3],9:[8,10],10:[18,12],12:[8,3],13:[8,3]})[j]:
+ ch===29?({0:[27,13],4:[27,13],5:[27,13],9:[27,13],10:[27,4],11:[27,13],12:[27,13],13:[27,13],14:[27,13]})[j]:
+ ch===30?({2:[8,1],3:[18,12],6:[8,4],8:[8,0],9:[18,12],11:[8,7],13:[8,6],14:[18,12]})[j]:null
+ const pair=related|| (ch===2?[3,[0,0,5,1,9,8,8,9,1,8,10,0,11,10,2,11,4][j]]:ch===16?(j===8?[24,9]:[9,[7,4,8,5,1,5,14,4,5,5,7,14,8,5][j]]):ch===3?[2,[0,0,1,1,3,2,2,3,9,4,10,15,0,4,7,11,4][j]]:ch===9?[16,[0,0,4,2,1,3,6,0,7,4,3,1,6,10,13,2][j]]:ch===24&&j===9?[16,8]:null);
  if(!pair||!units[pair[0]])return '';
  const [a,b]=pair,y=units[a],z=y.bank[b]
  return '<div id=lead>필즈 초급에서 개념 연결하기</div><details><summary>'+esc(y.vol+'권 '+a+'단원 '+y.name+' · '+z.p+'쪽 · '+z.title)+'</summary><p class=plain>'+esc(z.v[0][0])+'</p>'+draw(z.v[0],0)+'<button onclick="start('+a+');pick('+b+')">이 문제로 이동 →</button></details>'

@@ -1,3 +1,6 @@
+import {cover} from './cover.js'
+import {walks} from './walks.js'
+import {sticks} from './sticks.js'
 import {assemble} from './assemblies.js'
 import {logic} from './logic.js'
 import {symbols} from './symbols.js'
@@ -62,7 +65,13 @@ const added={
  28:[1,3,5,6,7,8,9,10,12,13,14,15]
 }
 export const hasRound3=(c,j)=>!!added[c]?.includes(j)
-export const supported=(c,j)=>hasRound3(c,j)||hasGeometry(c,j)||hasNext(c,j)||hasExtra(c,j)||!!catalogue[c]?.includes(j)
+const round4={
+ 17:[1,2,3,4,5,6,7,8,9,10,12,13],
+ 29:[0,4,5,9,10,11,12,13,14],
+ 30:[0,2,3,6,8,9,10,11,12,13,14,15]
+}
+export const hasRound4=(c,j)=>!!round4[c]?.includes(j)
+export const supported=(c,j)=>hasRound4(c,j)||hasRound3(c,j)||hasGeometry(c,j)||hasNext(c,j)||hasExtra(c,j)||!!catalogue[c]?.includes(j)
 export function produce(c,j,level,random=Math.random){
  if(!supported(c,j)||![1,2,3].includes(level))return null
  const L=level-1,choose=(a,b,d)=>[a,b,d][L],rand=(a,b)=>a+Math.floor(random()*(b-a+1))
@@ -74,6 +83,7 @@ export function produce(c,j,level,random=Math.random){
  })
  const emit=(p,a,s,f='')=>[grammar(p),String(a),s.map(grammar),f,[]]
  const size=choose(6,15,32),z=rand(1,size),t=rand(2,5+L*2)
+ if(hasRound4(c,j))return (c===17?cover:c===29?walks:sticks)(j,L,rand,sample)
  if(hasRound3(c,j)){
   if(c===8)return assemble(j,L,rand,sample)
   if(c===28)return logic(j,L,rand,sample,emit)
