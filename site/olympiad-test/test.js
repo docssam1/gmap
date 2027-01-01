@@ -1,4 +1,4 @@
-import {prepareUnitPaper} from './unit-paper.js?v=7';
+import {prepareUnitPaper} from './unit-paper.js?v=8';
 import {paperFields,coverContent,paperStyle} from '../paper-style.js?v=7';
 import {startMembership} from '../member-entry.js?v=guest1';
 await startMembership();
@@ -179,7 +179,7 @@ function paper(retry, key) {
         (key ? '<small class="ref">' + esc(ref) + '</small>' : '') +
         math(key ? r.types[0] : x.item.prompt) +
         '</h3>' +
-        (visual ? '<div class="art'+(x.item.prompt.length>100||+r.chapter===34?' compact':'')+'" data-art="' + i + '"></div>' : '') +
+        (visual ? '<div class="art'+(x.item.prompt.length>100?' compact':'')+'" data-art="' + i + '"></div>' : '') +
         (key
           ? '<div class="answer">' + math(x.key.answer) + '</div><p>' + math(x.key.solution) + '</p>'
           : '<div class="lines"></div><div class="pf-answer">답</div>') +
@@ -230,7 +230,7 @@ function grade() {
           '</b><span class="' +
           (answer.length > 19 ? 'long' : '') +
           '">' +
-          esc(answer) +
+          math(answer) +
           '</span><i>✓</i></button>'
         );
       })
@@ -508,11 +508,11 @@ function detail(i) {
     '번 · ' +
     esc(unitName(row)) +
     '</h2><h3>' +
-    esc(item.prompt) +
+    math(item.prompt) +
     '</h3><div class="art"></div><div class="answer">' +
-    esc(key.answer) +
+    math(key.answer) +
     '</div><p>' +
-    esc(key.solution) +
+    math(key.solution) +
     '</p>';
   if (item.visual) target.querySelector('.art').append(sanitizeVisualMarkup(item.visual));
   if (key.visual) target.append(sanitizeVisualMarkup(key.visual));

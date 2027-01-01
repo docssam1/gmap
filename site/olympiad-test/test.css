@@ -251,7 +251,7 @@ body{background:#f5f4ef}
 .pf-ident .person{display:inline-block;min-width:35mm;vertical-align:bottom;max-width:74mm}
 .printed.pf-book .sheet{margin-left:31mm}
 .printed.pf-book aside{position:absolute;top:42mm;bottom:25mm;width:26mm;padding:3mm;background:#f6f4ed;color:#656557;font-size:10pt}
-.printed.pf-simple .task>b{border-radius:50%;font-size:12pt;color:white;background:var(--ink);height:9mm;line-height:9mm;width:9mm;border:0}
+.printed.pf-simple .sheet .task>b{border-radius:50%;font-size:12pt;color:white;background:var(--ink);height:7mm;line-height:7mm;width:7mm;text-align:center;border:0}
 .printed .task{flex:1 1 0;padding:5mm 0 4mm;gap:2mm}
 .printed .body{min-width:0}
 .printed .task>b{border-top:none;text-align:left;line-height:1.4}
@@ -282,8 +282,12 @@ body{background:#f5f4ef}
 @media print{body{background:white}}
 .pf-ident{display:grid;grid-template-columns:1fr 1.8fr 1fr;padding-left:60mm;text-align:left}
 .printed .art svg[stroke="#25465a"]{stroke-width:1.35}
-.printed.rows-2 .art svg{max-height:68mm;max-width:125mm}
+.printed.rows-2:not(.teacher) .art svg{max-height:68mm;max-width:125mm}
 .printed.teacher .art svg{max-height:54mm}
 .printed.rows-2 .art.compact svg{max-height:48mm}
 .printed .pf-ident .person{min-width:0}
 .printed header strong{max-width:142mm}
+.printed.pf-exam>header strong,.printed.pf-exam>header span{font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.printed.pf-exam .pf-ident{margin:0 0 1mm;padding-block:2mm;font-weight:600}
+.printed.pf-exam .pf-ident .person{border-bottom:.2mm solid #666;margin-left:2mm}
+.printed.pf-exam .pf-answer{font-weight:600}
