@@ -35,7 +35,6 @@ export function sourceLabel(row, mode) {
 
 export async function mountWorksheet(host,{rows,book,unit,api,audience,status}){
   if(!rows.length)return;
-  if(rows.length>20){status.textContent='한 번에 20문항까지 인쇄할 수 있어요. 선택을 줄여 주세요.';return}
   const version=Number(host.dataset.requestVersion||0)+1;
   host.dataset.requestVersion=String(version);
   host.replaceChildren(el('p','worksheet-loading',audience==='teacher'?'교사용 답지를 준비하고 있어요.':'학생용 문제지를 준비하고 있어요.'));

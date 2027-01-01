@@ -1,6 +1,8 @@
 // Rebuild the private Pages payload locally. Only reference positions and rules belong in Git.
-import { readFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { dirname, join } from 'node:path';
 import { sets, bands } from '../site/olympiad-test/sets.js';
 const data = new URL('../site/data/', import.meta.url);
 const read = (p) => JSON.parse(readFileSync(new URL(p + '.json', data), 'utf8'));
@@ -47,6 +49,25 @@ const selections = [
 const folder = new URL('assessments/', data);
 mkdirSync(folder, { recursive: true });
 const edits = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+// Apply editorial changes after sampling so the original variant cannot
+// accidentally reappear among a student's three follow-up exercises.
+const review = JSON.parse(readFileSync(join(dirname(process.argv[2]), 'olympiad-unit-review.json'), 'utf8'));
+const pending = new Set(Object.keys(review));
+const output = new Map();
+function applyReview({ row, modes }) {
+  const edit = review[row.id];
+  if (!edit) return;
+  const { item, key } = modes.main;
+  assert.equal(createHash('sha256').update(item.prompt).digest('hex'), edit.original, row.id);
+  if (edit.type) row.types[0] = edit.type;
+  if (edit.prompt) item.prompt = edit.prompt;
+  if (edit.answer) key.answer = edit.answer;
+  if (edit.solution) key.solution = edit.solution;
+  if (row.id === '09070320aef3e6b808') {
+    for (const mode of Object.values(modes)) mode.item.prompt = item.prompt;
+  }
+  pending.delete(row.id);
+}
 const types = {
   1.4: '파손된 물건의 운반비와 배상금 비교하기',
   1.13: '계단에서 승패로 상대 위치 구하기',
@@ -173,6 +194,13 @@ for (const [id, { chapters }] of Object.entries(sets)) {
     thematic ? a.pos + 0.12 * a.level - (b.pos + 0.12 * b.level) || a.ch - b.ch : a.i - b.i || a.ch - b.ch
   );
   const docs = slots.map(({ ch, n }, i) => item(ch, n, bands[i < 12 ? 0 : i < 24 ? 1 : 2]));
-  writeFileSync(new URL(id + '.json', folder), JSON.stringify(docs));
+  if (!thematic) docs.forEach(applyReview);
+  output.set(new URL(id + '.json', folder), JSON.stringify(docs));
   console.log(id, slots.map(({ ch, n }) => ch + '.' + n).join(' '));
+}
+assert.equal(pending.size, 0, 'Unmatched corrections: ' + [...pending].join(', '));
+for (const [url, content] of output) {
+  if (process.argv.includes('--check')) {
+    assert(JSON.stringify(JSON.parse(readFileSync(url, 'utf8'))) === content, url.href);
+  } else writeFileSync(url, content);
 }

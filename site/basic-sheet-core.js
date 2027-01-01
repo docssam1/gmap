@@ -1,3 +1,4 @@
+import {paperStyle} from './paper-style.js?v=7';
 import {conceptFor} from './learning-map-data.js?v=1';
 
 export function typeOf(row){
@@ -76,13 +77,13 @@ export function record(entries){
   for(const [id,refs] of byId)localStorage.setItem(prefix+id,JSON.stringify([...refs]));
 }
 
-export function snapshot(entries,config,options){
-  return {format:'gmap-fields-basic-1',saved:Date.now(),config:{...config},options:{...options},
+export function snapshot(entries,config,options,format='gmap-fields-basic-1'){
+  return {format,saved:Date.now(),config:{...config},options:{...options},
     items:entries.map(({position,data})=>({position,data}))};
 }
-export function restore(file,fieldsById){
-  const bad=()=>{throw Error('필즈 베이직 시험지 파일을 확인해 주세요.')};
-  if(file?.format!=='gmap-fields-basic-1'||!Array.isArray(file.items)||!file.items.length||
+export function restore(file,fieldsById,format='gmap-fields-basic-1'){
+  const bad=()=>{throw Error('시험지 파일을 확인해 주세요.')};
+  if(file?.format!==format||!Array.isArray(file.items)||!file.items.length||
     !['same','hard','easy'].includes(file.config?.level)||!['type','shuffle','source'].includes(file.config.order)||
     !['original','similar'].includes(file.config.mode)||![1,2,3].includes(file.config.copies)||
     typeof file.options?.title!=='string')bad();
@@ -90,7 +91,7 @@ export function restore(file,fieldsById){
   const entries=file.items.map(({position,data})=>{
     const row=fieldsById.get(data?.source);
     if(!row||!(data.original?data.ref==='original-'+row.id:
-      typeof data.ref==='string'&&data.ref.startsWith(row.id)&&/^[0-9a-f]{24}$/.test(data.ref))||
+      typeof data.ref==='string'&&(format==='gmap-olympiad-1'||data.ref.startsWith(row.id))&&/^[0-9a-f]{24}$/.test(data.ref))||
       typeof data.prompt!=='string'||typeof data.solution!=='string'||data.answer==null||
       typeof data.ref!=='string'||refs.has(data.ref)||!Number.isInteger(position)||position<0||
       position>=file.items.length||positions.has(position))bad();
@@ -98,14 +99,14 @@ export function restore(file,fieldsById){
     return {position,data,row};
   });
   const {title,name,minutes,round,cover}=file.options;
-  return {entries,config:file.config,options:{title:title.slice(0,40),name:String(name||'').slice(0,20),
+  return {entries,config:file.config,options:{...paperStyle(file.options),title:title.slice(0,40),name:String(name||'').slice(0,20),
     minutes:Number(minutes)||'',round:Number(round)||1,cover:!!cover}};
 }
 
 // Keep exact prompts, figures and matching answers even if a generator changes later.
-export async function archive(action,value){
+export async function archive(action,value,dbName='gmap-basic-papers'){
   const db=await new Promise((resolve,reject)=>{
-    const req=indexedDB.open('gmap-basic-papers',1);
+    const req=indexedDB.open(dbName,1);
     req.onupgradeneeded=()=>{
       req.result.createObjectStore('papers',{autoIncrement:true});
       req.result.createObjectStore('index');

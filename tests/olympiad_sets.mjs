@@ -1,3 +1,4 @@
+import {prepareUnitPaper} from '../site/olympiad-test/unit-paper.js';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { area, reviewSet } from '../site/olympiad-test/plan.js';
@@ -13,7 +14,26 @@ if (existsSync(new URL('../home.json', folder))) {
   const used = new Set(),
     ids = new Set();
   for (const [id, set] of Object.entries(sets)) {
-    const docs = JSON.parse(readFileSync(new URL(id + '.json', folder), 'utf8'));
+    const original=JSON.parse(readFileSync(new URL(id + '.json', folder), 'utf8'));
+    const docs=prepareUnitPaper(id,original);
+    if(id.startsWith('u')){
+      for(const [index,doc] of docs.entries()){
+        for(const [mode,{item,key}] of Object.entries(doc.modes)){
+          const old=original[index].modes[mode];
+          assert.equal(key.answer,old.key.answer);
+          assert(!/hint|풀이|힌트|#ce551c/.test(item.prompt+item.visual));
+          if(id==='u1'&&[4,10,16].includes(index+1))assert.match(item.visual,/ Q[^"]+" stroke-dasharray/);
+          if(id==='u13'&&index===20)assert(item.visual.length!==old.item.visual.length && key.visual.includes('L'));
+          if(id==='u25'&&[5,17].includes(index+1))assert(!item.visual&&key.visual);
+          if(id==='u19'&&index===15)assert.equal(item.visual.match(/stroke-dasharray/g).length,3);
+          if(id==='u19'&&index===28)assert.match(item.prompt,/×가 = .*×나 = 다×다/);
+          if(id==='u19'&&index===2){
+            const degrees=[...item.visual.matchAll(/>(\d+)°</g)].map(a=>+a[1]);
+            assert.equal(degrees[0]+degrees[1],parseInt(key.answer));
+          }
+        }
+      }
+    }
     const rows = docs.map((d) => d.row);
     assert.equal(rows.length, 30);
     assert.deepEqual(

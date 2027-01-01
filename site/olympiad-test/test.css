@@ -237,3 +237,57 @@
     display: none;
   }
 }
+:root{--ink:#204c36;--color:#326648;--lite:#eff5ed}
+body{background:#f5f4ef}
+.printed{position:relative;color:#161b18;padding:13mm 15mm 10mm}
+.printed>header{min-height:17mm;height:auto;padding:2mm 0 3mm;background:none;color:var(--ink);border:0;border-bottom:1mm solid}
+.printed>header strong{max-width:145mm;font-size:16pt;overflow-wrap:anywhere}
+.printed>header small{margin-top:1mm}
+.printed>header span{padding:0}
+.printed.pf-exam{--ink:#171717;--color:#171717}
+.printed.pf-exam>header{border-bottom:1mm double}
+.printed.pf-exam>header strong{font-family:"AppleMyungjo","Batang",serif}
+.pf-ident{text-align:right;border-bottom:1px solid;font-size:10pt;padding:1mm 0 2mm;margin:-1mm 0 1mm}
+.pf-ident .person{display:inline-block;min-width:35mm;vertical-align:bottom;max-width:74mm}
+.printed.pf-book .sheet{margin-left:31mm}
+.printed.pf-book aside{position:absolute;top:42mm;bottom:25mm;width:26mm;padding:3mm;background:#f6f4ed;color:#656557;font-size:10pt}
+.printed.pf-simple .sheet .task>b{border-radius:50%;font-size:12pt;color:white;background:var(--ink);height:7mm;line-height:7mm;width:7mm;text-align:center;border:0}
+.printed .task{flex:1 1 0;padding:5mm 0 4mm;gap:2mm}
+.printed .body{min-width:0}
+.printed .task>b{border-top:none;text-align:left;line-height:1.4}
+.printed .body h3,.printed .body p,.practice .body h3{font:400 13pt/1.65 "AppleMyungjo","Batang",serif;word-break:keep-all}
+.printed.teacher .body h3{font:700 12pt/1.5 sans-serif}
+.printed.teacher .body p{font-size:11.5pt}
+.printed .lines{background:none;min-height:0}
+.printed.pf-simple .lines{background:repeating-linear-gradient(0deg,#dfe6dd 0 .23mm,transparent .23mm 10mm)}
+.pf-answer{width:48%;align-self:flex-end;border-bottom:.22mm solid #636961;color:var(--ink);font-size:10.5pt;padding-bottom:1.5mm}
+.pf-frac{display:inline-flex;vertical-align:middle;flex-direction:column;line-height:1.05;text-align:center;margin:0 .1em;font-size:.92em}
+.pf-frac span{padding:.08em .18em}
+.pf-frac span+span{border-top:1px solid}
+.printed:is(.rows-4,.rows-6) .sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,1fr);grid-auto-flow:column;column-gap:8mm;position:relative}
+.printed.rows-6 .sheet{grid-template-rows:repeat(3,1fr)}
+.printed:is(.rows-4,.rows-6) .sheet::before{content:'';position:absolute;left:50%;top:2mm;bottom:2mm;border-left:.2mm solid #caced0}
+.printed.rows-4 .task:nth-child(3),.printed.rows-6 .task:nth-child(4){border-top:0}
+.printed:is(.rows-4,.rows-6) .task{grid-template-columns:7mm 1fr;gap:1.5mm;padding:4mm 0}
+.printed:is(.rows-4,.rows-6) .task>b{font-size:11.5pt}
+.printed:is(.rows-4,.rows-6) .body h3{font-size:10.8pt;line-height:1.54}
+.printed:is(.rows-4,.rows-6) .pf-answer{width:80%}
+.printed.rows-4 .art svg{max-height:47mm}
+.printed.rows-6 .art svg{max-height:32mm}
+.printed.pf-book:is(.rows-4,.rows-6) .sheet{margin-left:19mm}
+.printed.pf-book:is(.rows-4,.rows-6) aside{width:16mm}
+.printed .art svg,.practice .art svg{font-family:"AppleMyungjo","Batang",serif;max-width:113mm}
+.printed .art svg[stroke="#25465a"],.practice .art svg[stroke="#25465a"]{stroke:#191919;fill:#161616;stroke-width:1.55}
+.printed .art svg text,.practice .art svg text{font-weight:400;fill:#151515}
+@media print{body{background:white}}
+.pf-ident{display:grid;grid-template-columns:1fr 1.8fr 1fr;padding-left:60mm;text-align:left}
+.printed .art svg[stroke="#25465a"]{stroke-width:1.35}
+.printed.rows-2:not(.teacher) .art svg{max-height:68mm;max-width:125mm}
+.printed.teacher .art svg{max-height:54mm}
+.printed.rows-2 .art.compact svg{max-height:48mm}
+.printed .pf-ident .person{min-width:0}
+.printed header strong{max-width:142mm}
+.printed.pf-exam>header strong,.printed.pf-exam>header span{font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.printed.pf-exam .pf-ident{margin:0 0 1mm;padding-block:2mm;font-weight:600}
+.printed.pf-exam .pf-ident .person{border-bottom:.2mm solid #666;margin-left:2mm}
+.printed.pf-exam .pf-answer{font-weight:600}

@@ -5,7 +5,7 @@ export function landing(host,course,units,last,review,library={families:[]}){
     <header class="gmap-home-hero"><div><h1>3% 올림피아드<br>1과정 어드바이저</h1><p><span class="book-links"><a class="hub-back" href="#series/olympiad">← 올림피아드 전체 과정</a>${consultation}</span></p><button type="button" class="gmap-watch">▶ 소개 영상 보기 · 1분 32초</button></div>
       <div class="gmap-trace"><svg viewBox="0 0 320 232" aria-hidden="true"><path fill="none" stroke="#178875" stroke-width="4" stroke-dasharray="6 6" d="M25 166Q-5 28 122 65T283 30M161 105Q179 195 290 184"/><circle cx="26" cy="164" r="13" fill="#ffcc46"/><path d="M252 49l18-31 18 31z" fill="#f77758"/><rect x="269" y="163" width="32" height="32" rx="5" fill="#639eef" transform="rotate(18 285 179)"/></svg><img src="./docssam.webp" alt="엄지손가락을 든 독쌤"></div></header>
     <div class="gmap-home-actions">
-      <a class="gmap-start" href="#chapters"><strong>단원별 문제</strong><span>${chapterCount}개 단원 · ${course.play}문항</span><b><i aria-hidden="true">↗</i></b></a>
+      <a class="gmap-start" href="#chapters"><strong>어드바이저</strong><span>${chapterCount}개 단원 · ${course.play}문항</span><b><i aria-hidden="true">↗</i></b></a>
       <a class="gmap-bank" href="#bank/olympiad"><strong>문제은행</strong><span>시험지 만들기</span><b aria-hidden="true">↗</b></a>
       <a class="gmap-test" href="./olympiad-test/"><strong>진단평가</strong><span>사전 · 영역별 · 단원별</span><b aria-hidden="true">↗</b></a>
       <a class="gmap-check" href="./olympiad-test/?unit=all"><strong>성취도 점검</strong><span>전 단원 · 36문항</span><b aria-hidden="true">↗</b></a>

@@ -1,3 +1,5 @@
+import {prepareUnitPaper} from './unit-paper.js?v=8';
+import {paperFields,coverContent,paperStyle} from '../paper-style.js?v=7';
 import {startMembership} from '../member-entry.js?v=guest1';
 await startMembership();
 import {reportContact,addTestContact} from '../report-contact.js';
@@ -25,13 +27,18 @@ let units,
   mode,
   copies,
   revision = 0;
+const unitSet = () => sets[book.value]?.kind === '단원별';
+const part = () => Math.floor(Number(book.value.slice(1))/6)+1;
+let style={...paperStyle({perPage:4}),cover:true},customTitle='';
+let sourceDocs;
+
 const unitName = (r) => r.chapter + '단원 ' + r.unit;
 const title = () =>
-  sets[book.value]?.name ||
+  (unitSet() ? '단원평가 제'+part()+'회' : sets[book.value]?.name) ||
   (book.value === 'all' ? '성취도 점검' : book.value === 'pre' ? '사전 진단' : book.value + '단원 평가');
 const subtitle = () =>
   sets[book.value]
-    ? sets[book.value].chapters.join('·') + '단원'
+    ? unitSet() ? sets[book.value].name : sets[book.value].chapters.join('·') + '단원'
     : book.value === 'all'
       ? '전 단원 핵심문제'
       : book.value === 'pre'
@@ -67,9 +74,12 @@ async function select() {
     }
     await Promise.all(Array.from({ length: 6 }, worker));
     if (rev !== revision) return;
-    docs = result;
+    sourceDocs = prepareUnitPaper(id,result);
+    docs = sourceDocs;
+    style = {...style,range:undefined,subtitle:'',cover:cover.checked};
+    customTitle = '';
     if (!records.has(id)) records.set(id, new Set());
-    marks = records.get(id);
+    marks = new Set(records.get(id));
     copies = 1;
     document.title = course + ' · ' + title();
     document.querySelectorAll('#bar button').forEach((b) => (b.disabled = false));
@@ -77,7 +87,7 @@ async function select() {
     byId('forms').innerHTML = Object.entries(sets)
       .filter(([, v]) => v.kind === group)
       .map(
-        ([k, v]) => '<button data-form="' + k + '" aria-pressed="' + (k === id) + '">' + esc(v.name) + '</button>'
+        ([k, v]) => '<button data-form="' + k + '" aria-pressed="' + (k === id) + '">' + esc((group==='단원별' ? (Math.floor(+k.slice(1)/6)+1)+'회 · ' : '')+v.name) + '</button>'
       )
       .join('');
     document
@@ -88,7 +98,7 @@ async function select() {
           b.dataset.group === (group || (['pre', 'all'].includes(id) ? id : 'single'))
         )
       );
-    byId('scope').textContent = group ? '30문항　기본 12 · 응용 12 · 심화 6' : '';
+    updateScope();
     show('paper');
   } catch (e) {
     if (rev === revision) {
@@ -97,24 +107,21 @@ async function select() {
     }
   }
 }
-function front(label, total) {
-  return (
-    '<section class="page front"><div class="graph"><div class="panel"><div class="cap">지필드 영재교육　·　사고력 수학</div><div class="cent"><div class="emblem">G</div><b>' +
-    course +
-    '</b><h1>' +
-    label +
-    '</h1><b>' +
-    esc(subtitle()) +
-    '</b></div><div class="count"><b>' +
-    (sets[book.value] && mode === 'paper' ? sets[book.value].kind + ' 성취도 평가' : title()) +
-    '</b><span>' +
-    total +
-    '문항</span></div><div class="personal"><b>이름</b><span class="person"></span><b>날짜</b><span></span></div><div class="notes">' +
-    (mode === 'key' || mode === 'explain'
-      ? '풀이 방법이 달라도 문제의 조건을 모두 만족하면 정답으로 표시하세요.'
-      : '무엇을 구해야 하는지 먼저 읽어 보세요. 빈 곳에 풀이를 쓰고 답과 단위를 확인하세요.') +
-    '</div><div class="brand">G FIELD　·　GMAP</div></div></div></section>'
-  );
+function updateScope(){
+  byId('scope').textContent=sets[book.value]?docs.length+'문항　'+bands.map(name=>name+' '+docs.filter(d=>band(d.row)===name).length).join(' · '):'';
+}
+function printScope(){
+  return unitSet() && docs.length!==sourceDocs.length
+    ? [...new Set(docs.map(d=>d.row.chapter))].join('·')+'단원' : subtitle();
+}
+function math(value){
+  return esc(value).replace(/(\d+|나)\/(\d+|가|\(가\+\d+\))/g,(_,n,d)=>
+    '<span class="pf-frac"><span>'+n+'</span><span>'+d.replace(/[()]/g,'')+'</span></span>');
+}
+function front(label,total){
+  const el=document.createElement('section');
+  el.className='page front';
+  return coverContent(el,{...style,title:label,name:student.value.trim(),subtitle:style.subtitle||printScope()},course,total).outerHTML;
 }
 function page(label, sub, content, no, cls = '') {
   return (
@@ -135,17 +142,28 @@ function page(label, sub, content, no, cls = '') {
 }
 function paper(retry, key) {
   const list = retry ? reviewSet(docs, marks, copies) : docs.map((d) => ({ row: d.row, ...d.modes.main }));
-  const label = (retry ? '오답 유사문제' : title()) + (key ? ' 정답과 풀이' : '');
+  const label = (retry ? '오답 유사문제' : (customTitle||title())) + (key ? ' 정답과 풀이' : '');
   let html = cover.checked ? front(label, list.length) : '',
     no = 0;
+  const density=x=>unitSet()&&style.practicePerPage&&band(x.row)!=='기본'?style.practicePerPage:style.perPage;
   for (let i = 0; i < list.length;) {
     const first = i;
     let body = '';
     // Give long solutions and detailed answer drawings the full page.
     const large = (x) =>
       key && (x.key.solution.length + x.key.answer.length > 270 || (x.key.visual && x.key.solution.length > 150));
-    const count = large(list[i]) || (list[i + 1] && large(list[i + 1])) ? 1 : 2;
-    for (; i < Math.min(first + count, list.length); i++) {
+    let count = key ? (list.slice(i,i+2).some(large)?1:2) : density(list[i]);
+    let limit=list.length;
+    if(!key){
+      for(let j=i+1;j<Math.min(i+count,list.length);j++){
+        if(density(list[j])!==count){limit=j;break}
+      }
+    }
+    // Protect work space when the requested density would crowd figures or long text.
+    if(count===6&&list.slice(i,Math.min(i+count,limit)).some(x=>x.item.visual||x.item.prompt.length>105||x.item.prompt.includes('\n')))count=4;
+    if(count===4&&list.slice(i,Math.min(i+count,limit)).some(x=>(x.item.visual&&[4,15,21,27,33].includes(+x.row.chapter))||x.item.prompt.length>155||
+      (x.item.visual&&x.item.prompt.length>112)||x.item.prompt.split('\n').length>5))count=2;
+    for (; i < Math.min(first + count, limit); i++) {
       const x = list[i],
         r = x.row;
       const ref =
@@ -158,24 +176,33 @@ function paper(retry, key) {
         '<article class="task"><b>' +
         pad(i + 1) +
         '</b><div class="body"><h3>' +
-        (key || retry || r.testItem ? '<small class="ref">' + esc(ref) + '</small>' : '') +
-        esc(key ? r.types[0] : x.item.prompt) +
+        (key ? '<small class="ref">' + esc(ref) + '</small>' : '') +
+        math(key ? r.types[0] : x.item.prompt) +
         '</h3>' +
-        (visual ? '<div class="art" data-art="' + i + '"></div>' : '') +
+        (visual ? '<div class="art'+(x.item.prompt.length>100?' compact':'')+'" data-art="' + i + '"></div>' : '') +
         (key
-          ? '<div class="answer">' + esc(x.key.answer) + '</div><p>' + esc(x.key.solution) + '</p>'
-          : '<div class="lines"></div>') +
+          ? '<div class="answer">' + math(x.key.answer) + '</div><p>' + math(x.key.solution) + '</p>'
+          : '<div class="lines"></div><div class="pf-answer">답</div>') +
         '</div></article>';
     }
+    if(!key&&count===4&&i-first===2)count=2;
     html += page(
-      label + (sets[book.value] ? '<small>' + esc(subtitle()) + '</small>' : ''),
+      esc(label) + '<small>'+esc([course,printScope()].join('　·　'))+'</small>',
       pad(first + 1) + (i > first + 1 ? ' – ' + pad(i) : '') + '번',
       body,
       ++no,
-      key ? 'teacher' : ''
+      'printed pf-'+style.layout+' rows-'+count+(key?' teacher':'')
     );
   }
   out.innerHTML = html;
+  for(const page of out.querySelectorAll('.printed')){
+    const foot=page.querySelector('footer');
+    foot.querySelector('b').textContent=style.publisher;
+    if(!style.numbering)foot.querySelector('strong').remove();
+    if(!key&&style.layout==='exam')page.querySelector('header').insertAdjacentHTML('afterend',
+      '<div class="pf-ident"><span>반</span><span>이름　<span class="person"></span></span><span>날짜</span></div>');
+    if(!key&&style.layout==='book')page.querySelector('.sheet').insertAdjacentHTML('beforebegin','<aside>메모</aside>');
+  }
   for (const el of out.querySelectorAll('[data-art]')) {
     const x = list[el.dataset.art];
     el.append(sanitizeVisualMarkup((key ? x.key : x.item).visual));
@@ -188,7 +215,7 @@ function grade() {
     ' · ' +
     title() +
     '</h1><p>맞힌 답만 눌러 주세요. 선택하지 않은 번호는 오답으로 처리합니다.</p><h2>' +
-    esc(subtitle()) +
+    esc(printScope()) +
     '</h2><div class="buttons">' +
     docs
       .map(({ row, modes }, i) => {
@@ -203,7 +230,7 @@ function grade() {
           '</b><span class="' +
           (answer.length > 19 ? 'long' : '') +
           '">' +
-          esc(answer) +
+          math(answer) +
           '</span><i>✓</i></button>'
         );
       })
@@ -334,7 +361,7 @@ function report() {
   const missed = rows.length - marks.size;
   const summary =
     '<h2>' +
-    esc(subtitle()) +
+    esc(printScope()) +
     '</h2><div class="summary"><section>성취도<strong>' +
     rate(marks.size, rows.length) +
     '</strong></section><section>맞힌 문제<strong>' +
@@ -372,7 +399,7 @@ function report() {
       '단원별 성취도',
       title(),
       '<h2>' +
-        esc(subtitle()) +
+        esc(printScope()) +
         '</h2><table class="byunit"><thead><tr><th>단원</th><th>정답</th><th>정답률</th><th>오답 번호 · 먼저 복습할 유형</th></tr></thead><tbody>' +
         items +
         '</tbody></table><p class="caution">이번 시험에 나온 문제만 집계했습니다. 적은 문항으로 평가한 단원은 단원 연습에서 한 번 더 확인하세요.</p>',
@@ -439,12 +466,7 @@ function appendPractice(no) {
           return (
             '<article class="task"><b>' +
             (round ? '유사<br>' + round : '오답<br>' + pad(i + 1)) +
-            '</b><div class="body"><h3><small class="ref">' +
-            esc(unitName(row)) +
-            ' · ' +
-            band(row) +
-            '</small>' +
-            esc(item.prompt) +
+            '</b><div class="body"><h3>' + math(item.prompt) +
             '</h3>' +
             (item.visual
               ? '<div class="art" data-practice="' +
@@ -456,7 +478,7 @@ function appendPractice(no) {
         })
         .join('');
       html += page(
-        '오답 ' + (i + 1) + '번 · ' + esc(row.types[0]),
+        '오답 ' + (i + 1) + '번',
         j ? '유사문제 계속' : '다시 풀기',
         body,
         no++,
@@ -486,11 +508,11 @@ function detail(i) {
     '번 · ' +
     esc(unitName(row)) +
     '</h2><h3>' +
-    esc(item.prompt) +
+    math(item.prompt) +
     '</h3><div class="art"></div><div class="answer">' +
-    esc(key.answer) +
+    math(key.answer) +
     '</div><p>' +
-    esc(key.solution) +
+    math(key.solution) +
     '</p>';
   if (item.visual) target.querySelector('.art').append(sanitizeVisualMarkup(item.visual));
   if (key.visual) target.append(sanitizeVisualMarkup(key.visual));
@@ -511,7 +533,7 @@ function show(next, returning = false) {
     b.setAttribute('aria-pressed', b.dataset.mode === mode);
   byId('print').disabled = mode === 'mark';
   byId('print').textContent = mode === 'report' && marks.size < docs.length ? '진단지 + 오답·유사 인쇄' : '인쇄';
-  cover.disabled = ['mark', 'report'].includes(mode);
+  byId('paper-setup').disabled=cover.disabled = ['mark', 'report'].includes(mode);
   if (mode === 'mark') grade();
   else if (mode === 'report') report();
   else {
@@ -531,6 +553,8 @@ out.onclick = (e) => {
     const id = docs[b.dataset.index].row.id;
     if (marks.has(id)) marks.delete(id);
     else marks.add(id);
+    const saved=records.get(book.value);
+    marks.has(id)?saved.add(id):saved.delete(id);
     b.setAttribute('aria-pressed', marks.has(id));
     tally();
   } else if (b.dataset.copies) {
@@ -544,7 +568,43 @@ out.onclick = (e) => {
 };
 byId('print').onclick = () => window.print();
 student.oninput = names;
-cover.onchange = () => show(mode);
+cover.onchange = () => { style.cover=cover.checked;show(mode,true); };
+const dialog=byId('paper-dialog');
+byId('paper-cancel').onclick=()=>dialog.close();
+byId('paper-setup').onclick=()=>{
+  const groups=unitSet()&&['paper','key'].includes(mode)
+    ? sets[book.value].chapters.map(ch=>{
+      const rows=sourceDocs.filter(d=>+d.row.chapter===ch);
+      return [String(ch),unitName(rows[0].row),rows.length];
+    }):[];
+  const fields=paperFields(style,groups,unitSet()?'test':undefined);
+  const name=byId('paper-title');
+  name.value=customTitle||title();
+  fields.root.querySelector('.pf-input input').placeholder=printScope();
+  byId('paper-fields').replaceChildren(fields.root);
+  const boxes=[...fields.root.querySelectorAll('.pf-scope input')];
+  const apply=dialog.querySelector('.primary');
+  fields.root.onchange=()=>{apply.disabled=boxes.length>0&&!boxes.some(b=>b.checked)};
+  fields.root.onchange();
+  dialog.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    const next=fields.read();
+    if(groups.length){
+      if(!next.range.length)return;
+      const memory=records.get(book.value);
+      for(const {row} of docs)marks.has(row.id)?memory.add(row.id):memory.delete(row.id);
+
+      docs=sourceDocs.filter(d=>next.range.includes(String(d.row.chapter)));
+      marks=new Set(docs.map(d=>d.row.id).filter(id=>memory.has(id)));
+
+      updateScope();
+    }else next.range=style.range;
+    style=next;cover.checked=style.cover;
+    customTitle=name.value.trim();
+    dialog.close();show(mode,true);
+  };
+  dialog.showModal();
+};
 async function init() {
   try {
     ({ units } = await load('home'));

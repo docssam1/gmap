@@ -1,3 +1,4 @@
+import {paperFields,paperStyle,coverContent} from './paper-style.js?v=7';
 // Fields Basic 시험지: 설정 대화상자와 A4 시험지 페이지 생성.
 const DEFAULT_TITLE='필즈 베이직 유사문제';
 const PALETTE=[ // 파랑, 황토, 보라, 자홍, 초록, 주황, 파랑, 갈색, 청록
@@ -23,8 +24,8 @@ function paint(node,options){
   node.style.setProperty('--be-light',light);
 }
 
-export function examSettings(onChange){
-  const options={cover:true,title:DEFAULT_TITLE,name:'',round:1,minutes:''};
+export function examSettings(onChange,defaultTitle=DEFAULT_TITLE,kind){
+  const options={...paperStyle(),cover:true,title:defaultTitle,name:'',round:1,minutes:''};
   const root=el('div','be-settings');
   const open=el('button','be-open');
   open.type='button';
@@ -49,23 +50,22 @@ export function examSettings(onChange){
     Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));
     return n;
   };
-  const cover=input('checkbox'),title=input('text',{maxlength:40}),name=input('text',{maxlength:20}),
+  const title=input('text',{maxlength:40}),name=input('text',{maxlength:20}),
     round=input('number',{min:1,max:99,step:1,required:''}),
     minutes=input('number',{min:1,max:300,step:1,inputmode:'numeric'});
-  const coverRow=el('label','be-check');
-  coverRow.append(cover,el('span','','표지 넣기'));
+  const fields=paperFields(options,[],kind);
   const actions=el('div','be-actions'),cancel=el('button','be-cancel','취소'),apply=el('button','be-apply','적용');
   cancel.type='button';apply.type='submit';
   actions.append(cancel,apply);
-  form.append(heading,coverRow,field('시험지 제목',title),field('학생 이름 (선택)',name),
-    field('회차',round,'1~99, 회차에 따라 색이 바뀝니다.'),field('제한 시간 (분, 선택)',minutes),actions);
+  form.append(heading,field('시험지 제목',title),fields.root,field('학생 이름 (선택)',name),
+    field('회차',round),field('제한 시간 (분, 선택)',minutes),actions);
   dialog.append(form);
   root.append(open,dialog);
 
   const show=()=>{current.textContent=titleOf(options);};
   show();
   open.onclick=()=>{
-    cover.checked=options.cover;title.value=options.title;name.value=options.name;
+    fields.reset(options);title.value=options.title;name.value=options.name;
     round.value=String(options.round);minutes.value=String(options.minutes);
     dialog.showModal();
   };
@@ -75,8 +75,8 @@ export function examSettings(onChange){
     const r=Number(round.value),m=minutes.value.trim();
     if(!Number.isInteger(r)||r<1||r>99){round.setCustomValidity('1~99 사이 숫자를 입력하세요.');round.reportValidity();return;}
     round.setCustomValidity('');
-    options.cover=cover.checked;
-    options.title=title.value.trim()||DEFAULT_TITLE;
+    Object.assign(options,fields.read());
+    options.title=title.value.trim()||defaultTitle;
     options.name=name.value.trim();
     options.round=r;
     options.minutes=m&&Number(m)>0?Math.min(300,Math.trunc(Number(m))):'';
@@ -171,14 +171,22 @@ function listPage(chunk,start,total,pageNo,teacher,options){
   if(teacher==='answers'||teacher==='solutions')page.classList.add('bm-'+teacher);
   if(!teacher&&!options.cover)meta.textContent='이름　'+(options.name||'_________________')+'　'+(options.minutes?'제한 시간 '+options.minutes+'분':'');
   const body=el('div','be-columns');
-  const split=teacher==='answers'?Math.ceil(chunk.length/2):chunk.length<=2?1:2;
+  const style=paperStyle(options);
+  const single=!teacher&&style.perPage===2;
+  if(!teacher){
+    page.classList.add('pf-'+style.layout);
+    if(style.layout==='exam')meta.textContent='반　　　　　　　 이름　'+(options.name||'_________________')+'　　 날짜　________________'+(options.minutes?'　　 '+options.minutes+'분':'');
+    if(single)page.classList.add('pf-single');
+  }
+  const split=single?chunk.length:teacher==='answers'?Math.ceil(chunk.length/2):chunk.length<=2?1:chunk.length<=4?2:3;
   [chunk.slice(0,split),chunk.slice(split)].forEach((part,c)=>{
+    if(single&&c)return;
     const col=el('div','be-column');
     part.forEach((b,i)=>col.append(item(b,start+c*split+i+1,teacher)));
     body.append(col);
   });
   const foot=el('footer','be-foot');
-  foot.append(el('span','','지필드 영재교육　'+pageNo));
+  foot.append(el('span','',style.publisher+(style.numbering?'　'+pageNo:'')));
   page.append(head);
   if(meta.textContent)page.append(meta);
   page.append(body,foot);
@@ -188,10 +196,18 @@ function listPage(chunk,start,total,pageNo,teacher,options){
 export function examPages(blocks,teacher,options){
   const root=el('div','be-pages');
   const list=[...blocks];
-  if(!teacher&&options.cover)root.append(coverPage(list.length,options));
-  const step=teacher==='answers'?20:teacher==='solutions'?4:teacher?2:4;
+  const style=paperStyle(options);
+  if(!teacher&&options.cover){
+    const page=el('section','be-page');
+    root.append(options.design?coverContent(page,{...options,title:titleOf(options)},'GMAP　 ·　제'+roundOf(options)+'회',list.length):coverPage(list.length,options));
+  }
+  const density=b=>teacher==='answers'?20:teacher==='solutions'?4:teacher?2:
+    b.dataset.practice==='1'&&style.practicePerPage?style.practicePerPage:style.perPage;
   for(let i=0,p=1;i<list.length;p++){
+    const step=density(list[i]);
     let chunk=list.slice(i,i+step);
+    const boundary=chunk.findIndex(b=>density(b)!==step);
+    if(boundary>0)chunk=chunk.slice(0,boundary);
     if(teacher==='answers'){
       // Answer pictures need more room than a short numeric key.
       const weight=block=>Math.max(16,9+Math.ceil(block.querySelector('.worksheet-answer').textContent.length/17)*6)
@@ -203,19 +219,21 @@ export function examPages(blocks,teacher,options){
         chunk.pop();
       }
     }
-    if(!teacher&&chunk.some(b=>b.dataset.long))chunk=chunk.slice(0,2);
+    if(!teacher&&step===6&&chunk.some(b=>b.querySelector('.be-visual')||b.textContent.length>90))chunk=chunk.slice(0,4);
+    if(!teacher&&chunk.some(b=>b.dataset.long||b.textContent.length>(style.layout==='book'?115:135)||
+      (b.querySelector('.be-visual')&&b.textContent.length>84)))chunk=chunk.slice(0,2);
     if(teacher==='solutions'&&chunk.some(b=>b.querySelector('.worksheet-answer').textContent.length+
         b.querySelector('.worksheet-solution').textContent.length>140))chunk=chunk.slice(0,2);
-    root.append(listPage(chunk,i,list.length,p,teacher,options));
+    root.append(listPage(chunk,i,list.length,p,teacher,{...options,perPage:step}));
     i+=chunk.length;
   }
   return root;
 }
 
 // The viewer and print share the same DOM. Only the current spread is scaled on screen.
-export function examViewer(host,actions,previous){
+export function examViewer(host,actions,previous,defaultTitle,kind){
   let index=0,pages=[],isKey=false;
-  const settings=examSettings(()=>{index=0;rebuild()});
+  const settings=examSettings(()=>{index=0;rebuild()},defaultTitle,kind);
   if(previous){
     Object.assign(settings.options,previous);
     settings.element.querySelector('.be-open-title').textContent=titleOf(settings.options);

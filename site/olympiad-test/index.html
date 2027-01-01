@@ -6,8 +6,8 @@
     <link rel="icon" href="data:," />
     <title>3% 올림피아드 1과정 · 진단평가</title>
     <link rel="stylesheet" href="../pre1031/print.css?v=fast1" />
-    <link rel="stylesheet" href="test.css?v=sets1" />
-  <link rel="stylesheet" href="../report-contact.css" /><link rel="stylesheet" href="../stamp.css"><link rel="stylesheet" href="../member.css?v=pw1"></head>
+    <link rel="stylesheet" href="test.css?v=paper8" />
+  <link rel="stylesheet" href="../report-contact.css" /><link rel="stylesheet" href="../stamp.css"><link rel="stylesheet" href="../member.css?v=pw1"><link rel="stylesheet" href="../paper-style.css?v=7"></head>
   <body>
     <header id="bar">
       <a href="../#olympiad/1" id="back">← 3% 1과정</a>
@@ -19,7 +19,7 @@
         <button data-mode="paper">시험지</button><button data-mode="key">정답·풀이</button
         ><button data-mode="mark">채점</button><button data-mode="report">진단 보기</button>
       </nav>
-      <label><input id="cover" type="checkbox" checked /> 표지</label
+      <button id="paper-setup">표지 · 시험지 설정</button><label><input id="cover" type="checkbox" checked /> 표지</label
       ><input id="student" placeholder="이름 (선택)" aria-label="학생 이름" maxlength="20" autocomplete="off" />
       <button id="print">인쇄</button>
     </header>
@@ -33,7 +33,14 @@
       <form method="dialog"><button>닫기 ×</button></form>
       <section></section>
     </dialog>
+    <dialog id="paper-dialog" aria-labelledby="paper-heading">
+      <form><h2 id="paper-heading">표지 · 시험지 설정</h2>
+        <label>시험지 이름 <input type="text" id="paper-title" maxlength="40" /></label>
+        <div id="paper-fields"></div>
+        <div class="pf-actions"><button type="button" id="paper-cancel">취소</button><button class="primary">적용</button></div>
+      </form>
+    </dialog>
     <main id="out"></main>
-    <script type="module" src="test.js?v=guest1"></script>
+    <script type="module" src="test.js?v=paper8"></script>
   </body>
 </html>

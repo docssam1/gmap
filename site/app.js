@@ -2,22 +2,29 @@ import {isBasic,loadBasic} from './basic-loader.js';
 let fieldsUI;
 import {deskNav,leaveDesk,fieldsHome} from './basic-landing.js?v=chat2';
 import {introIds,introRows,introById,introVolumes,loadIntro,connectOnDemand} from './intro-loader.js';
-import {bookBank} from './book-bank.js?v=unit1';
+import {bookBank} from './book-bank.js?v=exam180';
 import {mountConceptMap} from './learning-map.js?v=steps1';
 import {conceptFor,hintSteps} from './learning-map-data.js?v=1';
 import { linkedBookLabel } from './worksheet.js';
 import {typeFor} from './types.js';
 import {strategyFor} from './strategy16.js';
 import {materials,videoTab,hasMaterials} from './materials.js';
-import {activeCourse,concepts,landing,chapters,familyPage} from './olympiad.js?v=oly2';
-import {advisor} from './advisor.js';
+import {activeCourse,concepts,landing,chapters,familyPage} from './olympiad.js?v=advisor1';
+import {advisor} from './advisor.js?v=advisor1';
 import {mountPlayer} from './player.js';
 import {mountLesson} from './lesson.js?v=steps1';
 import {mountConnections} from './connections.js?v=docssam3';
-import {mountSelection} from './selection.js?v=unit1';
+import {mountSelection} from './selection.js?v=exam180';
 import {mountMap} from './map.js?v=docssam3';
-import {batchPicker} from './batch.js?v=pair1';
-let batch;
+import {batchPicker} from './batch.js?v=units4';
+let batch,olympiadUI;
+async function bankUI(){
+  const [{lazyMaker},{olympiadSheet},{basicBank}]=await Promise.all([
+    import('./basic-bank-route.js?v=units4'),import('./olympiad-sheet.js?v=units4'),import('./basic-bank.js?v=units4')
+  ]);
+  const catalog=async()=>new Map((await api('/api/bank?id='+shelf.books[0].id)).map(r=>[r.id,r]));
+  return {basicBank,basicMaker:()=>lazyMaker({...olympiadSheet(api),catalog})};
+}
 const app=document.querySelector('#app'), modal=document.querySelector('#map');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wrap=(s,cls='notice')=>'<p class="'+cls+'">'+esc(s)+'</p>';
@@ -117,6 +124,9 @@ function unit(b,rows,solve=false){
     const playable=rows.filter(r=>r.play);
     app.innerHTML='<section class="page course-unit">'+crumbs([tag(b.name,solve?'solutions':'chapters'),esc(unitName(u))])+'<h1>'+esc(unitName(u))+'</h1><p class="course-unit-intro">비슷한 문제를 만들려면 문제를 골라 주세요. 다시 누르면 선택이 풀려요.</p><div class="course-question-list"></div></section>';
     const listHost=app.querySelector('.course-question-list');
+    const bank=document.createElement('a');
+    bank.href='#bank/olympiad/'+u.chapter;bank.textContent='이 단원 문제은행 ↗';bank.className='lab-entry';
+    listHost.before(bank);
     if(solve)app.querySelector('.course-unit-intro').textContent='문제 번호를 고르면 풀이가 바로 열려요.';
     const topic=concepts.find(t=>t.chapter===Number(u.chapter));
     if(topic&&shelf.review){
@@ -393,7 +403,7 @@ export async function render(){
   window.scrollTo(0,0);
   try{
     if(fields&&!fieldsUI){
-      const [ui]=await Promise.all([import('./basic-ui.js?v=guest1'),loadBasic()]);
+      const [ui]=await Promise.all([import('./basic-ui.js?v=units4'),loadBasic()]);
       if(rev!==epoch)return;
       fieldsUI=ui;
     }
@@ -410,7 +420,16 @@ export async function render(){
       batch=batchPicker(api,shelf.books[0]);
       document.querySelector('#mode').textContent=shelf.review&&!shelf.public?'교사용 미리보기':'';
     }
-    batch.useBook(scope,fieldsUI);
+    if(olympiad&&!olympiadUI){
+      olympiadUI=await bankUI();
+      if(rev!==epoch)return;
+    }
+    if(olympiad&&['bank','variants'].includes(path)){
+      document.body.classList.add('basic-desk');
+      document.body.dataset.desk=path;
+      document.querySelector('#lab-link').hidden=true;
+    }
+    batch.useBook(scope,olympiad?olympiadUI:fieldsUI);
     selection.useBook(scope,bankTitle,activeCourse);
     batch.refresh();selection.refresh();
     if(!(fields&&!intro&&['fields','bank'].includes(path))&&['unit','q','paper','search','bank','book','fields','fields-intro','lab','variants'].includes(path) && shelf.hasIllustrations && !window.providerCSS){
@@ -420,7 +439,7 @@ export async function render(){
     if(path==='variants'){removePlayer=batch.dispose;await batch.show(app);return}
     document.querySelector('#course-link').classList.toggle('active',['chapters','solutions','unit'].includes(path));
     document.querySelector('#lab-link').classList.toggle('active',path==='lab');
-    document.querySelector('#lab-link').hidden=!olympiad||!shelf.review;
+    document.querySelector('#lab-link').hidden=path==='bank'||!olympiad||!shelf.review;
     if(path==='learning-map'){mountConceptMap(app,{selectedId:a,returnId:b,rows:fieldsRows});return}
     if(path==='fields'){
       if(a==='test'){
@@ -471,7 +490,7 @@ export async function render(){
     else if(path==='bank'){
       const rows=intro?introRows:fields?fieldsRows:await api('/api/bank?id='+course.id);
       if(rev!==epoch)return;
-      removePlayer=(scope==="fields"?basicBank:bookBank)(app,{scope,title:bankTitle,rows,volumes:intro?introVolumes:volumes,batch,selection,api,esc});
+      removePlayer=(intro?bookBank:olympiad?olympiadUI.basicBank:basicBank)(app,{scope,title:bankTitle,rows,volumes:intro?introVolumes:olympiad?[]:volumes,batch,selection,api,esc});
     }
     else if(path==='search')search(app._search||'');
     else if(path==='q'){

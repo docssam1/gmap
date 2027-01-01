@@ -129,7 +129,7 @@ export function bookBank(host,{scope,title,rows,volumes,batch,selection,api,esc}
       const done=items.filter(chosen).length,open=items.filter(free).length;
       if(note.parentNode===block&&!block.dataset.busy&&String(done)!==note.dataset.done)note.remove();
       const verb=state.mode==='similar'?'고르기':'담기';
-      const label=block.dataset.busy?'담는 중…':open?(done?`남은 ${open}문항 ${verb}`:`${open}문항 모두 ${verb}`):done?`${done}문항 빼기`:'20문항까지';
+      const label=block.dataset.busy?'담는 중…':open?(done?`남은 ${open}문항 ${verb}`:`${open}문항 모두 ${verb}`):done?`${done}문항 빼기`:'선택 가능 문항 없음';
       const em=all.querySelector('em');
       if(em.textContent!==label)em.textContent=label;
       put(all,'aria-pressed',done?(open?'mixed':'true'):'false');
@@ -151,7 +151,7 @@ export function bookBank(host,{scope,title,rows,volumes,batch,selection,api,esc}
       if(!block.isConnected)return;
     }
     say(block,[
-      result.full&&`한 번에 20문항까지라 ${result.added}문항만 담았어요.`,
+      result.full&&`한 번에 선택 가능 문항 없음라 ${result.added}문항만 담았어요.`,
       result.failed&&`${result.failed}문항은 불러오지 못했어요. 다시 눌러 주세요.`,
       result.same&&`내용이 같은 ${result.same}문항은 한 번만 담았어요.`
     ].filter(Boolean).join(' '));

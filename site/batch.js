@@ -23,7 +23,7 @@ export function batchPicker(api,course){
 function createPicker(){
   let api,course;
   let maker, practiceKind=()=>'유사문제';
-  const lists=new Map(),seen=new Map();
+  const lists=new Map(),seen=new Map(),makers=new Map();
   const remember=id=>{
     if(!seen.has(id)){
       let saved=[];
@@ -37,7 +37,8 @@ function createPicker(){
   };
   let chosen,scope;
   function useBook(book,ui){
-    if(book==='fields'&&!maker)maker=ui.basicMaker();
+    if(ui?.basicMaker&&['olympiad','fields'].includes(book)&&!makers.has(book))makers.set(book,ui.basicMaker());
+    maker=makers.get(book);
     practiceKind=ui?.practiceKind||(()=>'유사문제');
     scope=book;
     if(!lists.has(book))lists.set(book,new Map());
@@ -91,7 +92,8 @@ function createPicker(){
   };
   window.addEventListener('hashchange',()=>settings.close());
   const open=btn('유사문제 만들기',()=>{
-    if(scope==='fields')maker.setup([...chosen.values()].map(e=>e.row),{...maker.options,mode:bankMode()});
+    if(maker)maker.setup([...chosen.values()].map(e=>e.row),{...maker.options,
+      mode:bankMode()==='original'?'original':'similar',include:bankMode()==='mixed'});
     else configure();
   },'batch-main');
   dock.append(count,status,btn('선택 해제',()=>{chosen.clear();refresh()}),open);
@@ -104,17 +106,18 @@ function createPicker(){
     count.textContent=chosen.size+'문제 선택';
     const practice=[...chosen.values()].filter(e=>practiceKind(e.row)==='단원 연습').length;
     open.textContent=heading.textContent=practice?(practice===chosen.size?'단원 연습 만들기':'연습문제 만들기'):'유사문제 만들기';
-    if(scope==='fields'){
+    if(maker){
       const original=bankMode()==='original';
-      open.textContent=original?'교재 문제지 만들기':'유사문제 만들기';
-      count.textContent=chosen.size+'문제 선택'+(original?'':' · '+chosen.size*maker.options.copies+'개 생성');
+      const mixed=bankMode()==='mixed';
+      open.textContent=original?'원본 시험지 만들기':mixed?'시험지 만들기':'유사문제 만들기';
+      count.textContent=chosen.size+'문제 선택'+(original?'':' · 총 '+chosen.size*(maker.options.copies+Number(mixed))+'문항');
     }
-    status.textContent=scope!=='fields'&&chosen.size===20?'한 번에 20개까지 선택할 수 있어요.':'';
+    status.textContent=!maker&&scope==="search"&&chosen.size===20?'한 번에 20개까지 선택할 수 있어요.':'';
     const ids=[...chosen.keys()];
     for(const b of document.querySelectorAll('[data-pick]')){
       const index=ids.indexOf(b.dataset.pick);
       b.setAttribute('aria-pressed',index>=0);
-      b.disabled=scope!=='fields'&&index<0&&chosen.size>=20;
+      b.disabled=!maker&&scope==="search"&&index<0&&chosen.size>=20;
       b.querySelector('.pick-order').textContent=index<0?'':index+1;
     }
     document.querySelector('.bbx')?.dispatchEvent(new Event('pickchange'));
@@ -125,7 +128,7 @@ function createPicker(){
     b.prepend(el('span','pick-order'));
     b.onclick=()=>{
       if(chosen.has(row.id))chosen.delete(row.id);
-      else if(scope==='fields'||chosen.size<20)chosen.set(row.id,{row});
+      else if(maker||scope!=="search"||chosen.size<20)chosen.set(row.id,{row});
       refresh();
     };
   }
@@ -161,7 +164,7 @@ function createPicker(){
   const dispose=()=>maker?.dispose();
   async function show(host){
     refresh();
-    if(scope==='fields')return maker.show(host);
+    if(maker)return maker.show(host);
     const page=el('section','page batch-page'),actions=el('nav','batch-actions');
     const note=el('p','batch-note','문제를 만들고 있어요.');
     note.setAttribute('role','status');
@@ -322,8 +325,9 @@ function createPicker(){
     await render('student');
   }
   return {configure(request,book){api=request;course=book},bind,show,dispose,refresh,useBook,get maker(){return maker},
+    selectedRows(){return [...chosen.values()].map(e=>e.row)},
     pickAll(rows,selected){
-      if(scope!=='fields')return;
+      if(!maker)return;
       for(const row of rows){
         if(selected)chosen.set(row.id,{row});
         else chosen.delete(row.id);
