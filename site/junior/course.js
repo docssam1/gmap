@@ -1,12 +1,13 @@
 const library=$('library')
+let round4
 const swaps=new Map(),historyById=new Map(),choices=new Map()
 const keyOf=(i,k)=>[ch,i,k].join(':')
 function version(i,k){return swaps.get(keyOf(i,k)) || u.bank[i].v[k]}
 function swap(i,k){
  if(!supported(ch,i)||!k)return false
  const id=keyOf(i,k),finger=w=>w[0]+'|'+w[3],last=finger(version(i,k))
- const base=u.bank[i].v.map(finger)
- const seen=historyById.get(id)||new Set(base)
+ const base=round4(ch,i)?[finger(u.bank[i].v[0])]:u.bank[i].v.map(finger)
+ const seen=historyById.get(id)||new Set([...base,last])
  let backup
  for(let attempt=0;attempt<48;attempt++){
   const w=produce(ch,i,k)
@@ -74,10 +75,20 @@ function bank(mode=m){
  fill()
 }
 async function boot(){
- const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=round3')])
+ const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=round4')])
  await startMembership()
- ;({produce,supported}=gen)
+ ;({produce,supported,hasRound4:round4}=gen)
  ;({units,refs}=await lessonData('junior-v1'))
+ // Start with the matching drawing task, including on first print.
+ for(const n of [17,29,30])units[n].bank.forEach((q,i)=>{
+  if(!gen.hasRound4(n,i))return
+  for(const level of [1,2,3]){
+   for(let retry=0;retry<40;retry++){
+    const w=produce(n,i,level)
+    if(w){q.v[level]=w;break}
+   }
+  }
+ })
  populate()
  const n=+location.hash.slice(1)
  start(units[n]?n:1)
