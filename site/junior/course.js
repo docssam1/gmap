@@ -75,7 +75,7 @@ function bank(mode=m){
  fill()
 }
 async function boot(){
- const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=lessons8')])
+ const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=review9')])
  await startMembership()
  ;({produce,supported,concepts}=gen)
  liveDrawing=(c,i)=>gen.hasRound4(c,i)||gen.hasRound5(c,i)||gen.hasRound6(c,i)
