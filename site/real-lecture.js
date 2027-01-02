@@ -22,7 +22,7 @@ const topics=[
 ['u116','18쪽 · 심화문제 1-(2) · 60씩 묶어 읽기'],
 ['u117','19쪽 · 경시 기출 유형 · 마야 수로 읽고 쓰기']
 ];
-export const realChapters=topics.map(([code,title],i)=>({code,title,no:i+1,src:'./videos/fields-basic/upper/unit01/ch'+String(i+1).padStart(2,'0')+'.mp4?v=natural1&cut=1'}));
+export const realChapters=topics.map(([code,title],i)=>({code,title,no:i+1,src:'./videos/fields-basic/upper/unit01/ch'+String(i+1).padStart(2,'0')+'.mp4?v=natural1&cut=2'}));
 export const hasRealLecture=(volume,chapter)=>volume==='upper'&&Number(chapter)===1;
 export const additionalLectures=[
   {
@@ -109,7 +109,7 @@ export const additionalLectures=[
     "code": "u218",
     "title": "31쪽 · 경시 기출 유형 2 · 수 사이에 빈칸을 두고 쓰기"
   }
-].map((c,i)=>({...c,no:i+1,src:"./videos/fields-basic/upper/unit02/"+c.code+"-handwritten.mp4?v=natural1&cut=1"}));
+].map((c,i)=>({...c,no:i+1,src:"./videos/fields-basic/upper/unit02/"+c.code+"-handwritten.mp4?v=natural1&cut=2"}));
 export const additionalLecture=additionalLectures[0];
 export const hasAdditionalLecture=(volume,chapter)=>volume==="upper"&&Number(chapter)===2;
 export const expandedLectures=[
@@ -2661,7 +2661,7 @@ export const expandedLectures=[
 export function lectureCollectionFor(volume,chapter){
   if(hasRealLecture(volume,chapter))return realChapters;
   if(hasAdditionalLecture(volume,chapter))return additionalLectures;
-  return expandedLectures.filter(c=>c.volume===volume&&c.chapter===Number(chapter)).map((c,i)=>({...c,no:i+1,src:'./videos/fields-basic/'+c.volume+'/unit'+String(c.chapter).padStart(2,'0')+'/'+c.code+'-handwritten.mp4?v=natural1&cut=1'}));
+  return expandedLectures.filter(c=>c.volume===volume&&c.chapter===Number(chapter)).map((c,i)=>({...c,no:i+1,src:'./videos/fields-basic/'+c.volume+'/unit'+String(c.chapter).padStart(2,'0')+'/'+c.code+'-handwritten.mp4?v=natural1&cut=2'}));
 }
 export function realChapterFor(row){return lectureCollectionFor(row.volume,row.chapter).find(c=>c.code===row.code)||null;}
 export function unitLecturePanel(volume,chapter,title){const clips=lectureCollectionFor(volume,chapter);if(!clips.length)return '';return hasRealLecture(volume,chapter)?realLecture():lecturePanel(clips,title,'완성 영상 '+clips.length+'편');}

@@ -19,4 +19,4 @@ s.value=String(additionalLectures.length);s.onchange();assert(actions.hidden&&n.
 v.currentTime=1;v.duration=20;v.ended=false;v.dispatchEvent(new Event('seeking'));assert(actions.hidden);
 console.log(realChapters.length+additionalLectures.length+expandedLectures.length,'routes and video completion/replay/selection events passed');
 
-for(const c of expandedLectures){const row=fieldsRows.find(r=>r.code===c.code);assert.deepEqual(realChapterFor(row),lectureCollectionFor(c.volume,c.chapter).find(x=>x.code===c.code));assert(realChapterFor(row).src.endsWith(c.code+'-handwritten.mp4?v=natural1&cut=1'));}
+for(const c of expandedLectures){const row=fieldsRows.find(r=>r.code===c.code);assert.deepEqual(realChapterFor(row),lectureCollectionFor(c.volume,c.chapter).find(x=>x.code===c.code));assert(realChapterFor(row).src.endsWith(c.code+'-handwritten.mp4?v=natural1&cut=2'));}
