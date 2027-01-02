@@ -31,3 +31,11 @@ header b button{font-size:inherit;background:transparent;padding:2px;border:0}
  .bar button{padding:6px 10px}
 }
 @media(min-width:760px) and (max-height:540px){.chapters{grid-template-columns:repeat(3,1fr)}.chapters small{display:none}.chapters button{padding:3px;font-size:12px}.consult{padding:3px}}
+#concept:not(.on){color:#086a60;background:#e3f6ee}
+#concept.on ~ #solve{color:#056a62}
+#concept.on ~ #meta{font-variant-numeric:tabular-nums}
+@media(max-width:1050px){aside .row,footer{gap:4px;padding:7px}aside .row button,footer button{padding:6px;font-size:13px}}
+@media(max-height:550px) and (orientation:landscape){aside .row,footer{gap:3px;padding:4px}aside .row button,footer button{padding:4px 6px;font-size:12px}#meta{font-size:11px}}
+#pause{color:#075e55;background:#e8f6f0;border-color:transparent;font-variant-numeric:tabular-nums}
+@media(min-width:711px) and (max-width:930px){aside .row{gap:3px}aside .row button{padding:5px;font-size:12px}#meta{font-size:11px}}
+@media(min-height:551px){#work p{margin:0 0 12px}}
