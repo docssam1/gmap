@@ -3,7 +3,7 @@ let units,refs,supported,produce; const $=id=>document.getElementById(id),esc=s=
 let ch=2,j=0,m=0,pos=0,map=false,u,d,v;
 function populate(){for(let [n,b] of Object.entries(units)) $('chapter').add(new Option(b.vol+'권 · '+n+'단원 '+b.name+' ('+b.bank.length+')'+(b.ready?'':' · 검토용'),n))
 }
-function start(n){if(!units[n])return;ch=n;u=units[ch];$('chapter').value=n;$('nav').innerHTML=u.bank.map((x,i)=>'<button onclick="pick('+i+')"><small>'+esc(x.p)+'쪽</small>'+esc(x.title)+'</button>').join('');pick(0)}
+function start(n){if(!units[n])return;prepareUnit(+n);ch=n;u=units[ch];$('chapter').value=n;$('nav').innerHTML=u.bank.map((x,i)=>'<button onclick="pick('+i+')"><small>'+esc(x.p)+'쪽</small>'+esc(x.title)+'</button>').join('');pick(0)}
 function pick(i){j=i;d=u.bank[j];[...$('nav').children].forEach((t,k)=>t.classList.toggle('on',k===j));$('nav').querySelector('.on').scrollIntoView({block:'nearest',inline:'center'});choose(0)}
 function choose(i){m=i;pos=0;map=false;v=version(j,m);render();document.querySelector('article').scrollTop=0}
 function move(n){if(map){map=false;render();return}pos=Math.max(0,Math.min(v[2].length+1,pos+n));render();$('work').scrollTop=$('work').scrollHeight}
@@ -11,6 +11,9 @@ function labels(){return ['원문','더 쉽게','같은 난이도','더 어렵�
 function draw(w,n){const baseline=w[3]==='<path d="M20 112 L400 112" />';if(baseline&&(!n||!w[4].slice(0,n).some(Boolean)))return '';return w[3]?'<svg viewBox="'+(baseline?'-2 55 424 65':'-18 -12 456 189')+'" role="img" aria-label="문제 그림과 풀이 표시"><g fill="none" stroke="#21394b" stroke-width="1.4" text-anchor="middle">'+w[3]+'</g>'+w[4].slice(0,n>=w[2].length?w[4].length:n).map(t=>'<g class="ink" stroke="#d43f2f" fill="none" stroke-width="2" text-anchor="middle">'+t+'</g>').join('')+'</svg>':''}
 function bridge(){
  const related=ch===17?({1:[8,3],2:[8,7],3:[8,3],4:[8,3],6:[8,7],7:[8,2],8:[8,3],9:[8,10],10:[18,12],12:[8,3],13:[8,3]})[j]:
+ ch===18?({2:[10,1],4:[28,3],6:[17,3],8:[17,10],10:[10,1],12:[24,4]})[j]:
+ ch===20?({0:[19,0],1:[15,12],3:[19,8],6:[19,2],7:[19,7],9:[19,8],12:[19,0]})[j]:
+ ch===21?({0:[10,1],1:[22,1],2:[10,1],6:[22,2],8:[10,1],10:[22,2],12:[22,9],13:[22,5]})[j]:
  ch===29?({0:[27,13],4:[27,13],5:[27,13],9:[27,13],10:[27,4],11:[27,13],12:[27,13],13:[27,13],14:[27,13]})[j]:
  ch===30?({2:[8,1],3:[18,12],6:[8,4],8:[8,0],9:[18,12],11:[8,7],13:[8,6],14:[18,12]})[j]:null
  const pair=related|| (ch===2?[3,[0,0,5,1,9,8,8,9,1,8,10,0,11,10,2,11,4][j]]:ch===16?(j===8?[24,9]:[9,[7,4,8,5,1,5,14,4,5,5,7,14,8,5][j]]):ch===3?[2,[0,0,1,1,3,2,2,3,9,4,10,15,0,4,7,11,4][j]]:ch===9?[16,[0,0,4,2,1,3,6,0,7,4,3,1,6,10,13,2][j]]:ch===24&&j===9?[16,8]:null);
