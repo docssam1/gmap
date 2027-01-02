@@ -3,7 +3,7 @@ let units,refs,supported,produce; const $=id=>document.getElementById(id),esc=s=
 let ch=2,j=0,m=0,pos=0,map=false,u,d,v;
 function populate(){for(let [n,b] of Object.entries(units)) $('chapter').add(new Option(b.vol+'권 · '+n+'단원 '+b.name+' ('+b.bank.length+')'+(b.ready?'':' · 검토용'),n))
 }
-function start(n){if(!units[n])return;prepareUnit(+n);ch=n;deck=concepts(n);u=units[ch];$('chapter').value=n;$('nav').innerHTML=u.bank.map((x,i)=>'<button onclick="pick('+i+')"><small>'+esc(x.p)+'쪽</small>'+esc(x.title)+'</button>').join('');pick(0)}
+function start(n){if(!units[n])return;prepareUnit(+n);ch=n;u=units[ch];deck=concepts(n,u.bank);$('chapter').value=n;$('nav').innerHTML=u.bank.map((x,i)=>'<button onclick="pick('+i+')"><small>'+esc(x.p)+'쪽</small>'+esc(x.title)+'</button>').join('');pick(0)}
 function pick(i){j=i;d=u.bank[j];[...$('nav').children].forEach((t,k)=>t.classList.toggle('on',k===j));$('nav').querySelector('.on').scrollIntoView({block:'nearest',inline:'center'});choose(0)}
 let lesson=-1,deck=[],savedStep=0,timer
 function learn(k){
@@ -68,7 +68,7 @@ function render(){
  $('levels').innerHTML=teaching?deck.map(({name},i)=>'<button onclick="learn('+i+')" class="'+(i===lesson?'on':'')+'">'+esc(name)+'</button>').join(''):labels().map((t,i)=>'<button onclick="choose('+i+')" class="'+(i===m?'on':'')+'">'+t+'</button>').join('')
  if(!teaching&&m&&supported(ch,j))$('levels').insertAdjacentHTML('beforeend','<button id="refresh" onclick="refreshOne()">↻ 새 문제</button>')
  $('status').textContent=u.ready?'':d.notes.some(x=>x[0]===m)?'교사용 · 확인 보류':'교사용 · 검토 중'
- $('title').textContent=teaching?'독쌤의 개념 판서   ·   '+u.name:d.p+'쪽   ·   '+d.title+'　·　원문 난이도 '+d.level+'단계'+(m?'   /   유사문제':'')
+ $('title').textContent=teaching?(ch<=6?'독쌤의 개념 판서   ·   ':'개념 판서   ·   ')+(deck[lesson].example||u.name):d.p+'쪽   ·   '+d.title+'　·　원문 난이도 '+d.level+'단계'+(m?'   /   유사문제':'')
  $('prompt').innerHTML=esc(v[0]).replace(/\d+/g,x=>pos?'<mark>'+x+'</mark>':x)
  $('art').innerHTML=draw(v,pos)
  $('solve').textContent=teaching?'문제로':m?'풀이':'손글씨 풀이';$('solve').className=map||teaching?'':'on';$('link').className=map?'on':''
