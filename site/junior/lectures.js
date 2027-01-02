@@ -90,7 +90,9 @@ const lessons={
  pair('십의 자리가 2인 줄과 일의 자리가 2인 줄에서 같은 수를 찾아요.',circ(252,30,18)+circ(252,75,18)),
  pair('22에는 숫자 2가 두 번 나와요. 하지만 수를 더할 때는 22를 한 번만 넣어야 해요.',row('245 + 470 − 22 = 693',138)))]
 }
-export const concepts=n=>lessons[n]?.()||[]
+import {boardFor} from './boards.js'
+import {guide} from './guides.js'
+export const concepts=(n,bank)=>lessons[n]?.()||boardFor(+n,bank)
 
 // Item order follows the printed examples, basics and advanced questions.
 const opening={
@@ -358,7 +360,7 @@ function digits(i,w){
  if(i===16)s[1]='각 자리에 1부터 9까지가 각각 100번씩 나와요. 세 자리니까 각 숫자를 300번씩 더해요.'
 }
 export function teach(n,i,w){
- if(!opening[n])return
+ if(!opening[n])return guide(n,i,w)
  w[2][0]=opening[n][i]
  ;[null,sums,cardWork,products,shapes,missing,digits][n](i,w)
 }
