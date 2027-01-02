@@ -75,10 +75,10 @@ function bank(mode=m){
  fill()
 }
 async function boot(){
- const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=round5')])
+ const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=round6')])
  await startMembership()
  ;({produce,supported}=gen)
- liveDrawing=(c,i)=>gen.hasRound4(c,i)||gen.hasRound5(c,i)
+ liveDrawing=(c,i)=>gen.hasRound4(c,i)||gen.hasRound5(c,i)||gen.hasRound6(c,i)
  ;({units,refs}=await lessonData('junior-v1'))
  // Build only the open unit. A reload must pair the initial paper with its key.
  const prepared=new Set()
@@ -86,6 +86,7 @@ async function boot(){
   if(prepared.has(n))return
   units[n].bank.forEach((q,i)=>{
    if(!liveDrawing(n,i))return
+   gen.annotateOriginal(n,i,q.v[0])
    for(const level of [1,2,3]){
     let seed=n*10000+i*100+level
     const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
