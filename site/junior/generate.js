@@ -68,6 +68,20 @@ export const hasRound3=(c,j)=>!!added[c]?.includes(j)
 import {folds} from './folds.js'
 import {hours} from './hours.js'
 import {analogies} from './analogies.js'
+import {sixth} from './round6.js'
+const round6={7:[5,14],9:[3,11,12],11:[5,8,9,12,15],14:[6,12,13,14],15:[7,10],19:[4,9],22:[9,11],23:[11],24:[6],26:[13],27:[8,13]}
+export const hasRound6=(c,j)=>!!round6[c]?.includes(j)
+ const grammar=s=>s.replace(/(\d+)(을|를|은|는|이|가|과|와)(?= |[.,?]|$)/g,(_,n,t)=>{
+  const consonant='013678'.includes(n.at(-1))
+  const pair=['을를','은는','이가','과와'].find(z=>z.includes(t))
+  return n+pair[consonant?0:1]
+ })
+export function annotateOriginal(c,j,w){
+ if(!hasRound6(c,j))return
+ const [, ,steps,art,ink]=sixth(c,j,1,()=>0,()=>[],true)
+ w[3]=art;w[4]=ink
+ if(c!==15||j!==7)w[2]=steps.map(grammar)
+}
 const round5={18:[2,4,6,8,10,12],20:[0,1,3,6,7,9,12],21:[0,1,2,6,8,10,12,13]}
 export const hasRound5=(c,j)=>!!round5[c]?.includes(j)
 const round4={
@@ -76,18 +90,19 @@ const round4={
  30:[0,2,3,6,8,9,10,11,12,13,14,15]
 }
 export const hasRound4=(c,j)=>!!round4[c]?.includes(j)
-export const supported=(c,j)=>hasRound5(c,j)||hasRound4(c,j)||hasRound3(c,j)||hasGeometry(c,j)||hasNext(c,j)||hasExtra(c,j)||!!catalogue[c]?.includes(j)
+export const supported=(c,j)=>hasRound6(c,j)||hasRound5(c,j)||hasRound4(c,j)||hasRound3(c,j)||hasGeometry(c,j)||hasNext(c,j)||hasExtra(c,j)||!!catalogue[c]?.includes(j)
 export function produce(c,j,level,random=Math.random){
  if(!supported(c,j)||![1,2,3].includes(level))return null
  const L=level-1,choose=(a,b,d)=>[a,b,d][L],rand=(a,b)=>a+Math.floor(random()*(b-a+1))
  const sample=(a,n)=>{const p=a.slice();return seq(n).map(()=>p.splice(rand(0,p.length-1),1)[0])}
- const grammar=s=>s.replace(/(\d+)(을|를|은|는|이|가|과|와)(?= |[.,?]|$)/g,(_,n,t)=>{
-  const consonant='013678'.includes(n.at(-1))
-  const pair=['을를','은는','이가','과와'].find(z=>z.includes(t))
-  return n+pair[consonant?0:1]
- })
  const emit=(p,a,s,f='')=>[grammar(p),String(a),s.map(grammar),f,[]]
  const size=choose(6,15,32),z=rand(1,size),t=rand(2,5+L*2)
+ if(hasRound6(c,j)){
+  const w=sixth(c,j,L,rand,sample)
+  if(!w)return null
+  w[0]=grammar(w[0]);w[1]=grammar(w[1]);w[2]=w[2].map(grammar)
+  return w
+ }
  if(hasRound5(c,j))return (c===18?folds:c===20?hours:analogies)(j,L,rand,sample)
  if(hasRound4(c,j))return (c===17?cover:c===29?walks:sticks)(j,L,rand,sample)
  if(hasRound3(c,j)){
