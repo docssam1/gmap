@@ -1,12 +1,12 @@
 const library=$('library')
-let round4
+let liveDrawing,prepareUnit
 const swaps=new Map(),historyById=new Map(),choices=new Map()
 const keyOf=(i,k)=>[ch,i,k].join(':')
 function version(i,k){return swaps.get(keyOf(i,k)) || u.bank[i].v[k]}
 function swap(i,k){
  if(!supported(ch,i)||!k)return false
  const id=keyOf(i,k),finger=w=>w[0]+'|'+w[3],last=finger(version(i,k))
- const base=round4(ch,i)?[finger(u.bank[i].v[0])]:u.bank[i].v.map(finger)
+ const base=liveDrawing(ch,i)?[finger(u.bank[i].v[0])]:u.bank[i].v.map(finger)
  const seen=historyById.get(id)||new Set([...base,last])
  let backup
  for(let attempt=0;attempt<48;attempt++){
@@ -75,20 +75,28 @@ function bank(mode=m){
  fill()
 }
 async function boot(){
- const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=round4')])
+ const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=round5')])
  await startMembership()
- ;({produce,supported,hasRound4:round4}=gen)
+ ;({produce,supported}=gen)
+ liveDrawing=(c,i)=>gen.hasRound4(c,i)||gen.hasRound5(c,i)
  ;({units,refs}=await lessonData('junior-v1'))
- // Start with the matching drawing task, including on first print.
- for(const n of [17,29,30])units[n].bank.forEach((q,i)=>{
-  if(!gen.hasRound4(n,i))return
-  for(const level of [1,2,3]){
-   for(let retry=0;retry<40;retry++){
-    const w=produce(n,i,level)
-    if(w){q.v[level]=w;break}
+ // Build only the open unit. A reload must pair the initial paper with its key.
+ const prepared=new Set()
+ prepareUnit=n=>{
+  if(prepared.has(n))return
+  units[n].bank.forEach((q,i)=>{
+   if(!liveDrawing(n,i))return
+   for(const level of [1,2,3]){
+    let seed=n*10000+i*100+level
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    for(let retry=0;retry<40;retry++){
+     const w=produce(n,i,level,random)
+     if(w){q.v[level]=w;break}
+    }
    }
-  }
- })
+  })
+  prepared.add(n)
+ }
  populate()
  const n=+location.hash.slice(1)
  start(units[n]?n:1)
