@@ -1,5 +1,5 @@
 const library=$('library')
-let liveDrawing,prepareUnit
+let concepts,liveDrawing,prepareUnit
 const swaps=new Map(),historyById=new Map(),choices=new Map()
 const keyOf=(i,k)=>[ch,i,k].join(':')
 function version(i,k){return swaps.get(keyOf(i,k)) || u.bank[i].v[k]}
@@ -75,9 +75,9 @@ function bank(mode=m){
  fill()
 }
 async function boot(){
- const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=round6')])
+ const [{startMembership},{lessonData},gen]=await Promise.all([import('../member-entry.js?v=guest1'),import('../private-data.js?v=guest1'),import('./generate.js?v=notes7')])
  await startMembership()
- ;({produce,supported}=gen)
+ ;({produce,supported,concepts}=gen)
  liveDrawing=(c,i)=>gen.hasRound4(c,i)||gen.hasRound5(c,i)||gen.hasRound6(c,i)
  ;({units,refs}=await lessonData('junior-v1'))
  // Build only the open unit. A reload must pair the initial paper with its key.
@@ -85,6 +85,7 @@ async function boot(){
  prepareUnit=n=>{
   if(prepared.has(n))return
   units[n].bank.forEach((q,i)=>{
+   gen.teach(n,i,q.v[0])
    if(!liveDrawing(n,i))return
    gen.annotateOriginal(n,i,q.v[0])
    for(const level of [1,2,3]){
