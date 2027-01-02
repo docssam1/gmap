@@ -416,4 +416,4 @@ export function produce(c,j,level,random=Math.random){
  throw Error('generator missing')
 }
 
-export {concepts,teach} from './lectures.js?v=lessons8'
+export {concepts,teach} from './lectures.js?v=review9'
